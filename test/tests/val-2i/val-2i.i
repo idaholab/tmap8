@@ -11,7 +11,7 @@ kB = '${units 1.380649e-23 J/K}' # Boltzmann constant (from PhysicalConstants.h 
 # Model parameters
 TPE_hold_time = '${units 7200 s}'
 TDS_initial_time = '${units 12000 s}'
-TDS_ramp_end = '${units 17238 s}'
+TDS_ramp_end = '${units 17390 s}'
 simulation_time = '${units 19200 s}'
 step_interval_max = 15 # (-)
 step_interval_min = 6 # (-)
@@ -47,7 +47,6 @@ time_constant = '${units 1200 s}'
 temperature_TDS = '${units 1173 K}'
 temperature_rate = '${fparse ${units 10 K} / ${units 60 s}}'
 temperature_ambient = '${units 293 K}'
-temperature_min = '${units 300 K}'
 
 [Mesh]
   [cmg]
@@ -99,6 +98,7 @@ temperature_min = '${units 300 K}'
 
 [AuxVariables]
   [temperature]
+    initial_condition = ${temperature_exposure}
   []
   [source]
   []
@@ -216,7 +216,9 @@ temperature_min = '${units 300 K}'
                        (${temperature_exposure} - ${temperature_ambient}) *
                        exp(-1.0 * (t - ${TPE_hold_time}) / ${time_constant}),
                   if(t<${TDS_ramp_end}, ${temperature_rate} * (t - ${TDS_initial_time}) +
-                       ${temperature_min},
+                       ${temperature_ambient} +
+                       (${temperature_exposure} - ${temperature_ambient}) *
+                       exp(-1.0 * (t - ${TPE_hold_time}) / ${time_constant}),
                   ${temperature_TDS})))'
   []
 
@@ -247,6 +249,7 @@ temperature_min = '${units 300 K}'
   [temperature] # (K)
     type = FunctionValuePostprocessor
     function = temperature_function
+    execute_on = 'initial timestep_end'
   []
   [flux_surface_left] # (D / mum^2 / s)
     type = SideDiffusiveFluxIntegral

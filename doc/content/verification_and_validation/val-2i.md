@@ -29,12 +29,41 @@ Note that the HFIR irradiation dose was calculated to approximately 0.1 dpa, and
 2. +Thermal desorption phase:+ The sample temperature was increased using a furnace at a linear ramp rate of 10 K/min to 1173 K, causing trapped deuterium to be released.
 3. +Hold phase (0.5 hour):+ The sample temperature was held at 1173 K until the end of the experiment.
 
-To replicate the TPE exposure, cooldown period, and TDS conditions, the temperature history shown in [val-2i_temperature_history] was used in the TMAP8 model.
+To replicate the TPE exposure, cooldown period, and TDS conditions, the temperature history used in the TMAP8 model is given as
+
+\begin{equation}
+\label{val-2i-temperature-function}
+T(t) = \left\{
+    \begin{array}{lr}
+        T_{\text{TPE}},                                                                                & t < t_{\text{TPE}}\\
+        T_{\text{ambient}} + (T_{\text{TPE}} - T_{\text{ambient}}) \exp(-(t - t_{\text{TPE}}) / \tau), & t_{\text{TPE}} < t < t_{\text{TDS}}\\
+        \beta (t - t_{\text{TDS}}) + T_{\text{ambient}},                                                 & t_{\text{TDS}} < t < t_{\text{hold}}\\
+        T_{\text{TDS}},                                                                                & t_{\text{hold}} < t < t_{end}
+    \end{array}
+    \right.,
+\end{equation}
+
+where the parameters for the equation are given below in [val-2i-temperature-function-parameters].
+
+!table id=val-2i-temperature-function-parameters caption=The parameter definitions for [val-2i-temperature-function], drawn from [!cite](Shimada2018). Multiple parameter values correspond to the  \[W53A, W55A, W26A\] cases.
+| Parameter | Description | Value | Unit |
+| - | - | - | - |
+| $t_{\text{TPE}}$ | TPE hold time | 7,200 | s |
+| $t_{\text{TDS}}$ | Start of desorption phase | 12,000 | s |
+| $t_{\text{hold}}$ | Start of desorption temperature hold | 17,238 | s |
+| $t_{end}$ | End of desorption process | 19,190 | s |
+| $T_{\text{TPE}}$ | TPE plasma exposure temperature | \[673, 873, 973\] | K |
+| $T_{\text{ambient}}$ | Ambient temperature | 293 | K |
+| $\beta$ | Temperature ramp rate | 10 | K / min |
+| $\tau$ | Time constant of cooling | 1,200 | s |
+| $T_{\text{TDS}}$ | Desorption hold temperature | 1,173 | K |
+
+This history is shown in graphical form below in [val-2i-temperature-history], reproducing Figure 3 from [!cite](Shimada2018).
 
 !media val-2i_temperature_history.py
     image_name=val-2i_temperature_history.png
     style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
-    id=val-2i_temperature_history
+    id=val-2i-temperature-history
     caption=Temperature history used in the TMAP8 simulation for the 673 K exposure (specimen W53A), 873 K exposure (specimen W55A), and 973 K exposure (specimen W26A). This reproduces Figure 3 from [!cite](Shimada2018).
 
 ## Model Description
@@ -60,7 +89,7 @@ where $D_{0}$ is the pre-exponential factor, $E_{a}$ is the activation energy, $
 S(x, t) = S_s(t) \frac{1-R_{\text{ref}}}{w_s \sqrt{2 \pi}} \exp \left[-\frac{1}{2} \left(\frac{x - d_s}{w_s}\right)^2 \right],
 \end{equation}
 
-where $S_s$ is the surface flux as a function of time, $R_{\text{ref}}$ is a reflection coefficient (chosen to account for complex plasma-surface interactions described shortly), $w_s$ is the implantation source width, and $d_s$ is the implantation source depth. As mentioned in [!cite](Shimada2018), these parameters were obtained for 100 eV deuterium in tungsten by fitting output from the SRIM code. All parameters presented in this section are shown in [val-2i_diffusion_parameters].
+where $S_s$ is the surface flux as a function of time, $R_{\text{ref}}$ is a reflection coefficient (chosen to account for complex plasma-surface interactions described shortly), $w_s$ is the implantation source width, and $d_s$ is the implantation source depth. As mentioned in [!cite](Shimada2018), these parameters were obtained for 100 eV deuterium in tungsten by fitting output from the SRIM code. All parameters presented in this section are shown in [val-2i-diffusion-parameters].
 
 ### Trapping and Detrapping
 
@@ -114,7 +143,7 @@ The release energy is defined as
 \epsilon_r = E_b + \epsilon_t,
 \end{equation}
 
-where $E_b$ is the binding energy of deuterium atoms in the trapping site. An initial uniform distribution of empty traps was assumed at the beginning of the simulation. All trapping parameters presented in this section are shown in [val-2i_trapping_parameters].
+where $E_b$ is the binding energy of deuterium atoms in the trapping site. An initial uniform distribution of empty traps was assumed at the beginning of the simulation. All trapping parameters presented in this section are shown in [val-2i-trapping-parameters].
 
 ### Surface Reactions
 
@@ -130,21 +159,21 @@ As mentioned previously, the reflection coefficient $R_{ref}$ was adjusted as a 
 ## Case and Model Parameters
 
 !style halign=left
-[val-2i_diffusion_parameters] summarizes the detail of sample and experimental conditions from [!cite](Shimada2018), as well as the model parameters from [!cite](frauenfelder1969solution), [!cite](Causey2002), and estimated from validation cases in TMAP8. Where there are different parameters for each case, these are listed in order by specimen: W53A, W55A, and W26A. [val-2i_trapping_parameters] includes the trapping parameters from Karmonik et al. [!citep](karmonik1995proton) and estimated based on existing validation cases in TMAP8.
+[val-2i-diffusion-parameters] summarizes the detail of sample and experimental conditions from [!cite](Shimada2018), as well as the model parameters from [!cite](frauenfelder1969solution), [!cite](Causey2002), and estimated from validation cases in TMAP8. Where there are different parameters for each case, these are listed in order by specimen: W53A, W55A, and W26A. [val-2i-trapping-parameters] includes the trapping parameters from Karmonik et al. [!citep](karmonik1995proton) and estimated based on existing validation cases in TMAP8.
 
-!table id=val-2i_diffusion_parameters caption=Experimental set up and diffusion parameters from Shimada et al. [!citep](Shimada2018) for deuterium transport in neutron-irradiated single-crystal tungsten. Multiple parameter values correspond to \[W53A, W55A, W26A\].
+!table id=val-2i-diffusion-parameters caption=Experimental set up and diffusion parameters from Shimada et al. [!citep](Shimada2018) for deuterium transport in neutron-irradiated single-crystal tungsten. Multiple parameter values correspond to \[W53A, W55A, W26A\].
 | Parameter | Description | Value | Units | Reference |
 | --------- | ----------- | ----- | ----- | --------- |
-| $T_{\text{initial}}$ | Initial / plasma exposure temperature | \[673, 873, 973\] | K | [!cite](Shimada2018) |
+| $T_{\text{TPE}}$ | Initial / plasma exposure temperature in TPE | \[673, 873, 973\] | K | [!cite](Shimada2018) |
 | $T_{\text{low}}$ | Cooldown final temperature | 300 | K | Estimated from [!cite](Shimada2018) |
-| $T_{\text{high}}$ | Desorption final temperature | 1173 | K | [!cite](Shimada2018) |
+| $T_{\text{TDS}}$ | Desorption final temperature | 1173 | K | [!cite](Shimada2018) |
 | $\beta$ | Heating rate | 10 | K/min | [!cite](Shimada2018) |
 | $l$ | Sample thickness | 0.5 | mm | [!cite](Shimada2018) |
 | $D_0$ | Diffusivity pre-exponential factor | $4.1 \times 10^{-7} / \sqrt{2}$ | m$^2$/s | [!cite](frauenfelder1969solution) and corrected for deuterium by [!cite](Causey2002) |
 | $E_a$ | Activation energy of deuterium diffusion | 0.39 | eV | [!cite](frauenfelder1969solution) |
 | $C_{M,0}$ | Initial concentration of mobile species | 0 | at. / m$^{3}$ | [!cite](Shimada2018) |
 
-!table id=val-2i_trapping_parameters caption=Trapping parameters for deuterium transport in single-crystal tungsten used in this case. Multiple parameter values correspond to \[W53A, W55A, W26A\].
+!table id=val-2i-trapping-parameters caption=Trapping parameters for deuterium transport in single-crystal tungsten used in this case. Multiple parameter values correspond to \[W53A, W55A, W26A\].
 | Parameter | Description | Value | Units | Reference |
 | --------- | ----------- | ----- | ----- | --------- |
 | $N$ | Lattice site density | $6.323 \times 10^{28}$ | at. / m$^{-3}$ | [!cite](Shimada2018) |
@@ -157,7 +186,7 @@ As mentioned previously, the reflection coefficient $R_{ref}$ was adjusted as a 
 !alert note title=Typo in [!cite](Shimada2018), Section 3
 There appears to be a typo for the definition of $\alpha_{r0}$ in [!cite](Shimada2018), where it is stated to be $10^{-13} \text{s}^{-1}$. This is inconsistent with the TMAP4 input file used in the original work, so we have corrected it in the documentation here and used the correct form for release rate coefficient in the TMAP8 input file.
 
-!table id=val-2i_implantation_parameters caption=Implantation parameters for deuterium transport in single-crystal tungsten used in this case. Multiple parameter values correspond to \[W53A, W55A, W26A\].
+!table id=val-2i-implantation-parameters caption=Implantation parameters for deuterium transport in single-crystal tungsten used in this case. Multiple parameter values correspond to \[W53A, W55A, W26A\].
 | Parameter | Description | Value | Units | Reference |
 | --------- | ----------- | ----- | ----- | --------- |
 | $S_s(t=0)$ | Initial plasma exposure flux | 0 | at. / m$^{2}$ / s | [!cite](Shimada2018) |
@@ -169,12 +198,12 @@ There appears to be a typo for the definition of $\alpha_{r0}$ in [!cite](Shimad
 ## Results
 
 !style halign=left
-Using the model described here and in [!cite](Shimada2018), the output from TMAP8 is compared to that of TMAP4 as well as the experimental data, shown in [val-2i_comparison]. The model captures the delayed release of deuterium during the TDS heating process and produces peak shapes that are consistent with both the TMAP4 model results and the experimental data.
+Using the model described here and in [!cite](Shimada2018), the output from TMAP8 is compared to that of TMAP4 as well as the experimental data, shown in [val-2i-comparison]. The model captures the delayed release of deuterium during the TDS heating process and produces peak shapes that are consistent with both the TMAP4 model results and the experimental data.
 
 !media comparison_val-2i.py
     image_name=val-2i_comparison.png
     style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
-    id=val-2i_comparison
+    id=val-2i-comparison
     caption=Comparison of TMAP8 calculations (with trapping) with TMAP4 results and experimental data during TDS process. Root mean square percentage error (RMSPE) values comparing TMAP4 and TMAP8 to the experimental data are shown on the plot.
 
 ## Input files
