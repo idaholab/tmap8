@@ -90,13 +90,13 @@
 []
 
 [Bounds]
-  [deuterium_mobile_lower_bound]
-    type = ConstantBounds
-    variable = bounds_dummy
-    bounded_variable = deuterium_mobile
-    bound_type = lower
-    bound_value = 0
-  []
+  # The mobile deuterium has no lower bound. Together with the lower bound on oxygen, it makes the
+  # active-set solver (vinewtonrsls) converge extremely slowly when dtmax = 40: the D2O release flux
+  # -2 * Kr * oxygen * deuterium_mobile^2 couples the two bounded variables, and with both bounds active
+  # the residual decreases by only about 1e-6 (relative) per iteration, so the solve hits nl_max_its
+  # (30) in the 5 nm and 10 nm cases. Removing the mobile bound avoids this: all four oxide cases then
+  # need at most 10 iterations per step. The mobile deuterium then undershoots zero by at most 2e-8 of
+  # its peak value (15 nm case), while the oxygen stays within [0, 1].
   [oxygen_lower_bound]
     type = ConstantBounds
     variable = bounds_dummy
@@ -485,7 +485,12 @@
   nl_abs_tol = 1e-10
   nl_max_its = 30
   l_tol = 1e-8
-  dtmax = 20
+  # Doubling dtmax from 20 to 40 halves the run time and changes the RMSPE against the experimental
+  # D2 and D2O release by less than 0.03 percentage points. The deuterium mass-conservation residual
+  # increases from about 1e-5 to 4e-5 of the initial deuterium inventory (it grows roughly 4x per doubling).
+  # With dtmax = 60 only the natural oxide case converges, and with dtmax = 80 none does, so 40 keeps a
+  # margin of 1.5.
+  dtmax = 40
   abort_on_solve_fail = true
   [TimeStepper]
     type = IterationAdaptiveDT
