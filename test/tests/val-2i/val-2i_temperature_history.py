@@ -28,10 +28,10 @@ import pandas as pd
 #       reaches 1173 K (t ~ 17280 s, consistent with the 10 K/min rate and with the plateau in the
 #       measured temperature history), and the ramp-to-hold transition is continuous regardless of
 #       the time steps the solver takes.
-#     - With the simulation ending at t = 19200 s, the hold at 1173 K lasts about 1920 s (0.53 h).
-#       The article's stated TDS window (12000 s to 19190 s) and ramp rate together imply a hold of
-#       1910 s, so the "0.5 h" quoted in the caption above is a rounded description of that
-#       duration. The 19200 s end time also matches the extent of the digitized experimental data.
+#     - The simulation ends at t = 19190 s, the end of the temperature hold reported in the article
+#       (see the caption above), which leaves a hold at 1173 K of about 1910 s (0.53 h). That matches
+#       the hold implied by the stated TDS window and ramp rate, 19190 - 12000 - 5280 = 1910 s, so
+#       the "0.5 h" quoted in the caption is a rounded description of that duration.
 
 # Changes working directory to script directory (for consistent MooseDocs usage)
 script_folder = os.path.dirname(__file__)

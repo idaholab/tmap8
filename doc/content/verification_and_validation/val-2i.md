@@ -65,18 +65,18 @@ construction and independent of the time step: the furnace simply stops rising o
 $T_{\text{TDS}}$. The resulting hold begins at $t \approx 17,280$ s, consistent with the ramp
 duration $(T_{\text{TDS}} - T_{\text{ambient}}) / \beta = 5,280$ s implied by $\beta$, and with
 the plateau in the measured temperature history, which begins at $t \approx 17,250$ s within the
-resolution of the digitized data. With $t_{end} = 19,200$ s, the resulting hold at $T_{\text{TDS}}$
-lasts approximately 1,920 s, or 0.53 h. This is consistent with [!cite](Shimada2018), whose stated
-TDS window and ramp rate together imply a hold of 1,910 s; the "0.5 hour" quoted in the text of
-[!cite](Shimada2018) is a rounded description of that duration. The end time also matches the extent
-of the digitized experimental data, which runs to $t = 19,200$ s.
+resolution of the digitized data. The simulation ends at $t_{end} = 19,190$ s, the end of the
+temperature hold reported by [!cite](Shimada2018), which leaves a hold at $T_{\text{TDS}}$ of
+approximately 1,910 s, or 0.53 h. This matches the hold implied by the stated TDS window and ramp
+rate, $19,190 \text{ s} - t_{\text{TDS}} - (T_{\text{TDS}} - T_{\text{ambient}}) / \beta = 1,910$ s;
+the "0.5 hour" quoted in the text of [!cite](Shimada2018) is a rounded description of that duration.
 
 !table id=val-2i-temperature-function-parameters caption=The parameter definitions for [val-2i-temperature-function], drawn from [!cite](Shimada2018). Multiple parameter values correspond to the  \[W53A, W55A, W26A\] cases.
 | Parameter | Description | Value | Unit |
 | - | - | - | - |
 | $t_{\text{TPE}}$ | TPE hold time | 7,200 | s |
 | $t_{\text{TDS}}$ | Start of desorption phase | 12,000 | s |
-| $t_{end}$ | End of desorption process | 19,200 | s |
+| $t_{end}$ | End of desorption process | 19,190 | s |
 | $T_{\text{TPE}}$ | TPE plasma exposure temperature | \[673, 873, 973\] | K |
 | $T_{\text{ambient}}$ | Ambient temperature | 293 | K |
 | $\beta$ | Temperature ramp rate | 10 | K / min |

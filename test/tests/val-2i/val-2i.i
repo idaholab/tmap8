@@ -11,7 +11,7 @@ kB = '${units 1.380649e-23 J/K}' # Boltzmann constant (from PhysicalConstants.h 
 # Model parameters
 TPE_hold_time = '${units 7200 s}'
 TDS_initial_time = '${units 12000 s}'
-simulation_time = '${units 19200 s}'
+simulation_time = '${units 19190 s}'
 step_interval_max = 15 # (-)
 step_interval_min = 6 # (-)
 bound_value_min = 0
