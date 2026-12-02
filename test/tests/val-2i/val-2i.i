@@ -1,5 +1,5 @@
 # Validation Problem #2i
-# Deuterium retention in neutron-irradiated single-crystal tungsten based on
+# "Deuterium retention in neutron-irradiated single-crystal tungsten" based on
 # Shimada, M., Oya, Y., Wampler, W. R., Yamauchi, Y., Taylor, C. N., Garrison, L. M.,
 # Buchenauer, D. A., & Hatano, Y. (2018). Deuterium retention in neutron-irradiated
 # single-crystal tungsten. Fusion Engineering and Design, 136(B), 1161.

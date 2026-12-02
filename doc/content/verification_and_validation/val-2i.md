@@ -139,7 +139,7 @@ where `trap_per_free` is a scaling factor chosen so that the numerical magnitude
 \frac{\partial \hat{C}_T}{\partial t} = \frac{\alpha_t}{\text{trap\_per\_free}} \frac{\left(\chi N - \text{trap\_per\_free} \cdot \hat{C}_T\right) C_M}{N} - \alpha_r \hat{C}_T.
 \end{equation}
 
-In the [/val-2i.i] input file, this scaling is set through the `trap_per_free` parameter, with a value of $1 \times 10^6$.
+In the [!file](/val-2i.i) input file, this scaling is set through the `trap_per_free` parameter, with a value of $1 \times 10^6$.
 
 The trapping and release rate coefficients follow Arrhenius relationships:
 
@@ -233,12 +233,12 @@ Using the model described here and in [!cite](Shimada2018), the output from TMAP
 ## Input files
 
 !style halign=left
-The input file for this validation case as described above is [/val-2i.i]. It shows the parameters
+The input file for this validation case as described above is [!file](/val-2i.i). It shows the parameters
 specific to the 673 K (W53A) case. The other cases are run in testing using command line arguments
 to adjust the trapping site fraction, the plasma exposure temperature, the binding energy, and the
 reflection coefficient on-the-fly.
 
 More information about these tests can be found in the test specification file for this case, namely
-[/val-2i/tests].
+[!file](/val-2i/tests).
 
 !bibtex bibliography
