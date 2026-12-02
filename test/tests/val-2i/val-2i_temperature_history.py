@@ -17,15 +17,21 @@ import pandas as pd
 #       with the different ion flux densities in W53A, W55A, and W26A." So, assuming a constant TPE
 #       exposure flux, the exposure time was determined by taking the fluence and dividing by the flux
 #       from Table 1 in the article. This gave a very reasonable approximation to the Figure 3 data.
-#     - Cool-down period in article figure seems to end at around 300 K, not 293 K. There is a visible dip
-#       from the cool-down period into the ramp-up. Assuming 293 K is the ambient room temperature
-#       for the purposes of Newton's law of cooling, and the cool-down period was really stopped at
-#       around 300 K (as it seems to do), then we'll set the ramp up period to start at 300 K in order
-#       to keep the function relatively smooth at the end of the cool-down period into the ramp up.
-#     - Given the 10 K/min ramp rate and the time alloted above for the ramp up, the ramp up temperature
-#       actually overshoots 1173 K (this is regardless of the starting temperature adjustment above).
-#       In order to keep the temperature hold period consistent at 0.5 h in the model, the ramp end
-#       time was set to 17238 s and the final end time set to 19038 s.
+#     - Cool-down period in article figure seems to end at around 300 K, not 293 K. There is a visible
+#       dip from the cool-down period into the ramp-up. Assuming 293 K is the ambient room temperature
+#       for the purposes of Newton's law of cooling, the TDS ramp in the model is superimposed on the
+#       cool-down curve rather than starting from a fixed temperature. Since the cool-down has not
+#       fully decayed to 293 K by t = 12000 s (it is at about 300 K), this reproduces the ~300 K start
+#       of the ramp seen in the figure while keeping the cool-down and ramp phases continuous.
+#     - The ramp-to-hold transition is imposed in the input file with a min() against 1173 K rather
+#       than a switch at a pre-computed ramp-end time. The hold therefore begins exactly when the ramp
+#       reaches 1173 K (t ~ 17280 s, consistent with the 10 K/min rate and with the plateau in the
+#       measured temperature history), and the ramp-to-hold transition is continuous regardless of
+#       the time steps the solver takes.
+#     - With the simulation ending at t = 19200 s, the hold at 1173 K lasts about 1920 s (0.53 h).
+#       The article's stated TDS window (12000 s to 19190 s) and ramp rate together imply a hold of
+#       1910 s, so the "0.5 h" quoted in the caption above is a rounded description of that
+#       duration. The 19200 s end time also matches the extent of the digitized experimental data.
 
 # Changes working directory to script directory (for consistent MooseDocs usage)
 script_folder = os.path.dirname(__file__)

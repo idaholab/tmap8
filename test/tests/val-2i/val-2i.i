@@ -11,7 +11,6 @@ kB = '${units 1.380649e-23 J/K}' # Boltzmann constant (from PhysicalConstants.h 
 # Model parameters
 TPE_hold_time = '${units 7200 s}'
 TDS_initial_time = '${units 12000 s}'
-TDS_ramp_end = '${units 17390 s}'
 simulation_time = '${units 19200 s}'
 step_interval_max = 15 # (-)
 step_interval_min = 6 # (-)
@@ -211,15 +210,29 @@ temperature_ambient = '${units 293 K}'
 [Functions]
   [temperature_function]
     type = ParsedFunction
-    expression = 'if(t<${TPE_hold_time},   ${temperature_exposure},
+    # Temperature history has three phases (see val-2i.md):
+    #   1. TPE plasma exposure hold at temperature_exposure, for t < TPE_hold_time.
+    #   2. Newton's-law cool-down toward temperature_ambient with time constant
+    #      time_constant, for TPE_hold_time < t < TDS_initial_time.
+    #   3. TDS ramp, held once it reaches temperature_TDS, for t > TDS_initial_time.
+    #      The rise is temperature_rate superimposed on the still-decaying cool-down, so
+    #      the net rate is slightly below temperature_rate early in the ramp and
+    #      approaches it as the cool-down term dies out.
+    # The ramp is written as the cool-down curve plus the linear rise so that phases 2
+    # and 3 join continuously (the cool-down has not fully decayed to temperature_ambient
+    # by TDS_initial_time). The ramp-to-hold transition is imposed with min() rather than
+    # a hard switch at a pre-computed ramp-end time, so that transition is continuous by
+    # construction and independent of the time step: the furnace simply stops rising once
+    # it reaches temperature_TDS, which happens at t ~ 17280 s.
+    expression = 'if(t<${TPE_hold_time}, ${temperature_exposure},
                   if(t<${TDS_initial_time}, ${temperature_ambient} +
                        (${temperature_exposure} - ${temperature_ambient}) *
                        exp(-1.0 * (t - ${TPE_hold_time}) / ${time_constant}),
-                  if(t<${TDS_ramp_end}, ${temperature_rate} * (t - ${TDS_initial_time}) +
+                  min(${temperature_rate} * (t - ${TDS_initial_time}) +
                        ${temperature_ambient} +
                        (${temperature_exposure} - ${temperature_ambient}) *
                        exp(-1.0 * (t - ${TPE_hold_time}) / ${time_constant}),
-                  ${temperature_TDS})))'
+                      ${temperature_TDS})))'
   []
 
   [surface_flux_function]

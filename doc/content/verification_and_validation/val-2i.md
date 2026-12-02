@@ -35,23 +35,48 @@ To replicate the TPE exposure, cooldown period, and TDS conditions, the temperat
 \label{val-2i-temperature-function}
 T(t) = \left\{
     \begin{array}{lr}
-        T_{\text{TPE}},                                                                                & t < t_{\text{TPE}}\\
-        T_{\text{ambient}} + (T_{\text{TPE}} - T_{\text{ambient}}) \exp(-(t - t_{\text{TPE}}) / \tau), & t_{\text{TPE}} < t < t_{\text{TDS}}\\
-        \beta (t - t_{\text{TDS}}) + T_{\text{ambient}},                                                 & t_{\text{TDS}} < t < t_{\text{hold}}\\
-        T_{\text{TDS}},                                                                                & t_{\text{hold}} < t < t_{end}
+        T_{\text{TPE}},                        & t < t_{\text{TPE}}\\
+        T_{\text{cool}}(t),                    & t_{\text{TPE}} < t < t_{\text{TDS}}\\
+        \min\left[\beta (t - t_{\text{TDS}}) + T_{\text{cool}}(t),\ T_{\text{TDS}}\right], & t_{\text{TDS}} < t < t_{end}
     \end{array}
     \right.,
 \end{equation}
 
-where the parameters for the equation are given below in [val-2i-temperature-function-parameters].
+!style halign=left
+where the cool-down following the plasma exposure is described by Newton's law of cooling,
+
+\begin{equation}
+\label{val-2i-cooldown-function}
+T_{\text{cool}}(t) = T_{\text{ambient}} + (T_{\text{TPE}} - T_{\text{ambient}}) \exp\left(-(t - t_{\text{TPE}}) / \tau\right),
+\end{equation}
+
+!style halign=left
+and the parameters for the equations are given below in [val-2i-temperature-function-parameters].
+
+!style halign=left
+Two features of [val-2i-temperature-function] are worth noting. First, the desorption ramp is
+superimposed on the cool-down curve $T_{\text{cool}}(t)$ rather than starting from
+$T_{\text{ambient}}$. The cool-down has not fully decayed to $T_{\text{ambient}}$ by
+$t_{\text{TDS}}$ (it reaches approximately 300 K, consistent with Figure 3 of
+[!cite](Shimada2018)), so this keeps the cool-down and ramp phases continuous. Second, the
+transition from the ramp to the hold at $T_{\text{TDS}}$ is imposed with a $\min$ operation
+instead of a switch at a pre-computed ramp-end time. This makes that transition continuous by
+construction and independent of the time step: the furnace simply stops rising once it reaches
+$T_{\text{TDS}}$. The resulting hold begins at $t \approx 17,280$ s, consistent with the ramp
+duration $(T_{\text{TDS}} - T_{\text{ambient}}) / \beta = 5,280$ s implied by $\beta$, and with
+the plateau in the measured temperature history, which begins at $t \approx 17,250$ s within the
+resolution of the digitized data. With $t_{end} = 19,200$ s, the resulting hold at $T_{\text{TDS}}$
+lasts approximately 1,920 s, or 0.53 h. This is consistent with [!cite](Shimada2018), whose stated
+TDS window and ramp rate together imply a hold of 1,910 s; the "0.5 hour" quoted in the text of
+[!cite](Shimada2018) is a rounded description of that duration. The end time also matches the extent
+of the digitized experimental data, which runs to $t = 19,200$ s.
 
 !table id=val-2i-temperature-function-parameters caption=The parameter definitions for [val-2i-temperature-function], drawn from [!cite](Shimada2018). Multiple parameter values correspond to the  \[W53A, W55A, W26A\] cases.
 | Parameter | Description | Value | Unit |
 | - | - | - | - |
 | $t_{\text{TPE}}$ | TPE hold time | 7,200 | s |
 | $t_{\text{TDS}}$ | Start of desorption phase | 12,000 | s |
-| $t_{\text{hold}}$ | Start of desorption temperature hold | 17,238 | s |
-| $t_{end}$ | End of desorption process | 19,190 | s |
+| $t_{end}$ | End of desorption process | 19,200 | s |
 | $T_{\text{TPE}}$ | TPE plasma exposure temperature | \[673, 873, 973\] | K |
 | $T_{\text{ambient}}$ | Ambient temperature | 293 | K |
 | $\beta$ | Temperature ramp rate | 10 | K / min |
@@ -165,7 +190,6 @@ As mentioned previously, the reflection coefficient $R_{ref}$ was adjusted as a 
 | Parameter | Description | Value | Units | Reference |
 | --------- | ----------- | ----- | ----- | --------- |
 | $T_{\text{TPE}}$ | Initial / plasma exposure temperature in TPE | \[673, 873, 973\] | K | [!cite](Shimada2018) |
-| $T_{\text{low}}$ | Cooldown final temperature | 300 | K | Estimated from [!cite](Shimada2018) |
 | $T_{\text{TDS}}$ | Desorption final temperature | 1173 | K | [!cite](Shimada2018) |
 | $\beta$ | Heating rate | 10 | K/min | [!cite](Shimada2018) |
 | $l$ | Sample thickness | 0.5 | mm | [!cite](Shimada2018) |
@@ -177,7 +201,7 @@ As mentioned previously, the reflection coefficient $R_{ref}$ was adjusted as a 
 | Parameter | Description | Value | Units | Reference |
 | --------- | ----------- | ----- | ----- | --------- |
 | $N$ | Lattice site density | $6.323 \times 10^{28}$ | at. / m$^{-3}$ | [!cite](Shimada2018) |
-| $\lambda_W$ | Lattice constant for tungsten | $3.6 \times 10^{-10}$ | m | [!cite](Shimada2018) |
+| $\lambda_W$ | Lattice constant for tungsten | $3.16 \times 10^{-10}$ | m | [!cite](Shimada2018) |
 | $\epsilon_{t}$ | Trapping energy | 0.39 | eV | [!cite](frauenfelder1969solution) |
 | $\alpha_{r0}$ | Release rate coefficient | $1 \times 10^{13}$ | 1/s | [!cite](Shimada2018) |
 | $E_b$ | Binding energy of deuterium in trapping site | \[1.41, 1.91, 2.21\] | eV | [!cite](Shimada2018) |
