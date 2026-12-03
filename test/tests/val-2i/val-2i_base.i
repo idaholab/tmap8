@@ -1,13 +1,7 @@
 # Base input file for validation case val-2i, holding the full model: mesh, variables,
 # kernels, materials, functions, postprocessors and executioner, but no time stepper.
 # It is included by val-2i.i and val-2i_light.i, which each add their own [TimeStepper].
-
-# Validation Problem #2i
-# "Deuterium retention in neutron-irradiated single-crystal tungsten" based on
-# Shimada, M., Oya, Y., Wampler, W. R., Yamauchi, Y., Taylor, C. N., Garrison, L. M.,
-# Buchenauer, D. A., & Hatano, Y. (2018). Deuterium retention in neutron-irradiated
-# single-crystal tungsten. Fusion Engineering and Design, 136(B), 1161.
-# DOI: 10.1016/j.fusengdes.2018.04.094
+# See val-2i.i for the case description and reference.
 
 # General parameters
 kB = '${units 1.380649e-23 J/K}' # Boltzmann constant (from PhysicalConstants.h - https://physics.nist.gov/cgi-bin/cuu/Value?r)
