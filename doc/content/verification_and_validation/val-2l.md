@@ -130,10 +130,9 @@ The physical parameters are summarized in [val-2l_parameters].
 | $E_r$ | Recombination activation energy | 1.16 | eV | [!cite](anderl1992deuterium) |
 | +Fit A extension (multi-trap model): additional parameters+ | | | | |
 | $f_{t,2}$ | Trap 2 atomic fraction | 0.08 | - | TMAP7 input file |
-| $E_{\mathrm{detrap},2}$ | Trap 2 detrapping energy | 1.07 | eV | TMAP7 input file |
+| $E_{\mathrm{detrap},2}$ | Trap 2 detrapping energy | 1.07 | eV | [!cite](poon2008) |
 | $f_{t,\mathrm{background}}$ | Atomic fraction of both traps beyond 0.7 $\mu$m | $1\times10^{-5}$ | - | TMAP7 input file |
-| $C_{T_1}(x,0)$, $C_{T_2}(x,0)$ | Initial occupancy of traps 1 and 2 within 0.7 $\mu$m | Filled, empty | - | TMAP7 input file |
-| $f_{T/M,2}$ | Trap 2 trapped-to-mobile numerical scaling factor | $1\times10^{3}$ | - | User-specified scaling factor |
+| $f_{T/M,2}$ | Trap 2 numerical scaling factor | $1\times10^{3}$ | - | User-specified scaling factor |
 
 !alert note title=Detrapping energy selection
 [!cite](Shimada2011) considered detrapping energies in the range of 1.30 to 1.50 eV for the various TMAP7 fits. The value of 1.35 eV was selected for the TMAP8 implementation to exactly match the TMAP7 fit A parameters, as the objective of this validation case is to benchmark TMAP8 against TMAP7 fit A.

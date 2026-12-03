@@ -243,7 +243,14 @@ def build_panels(traps):
     ]
     for i, trap in enumerate(traps, start=1):
         panels += [
-            (i, 0, trap["variable"], f"{trap['label']} – bulk & near surface", 0.0, 7.0),
+            (
+                i,
+                0,
+                trap["variable"],
+                f"{trap['label']} – bulk & near surface",
+                0.0,
+                7.0,
+            ),
             (i, 1, trap["variable"], f"{trap['label']} – near surface", 0.0, 1.0),
         ]
     return panels
