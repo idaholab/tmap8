@@ -37,7 +37,7 @@ Notes on the models:
   the thermochemical calorie, `cal_to_J` in [PhysicalConstants](source/utils/TMAP8PhysicalConstants.md).
 - `Moriyama1992` is the Stokes-Einstein correlation of [!cite](Moriyama1992Lithium),
   $D = 8.56\times10^{-8}\, T/\mu_{Li}$ (cm$^2$/s, $\mu_{Li}$ in cP), written with the lithium
-  viscosity of Shpil'rain et al. as their Eq. (6). It is not of Arrhenius form; TMAP8 writes it as
+  viscosity of Shpil'rain et al. [!cite](Shpilrain1965) as their Eq. (6). It is not of Arrhenius form; TMAP8 writes it as
   $D_0 T^{n} \exp(-E_a/RT)$ with $D_0 = 10^{-8.562}$ cm$^2$/s/K$^{1.737}$, $n = 1.737$ and
   $E_a = 110\, R \ln 10$. The tritium diffusivities were measured with a capillary method using
   neutron-irradiated lithium; the fit uses the 0.5 mm capillary data at 686-997 K, and the range
