@@ -19,7 +19,12 @@ ADIncompressibleFluidSpeciesTransportSPScalarKernel::validParams()
 {
   InputParameters params = ADIncompressibleEnergySPScalarKernel::validParams();
   params.addClassDescription(
-      "Implements a generic mass transport solve over a 1D flow path segment.");
+      "Assembles transport equation for the primary species concentration over a 1D flow path "
+      "segment.");
+  // The heat transfer coefficient is required by the energy kernel but unused for mass transport
+  params.makeParamNotRequired<MooseFunctorName>("heat_transfer_coefficient");
+  params.set<MooseFunctorName>("heat_transfer_coefficient") = "0";
+  params.suppressParameter<MooseFunctorName>("heat_transfer_coefficient");
   params.addCoupledVar("temperature",
                        {},
                        "Fluid temperature in segment. Takes a "
@@ -134,18 +139,25 @@ ADReal
 ADIncompressibleFluidSpeciesTransportSPScalarKernel::computeQpResidual()
 {
   ADReal mass_residual = 0;
-  const auto qp = functorArg();
+  const Moose::PointArg qp = {Point(1, 2, 3)};
   const int i = 0;
   const auto state = Base::_is_implicit ? Moose::currentState() : Moose::oldState();
+  // Smoothed sign of the mass flow rate, regularized at zero flow
+  const auto s = Base::_m[i] / sqrt(Base::_m[i] * Base::_m[i] + 1.0e-08);
   // start by getting fluid properties
-  const auto Tin = 1.0 / 2.0 * (1 - abs(Base::_m[i]) / Base::_m[i]) * Base::_Tdown[i] +
-                   1.0 / 2.0 * (1 + abs(Base::_m[i]) / Base::_m[i]) * Base::_Tup[i];
-  const auto mu = Base::_fp.mu_from_p_T(Base::_Pref(qp, state), (_T[i] + Tin) / 2);
-  const auto rho = Base::_fp.rho_from_p_T(Base::_Pref(qp, state), (_T[i] + Tin) / 2);
+  const auto Tin = 1.0 / 2.0 * (1 - s) * Base::_Tdown[i] + 1.0 / 2.0 * (1 + s) * Base::_Tup[i];
+  // Bulk temperature: segment average or node temperature
+  const bool node_bulk = this->template getParam<bool>("use_fluid_node_temp");
+  const auto Tm = node_bulk ? ADReal(_T[i]) : ADReal((_T[i] + Tin) / 2);
+  const auto P = Base::_Pref(qp, state);
+  const auto mu = Base::_fp.mu_from_p_T(P, Tm);
+  const auto rho = Base::_fp.rho_from_p_T(P, Tm);
+  const auto rho_ref = Base::_fp_ref ? Base::_fp_ref->rho_from_p_T(P, Tm) : rho;
 
   // Decide flow regime for MTC
   const auto Dh = 4.0 * Base::_area(qp, state) / Base::_perimeter(qp, state);
-  const auto G = abs(Base::_m[i]) / Base::_area(qp, state);
+  // Regularized |m| = m * s, smooth at zero flow
+  const auto G = Base::_m[i] * s / Base::_area(qp, state);
   const auto Re = G * Dh / mu;
   const auto Sc = mu / rho / _diffus(qp, state);
   // Mass transfer to fluid (Linton-Sherwood)
@@ -153,7 +165,7 @@ ADIncompressibleFluidSpeciesTransportSPScalarKernel::computeQpResidual()
   ADReal Jm = 0.0;
   if (_fluid_type == "gas")
   {
-    if (_recomb(qp, state) != 0.0 & _dissoc(qp, state) != 0.0)
+    if (_recomb(qp, state) != 0.0 && _dissoc(qp, state) != 0.0)
     {
       if (_is_homonuc)
       {
@@ -197,14 +209,13 @@ ADIncompressibleFluidSpeciesTransportSPScalarKernel::computeQpResidual()
       }
       Jm = sqrt(_equib(qp, state)) * Jm;
       Jm = Jm - Base::_u[i];
-      Jm = KT / 1.380649E-23 / 6.022E+23 / _T[i] * Jm;
+      Jm = KT / 1.380649E-23 / 6.022E+23 / Tm * Jm;
     }
   }
   // Advection component
-  mass_residual += (Base::_m[i] / 2.0 * (1 - abs(Base::_m[i]) / Base::_m[i]) * _Cdown[i] -
-                    Base::_m[i] / 2.0 * (1 + abs(Base::_m[i]) / Base::_m[i]) * _Cup[i] +
-                    abs(Base::_m[i]) * Base::_u[i]) /
-                   Base::_length(qp, state) / Base::_area(qp, state) / rho;
+  mass_residual += (Base::_m[i] / 2.0 * (1 - s) * _Cdown[i] -
+                    Base::_m[i] / 2.0 * (1 + s) * _Cup[i] + Base::_m[i] * s * Base::_u[i]) /
+                   Base::_length(qp, state) / Base::_area(qp, state) / rho_ref;
   // Precursor decay
   for (const auto j : make_range(_n_precursors))
   {

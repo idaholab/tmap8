@@ -25,6 +25,7 @@ fluid_type = "gas"
     reference_pressure = ${reference_pressure}
     variable = concentration_var
     is_implicit = True
+    use_fluid_node_temp = ${use_node_temp}
     temperature = 'temperature_var'
     upstream_concentration = 'inlet_concentration_var'
     downstream_concentration = 'outlet_concentration_var'
@@ -61,11 +62,11 @@ fluid_type = "gas"
   []
   [analytical_steady_state_concentration]
     type = ParsedPostprocessor
-    expression = '-(log(2)/${primary_half_life} + abs(mass_flow_rate_PP)/${pipe_length}/${pipe_area}/${density})^(-1)
-                  *((1/${pipe_length}/${pipe_area}/${density})*(mass_flow_rate_PP/2*(1-abs(mass_flow_rate_PP)/mass_flow_rate_PP)*${concentration_outlet}
+    expression = '-(log(2)/${primary_half_life} + abs(mass_flow_rate_PP)/${pipe_length}/${pipe_area}/density_PP)^(-1)
+                  *((1/${pipe_length}/${pipe_area}/density_PP)*(mass_flow_rate_PP/2*(1-abs(mass_flow_rate_PP)/mass_flow_rate_PP)*${concentration_outlet}
                   -mass_flow_rate_PP/2*(1+abs(mass_flow_rate_PP)/mass_flow_rate_PP)*${concentration_inlet}) - ${precursor_concentration_inlet}*log(2)/${precursor_half_life}
                   - concentration_flux*2*3.14159*${pipe_radius}/${pipe_area})'
-    pp_names = 'concentration_flux mass_flow_rate_PP'
+    pp_names = 'concentration_flux mass_flow_rate_PP density_PP'
   []
   [relative_error]
     type = ParsedPostprocessor

@@ -7,6 +7,13 @@
     csvdiff = ADsolvent_out.csv
     requirement = 'The AD kernel must reproduce an analytical expression for transport to a solvent within 1%'
   []
+  [ADbasic_solvent_node_temp]
+    type = CSVDiff
+    input = ADsolvent_nodetemp.i
+    csvdiff = ADsolvent_nodetemp_out.csv
+    cli_args = 'use_node_temp=1'
+    requirement = 'The AD kernel must reproduce an analytical expression for transport to a solvent within 1% when fluid properties and mass transfer are evaluated at the fluid node temperature instead of the segment-averaged bulk temperature'
+  []
   [ADbasic_metal]
     type = CSVDiff
     input = ADmetal.i

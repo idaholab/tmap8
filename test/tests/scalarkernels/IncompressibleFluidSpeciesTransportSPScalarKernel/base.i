@@ -12,13 +12,12 @@ temperature_outlet = ${units 323.15 K}
 concentration_inlet = ${units 0.0 mol/m^3}
 concentration_outlet = ${units 0.02 mol/m^3}
 precursor_concentration_inlet = ${units 0.0 mol/m^3}
-density = ${units 998.2 kg/m^3}
-viscosity = ${units 0.001002 Pa*s}
 dH = 0.0
 pipe_roughness = ${units 0.0001 m}
 forms_loss_coefficients = 0.0
 pump_pressure_gain = ${units 0.0 Pa}
 gravity = ${units 0.0 m/s^2}
+use_node_temp = 0 # bulk temperature basis for fluid properties; must match use_fluid_node_temp
 pipe_area = '${fparse 3.14159* ${pipe_radius}^2}'
 diffusivity = ${units 1.0e-08 m^2/s}
 precursor_half_life = ${units 1000000000000000 s}
@@ -26,8 +25,11 @@ primary_half_life = ${units 1000000000000000 s}
 fluid_solubility = '${units ${fparse 8.0e-04*3.34e+22*100^3/101325/6.022e+23} mol/Pa/m^3}'
 wall_sievert_solubility = ${units 2.25e-02 mol/Pa^0.5/m^3} #sieverts
 wall_henry_solubility = '${units ${fparse 32.0e-04*3.34e+22*100^3/101325/6.022e+23} mol/Pa/m^3}' #henrys
-primary_dissociation_coefficient = ${units 1.0e-11 mol/Pa/m^2/s}
-primary_recombination_coefficient = ${units 1.0e-13 m^4/s}
+# Gas-type interface coefficients (only used when fluid_type = gas). Sized so the steady-state
+# concentration is O(1e-3 mol/m^3) with the dissociation sink about 10% of the advection term, so both
+# surface terms are exercised well above the kernel's regularized-flow-sign (~1e-13) noise floor.
+primary_dissociation_coefficient = ${units 3.5e-06 mol/Pa/m^2/s}
+primary_recombination_coefficient = ${units 2.8e-02 m^4/s}
 
 [Mesh]
   type = GeneratedMesh
@@ -86,6 +88,39 @@ primary_recombination_coefficient = ${units 1.0e-13 m^4/s}
   []
 []
 
+[FunctorMaterials]
+  [bulk_temperature]
+    # Same bulk temperature as the kernel: node temperature or segment average with the upwind neighbor
+    type = ADParsedFunctorMaterial
+    property_name = bulk_temperature
+    functor_names = 'temperature_var inlet_temperature_var'
+    expression = 'if(${use_node_temp}, temperature_var, (temperature_var + inlet_temperature_var) / 2)'
+  []
+  [bulk_water_props]
+    # Water97 density (rho) and viscosity (mu_bulk) at the bulk temperature seen by the species kernel
+    type = GeneralFunctorFluidProps
+    fp = water
+    pressure = ${reference_pressure}
+    T_fluid = bulk_temperature
+    speed = 1
+    porosity = 1
+    characteristic_length = '${fparse 2* ${pipe_radius}}'
+    force_define_density = true
+    dynamic_viscosity_name = mu_bulk
+  []
+  [htc]
+    type = ADDittusBoelterHTCFunctorMaterial
+    mass_flow_rate = mass_flow_rate_var
+    fluid_properties = water
+    T_fluid = temperature_var
+    T_fluid_inlet = inlet_temperature_var
+    T_fluid_outlet = outlet_temperature_var
+    reference_pressure = ${reference_pressure}
+    flow_area = ${pipe_area}
+    wetted_perimeter = '${fparse 2*3.14159* ${pipe_radius}}'
+  []
+[]
+
 [ScalarKernels]
   [momentum_RHS]
     type = ADIncompressibleMomentumSPScalarKernel
@@ -126,6 +161,8 @@ primary_recombination_coefficient = ${units 1.0e-13 m^4/s}
     reference_pressure = ${reference_pressure}
     variable = temperature_var
     is_implicit = True
+    use_fluid_node_temp = ${use_node_temp}
+    heat_transfer_coefficient = htc
   []
   [temperature_LHS]
     type = ADScalarTimeDerivative
@@ -178,15 +215,36 @@ primary_recombination_coefficient = ${units 1.0e-13 m^4/s}
     variable = mass_flow_rate_var
     execute_on = 'TIMESTEP_END'
   []
+  [temperature_PP]
+    type = ScalarVariable
+    variable = temperature_var
+    execute_on = 'TIMESTEP_END'
+  []
+  [bulk_temperature_PP]
+    type = ElementAverageFunctorPostprocessor
+    functor = bulk_temperature
+    execute_on = 'TIMESTEP_END'
+  []
+  [density_PP]
+    type = ElementAverageFunctorPostprocessor
+    functor = rho
+    execute_on = 'TIMESTEP_END'
+  []
+  [viscosity_PP]
+    type = ElementAverageFunctorPostprocessor
+    functor = mu_bulk
+    execute_on = 'TIMESTEP_END'
+  []
   [Reynolds_number]
     type = ParsedPostprocessor
-    expression = 'abs(mass_flow_rate_PP) / ${pipe_area} * 2 * ${pipe_radius} / ${viscosity}'
-    pp_names = 'mass_flow_rate_PP'
+    expression = 'abs(mass_flow_rate_PP) / ${pipe_area} * 2 * ${pipe_radius} / viscosity_PP'
+    pp_names = 'mass_flow_rate_PP viscosity_PP'
     execute_on = 'TIMESTEP_END'
   []
   [Schmidt_number]
     type = ParsedPostprocessor
-    expression = '${viscosity} / ${diffusivity} / ${density}'
+    expression = 'viscosity_PP / ${diffusivity} / density_PP'
+    pp_names = 'viscosity_PP density_PP'
     execute_on = 'TIMESTEP_END'
   []
   [mass_transfer_coefficient]
