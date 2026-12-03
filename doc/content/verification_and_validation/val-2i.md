@@ -293,8 +293,7 @@ the plasma exposure temperature, the binding energy, and the reflection coeffici
 
 Two input files include that base and add their own time stepper: [!file](/val-2i.i), which uses an
 adaptive time stepper for the full simulation, and [!file](/val-2i_light.i), which uses a constant time
-step for the short regression test so that the reported time steps, and therefore the comparison
-against the gold file, do not depend on the solver's recovery from the bound-constrained solve.
+stepper to give reproducible time stepping for testing purposes.
 
 More information about these tests can be found in the test specification file for this case, namely
 [!file](/val-2i/tests).
