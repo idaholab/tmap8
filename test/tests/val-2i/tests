@@ -4,7 +4,7 @@
   validation = 'val-2i.md'
   [val-2i_673K_light]
     type = CSVDiff
-    input = 'val-2i.i'
+    input = 'val-2i_light.i'
     cli_args = "simulation_time='${units 50 s}' Outputs/file_base=val-2i_673_light Outputs/exodus=false"
     csvdiff = val-2i_673_light.csv
     requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten.'
