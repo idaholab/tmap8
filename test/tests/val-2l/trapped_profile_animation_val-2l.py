@@ -1,14 +1,14 @@
 """
 Animate mobile and trapped deuterium concentration profiles over the TDS ramp.
 
-Current Layout (2 x 2):
-  [0,0] Mobile  – whole domain (0–200 µm)
-  [0,1] Mobile  – near surface (0–1 µm)
-  [1,0] Trapped – bulk & near surface (0–7 µm)
-  [1,1] Trapped – near surface (0–1 µm)
+One animation is made for each case in CASES: the single-trap model (val-2l.i) and the Fit A
+extension with two traps (val-2l_multi_trap.i). The layout has two panels per row:
+  Row 0:          Mobile  – whole domain (0–200 µm) and near surface (0–1 µm)
+  Row 1 + trap i: Trapped – bulk & near surface (0–7 µm) and near surface (0–1 µm)
 
+The single-trap animation therefore has 2 x 2 panels, and the Fit A extension 3 x 2 panels.
 A temperature-ramp axes sits above the panels; a marker tracks the current frame.
-This script is modular, so add and remove panels as traps are changed and added.
+This script is modular, so add traps to a case in CASES to add rows of panels.
 """
 
 import matplotlib.animation as animation
@@ -30,29 +30,65 @@ else:  # if in test folder
 
 mobile_dir = f"{gold_dir}/deuterium_mobile_concentration_profile"
 trapped_dir = f"{gold_dir}/deuterium_trapped_concentration_profile"
-main_csv = f"{gold_dir}/val-2l_out.csv"
+
+# Case definitions
+# main_csv: scalar gold output, holding the time, temperature, trap depth and scaling factors
+# prefix: start of the profile file names, "<prefix>_<variable>_profile_<output number>.csv"
+# traps: one entry per trapped variable, with the name of the profile column ("variable"),
+#   the panel title ("label"), the scalar column holding its trapped-to-mobile scaling factor
+#   ("scale_column"), and the line color
+CASES = {
+    "single_trap": {
+        "main_csv": "val-2l_out.csv",
+        "prefix": "val-2l_out",
+        "output_file": "val-2l_profile_animation.gif",
+        "traps": [
+            {
+                "variable": "trapped_1",
+                "label": "Trapped",
+                "scale_column": "trap_per_free",
+                "color": "darkorange",
+            },
+        ],
+    },
+    "multi_trap": {
+        "main_csv": "val-2l_multi_trap_out.csv",
+        "prefix": "val-2l_multi_trap_out",
+        "output_file": "val-2l_multi_trap_profile_animation.gif",
+        "traps": [
+            {
+                "variable": "trapped_1",
+                "label": "Trap 1 (1.35 eV)",
+                "scale_column": "trap_per_free",
+                "color": "darkorange",
+            },
+            {
+                "variable": "trapped_2",
+                "label": "Trap 2 (1.07 eV)",
+                "scale_column": "trap_per_free_2",
+                "color": "seagreen",
+            },
+        ],
+    },
+}
 
 # Animation settings
 MOBILE_COL = "mobile"
-TRAPPED_COL = "trapped_1"
-OUTPUT_FILE = "val-2l_profile_animation.gif"
 FRAME_STRIDE = 1
 FPS = 12
 OUTPUT_DPI = 80
 MAX_TIME = 3000.0  # s; the sample is empty of deuterium after the primary TDS peak
-FIGURE_SIZE = (9, 6.75)
 
-# Panel definitions
-# Each entry: (row, col, species, label, x_min, x_max)
-PANELS = [
-    (0, 0, "mobile", "Mobile – whole domain", 0.0, 200.0),
-    (0, 1, "mobile", "Mobile – near surface", 0.0, 1.0),
-    (1, 0, "trapped", "Trapped – bulk & near surface", 0.0, 7.0),
-    (1, 1, "trapped", "Trapped – near surface", 0.0, 1.0),
-]
+# Figure layout, in inches. Every row of panels adds ROW_HEIGHT to the figure height. The values
+# give the original 9 x 6.75 inch figure for the two rows of the single-trap case.
+FIGURE_WIDTH = 9
+TOP_MARGIN = 0.2025
+TEMPERATURE_HEIGHT = 0.6075
+TEMPERATURE_GAP = 0.405
+BOTTOM_MARGIN = 0.4725
+ROW_HEIGHT = 2.53125
 
 COLOR_MOBILE = "steelblue"
-COLOR_TRAPPED = "darkorange"
 COLOR_TRAP_BOUNDARY = "black"
 
 
@@ -78,12 +114,15 @@ def profile_number(path):
     return int(path.stem.rsplit("_", maxsplit=1)[-1])
 
 
-def find_profile_files(directory):
-    files = sorted(directory.glob("val-2l_out_*.csv"), key=profile_number)
+def find_profile_files(directory, prefix, variable):
+    """Return the profile CSVs of one variable, sorted by output number."""
+    files = sorted(
+        directory.glob(f"{prefix}_{variable}_profile_*.csv"), key=profile_number
+    )
     if not files:
         raise FileNotFoundError(
-            f"No profile CSVs found in '{directory}'.\n"
-            "Check that the VectorPostprocessor output block is active in val-2l.i."
+            f"No '{prefix}_{variable}_profile_*.csv' files found in '{directory}'.\n"
+            "Check that the VectorPostprocessor output block is active in the input file."
         )
     return files
 
@@ -100,18 +139,28 @@ def load_profile_series(files, col_hint, scale=1.0):
     return xs, cs
 
 
-def select_profile_inputs(all_times, frame_stride, max_time):
-    """Return completed-timestep profiles and matching scalar-output rows."""
-    mobile_files = find_profile_files(Path(mobile_dir))
-    trapped_files = find_profile_files(Path(trapped_dir))
+def select_profile_inputs(case, all_times, frame_stride, max_time):
+    """Return completed-timestep profiles and matching scalar-output rows.
 
-    mobile_numbers = [profile_number(path) for path in mobile_files]
-    trapped_numbers = [profile_number(path) for path in trapped_files]
-    if mobile_numbers != trapped_numbers:
-        raise ValueError(
-            "The mobile and trapped profile directories must contain matching "
-            "output numbers."
+    The profile files are returned as one list for the mobile variable and a list of lists
+    for the trapped variables, in the order of case["traps"].
+    """
+    all_files = {
+        "mobile": find_profile_files(Path(mobile_dir), case["prefix"], "mobile")
+    }
+    for trap in case["traps"]:
+        all_files[trap["variable"]] = find_profile_files(
+            Path(trapped_dir), case["prefix"], trap["variable"]
         )
+
+    mobile_files = all_files["mobile"]
+    mobile_numbers = [profile_number(path) for path in mobile_files]
+    for variable, files in all_files.items():
+        if [profile_number(path) for path in files] != mobile_numbers:
+            raise ValueError(
+                f"The profile files of '{variable}' and of the mobile species must "
+                "have matching output numbers."
+            )
 
     invalid_numbers = [
         number for number in mobile_numbers if number < 0 or number >= len(all_times)
@@ -119,7 +168,7 @@ def select_profile_inputs(all_times, frame_stride, max_time):
     if invalid_numbers:
         raise ValueError(
             "Profile output numbers do not map to rows in "
-            f"'{main_csv}': {invalid_numbers}."
+            f"'{case['main_csv']}': {invalid_numbers}."
         )
 
     # Profile 0000 is the initial state. Completed timesteps begin at 0001,
@@ -141,24 +190,32 @@ def select_profile_inputs(all_times, frame_stride, max_time):
         # Use each available profile instead of applying the stride a second time.
         selected = available
 
-    mobile_by_number = dict(zip(mobile_numbers, mobile_files))
-    trapped_by_number = dict(zip(trapped_numbers, trapped_files))
+    selected_files = {}
+    for variable, files in all_files.items():
+        file_by_number = dict(zip(mobile_numbers, files))
+        selected_files[variable] = [file_by_number[number] for number in selected]
     return (
-        [mobile_by_number[number] for number in selected],
-        [trapped_by_number[number] for number in selected],
+        selected_files["mobile"],
+        [selected_files[trap["variable"]] for trap in case["traps"]],
         selected,
         len(all_times) - 1,
     )
 
 
-def relative_input_paths(mobile_files, trapped_files):
-    """Return paths suitable for the TestHarness csvdiff parameter."""
+def relative_input_paths(case, mobile_files, trapped_files):
+    """Return paths suitable for the TestHarness csvdiff parameter.
+
+    The scalar CSV comes first, then the mobile profiles, then the profiles of each trap.
+    """
     gold_path = Path(gold_dir)
-    main_csv_name = os.path.basename(main_csv)
     return [
-        main_csv_name,
+        case["main_csv"],
         *(str(path.relative_to(gold_path)) for path in mobile_files),
-        *(str(path.relative_to(gold_path)) for path in trapped_files),
+        *(
+            str(path.relative_to(gold_path))
+            for files in trapped_files
+            for path in files
+        ),
     ]
 
 
@@ -175,15 +232,38 @@ def region_mask(x, x_min, x_max):
 # Main
 
 
+def build_panels(traps):
+    """Return the panel definitions: a mobile row, then one row for each trap.
+
+    Each entry: (row, col, series name, title, x_min, x_max)
+    """
+    panels = [
+        (0, 0, "mobile", "Mobile – whole domain", 0.0, 200.0),
+        (0, 1, "mobile", "Mobile – near surface", 0.0, 1.0),
+    ]
+    for i, trap in enumerate(traps, start=1):
+        panels += [
+            (i, 0, trap["variable"], f"{trap['label']} – bulk & near surface", 0.0, 7.0),
+            (i, 1, trap["variable"], f"{trap['label']} – near surface", 0.0, 1.0),
+        ]
+    return panels
+
+
 def build_animation(
+    case,
     show=False,
     frame_stride=FRAME_STRIDE,
     fps=FPS,
     dpi=OUTPUT_DPI,
     max_time=MAX_TIME,
-    output_file=OUTPUT_FILE,
     list_selected_files=False,
 ):
+    main_csv = f"{gold_dir}/{case['main_csv']}"
+    output_file = case["output_file"]
+    traps = case["traps"]
+    panels = build_panels(traps)
+    n_rows = 1 + len(traps)
+
     if frame_stride < 1:
         raise ValueError("frame_stride must be at least 1.")
     if fps <= 0:
@@ -195,7 +275,9 @@ def build_animation(
 
     # Scalar CSV for time and temperature
     main_df = pd.read_csv(main_csv)
-    required_columns = {"time", "temperature", "trap_per_free", "trap_depth"}
+    required_columns = {"time", "temperature", "trap_depth"} | {
+        trap["scale_column"] for trap in traps
+    }
     missing_columns = required_columns.difference(main_df.columns)
     if missing_columns:
         raise KeyError(
@@ -205,21 +287,23 @@ def build_animation(
 
     all_times = main_df["time"].values
     all_temps = main_df["temperature"].values
-    trap_per_free = main_df["trap_per_free"].iloc[0]
     trap_boundary = main_df["trap_depth"].iloc[0]
 
     mobile_files, trapped_files, scalar_rows, total_profiles = select_profile_inputs(
-        all_times, frame_stride, max_time
+        case, all_times, frame_stride, max_time
     )
     if list_selected_files:
-        print(" ".join(relative_input_paths(mobile_files, trapped_files)))
+        print(" ".join(relative_input_paths(case, mobile_files, trapped_files)))
         return
 
-    # Read only the profiles that will become GIF frames.
+    # Read only the profiles that will become GIF frames. Each trapped profile is scaled by
+    # the trapped-to-mobile scaling factor of its own trap.
     mob_xs, mob_cs = load_profile_series(mobile_files, MOBILE_COL, scale=1.0)
-    trp_xs, trp_cs = load_profile_series(
-        trapped_files, TRAPPED_COL, scale=trap_per_free
-    )
+    series = {"mobile": (mob_xs, mob_cs, COLOR_MOBILE)}
+    for trap, files in zip(traps, trapped_files):
+        trap_per_free = main_df[trap["scale_column"]].iloc[0]
+        xs, cs = load_profile_series(files, trap["variable"], scale=trap_per_free)
+        series[trap["variable"]] = (xs, cs, trap["color"])
     selected_times = all_times[scalar_rows]
     selected_temps = all_temps[scalar_rows]
     n_frames = len(mob_xs)
@@ -234,17 +318,34 @@ def build_animation(
 
     frame_indices = range(n_frames)
 
-    series = {
-        "mobile": (mob_xs, mob_cs, COLOR_MOBILE),
-        "trapped": (trp_xs, trp_cs, COLOR_TRAPPED),
-    }
-
-    # Figure: temperature ramp on top, 2x2 panels below
-    fig = plt.figure(figsize=FIGURE_SIZE)
-    # Reserve top 15% for temperature axes, bottom 85% for the 2x2 grid
-    temp_ax = fig.add_axes([0.10, 0.88, 0.82, 0.09])
+    # Figure: temperature ramp on top, one row of two panels for the mobile species and for each
+    # trap below. The height grows with the number of rows, so each row stays about the same size
+    # (the spacing between rows is a fraction of the row height, so rows shrink slightly).
+    figure_height = (
+        TOP_MARGIN
+        + TEMPERATURE_HEIGHT
+        + TEMPERATURE_GAP
+        + n_rows * ROW_HEIGHT
+        + BOTTOM_MARGIN
+    )
+    fig = plt.figure(figsize=(FIGURE_WIDTH, figure_height))
+    temp_ax = fig.add_axes(
+        [
+            0.10,
+            1 - (TOP_MARGIN + TEMPERATURE_HEIGHT) / figure_height,
+            0.82,
+            TEMPERATURE_HEIGHT / figure_height,
+        ]
+    )
     gs = fig.add_gridspec(
-        2, 2, left=0.10, right=0.92, top=0.82, bottom=0.07, hspace=0.45, wspace=0.35
+        n_rows,
+        2,
+        left=0.10,
+        right=0.92,
+        top=1 - (TOP_MARGIN + TEMPERATURE_HEIGHT + TEMPERATURE_GAP) / figure_height,
+        bottom=BOTTOM_MARGIN / figure_height,
+        hspace=0.45,
+        wspace=0.35,
     )
     axes = gs.subplots()
 
@@ -282,7 +383,7 @@ def build_animation(
     # Concentration panels
     lines = {}
 
-    for row, col, species, label, xlo, xhi in PANELS:
+    for row, col, species, label, xlo, xhi in panels:
         xs, cs, color = series[species]
         ax = axes[row, col]
 
@@ -316,7 +417,7 @@ def build_animation(
         temp_marker.set_data([time], [temperature])
         state_text.set_text(f"t = {time:.0f} s, T = {temperature:.1f} K")
 
-        for row, col, species, _, xlo, xhi in PANELS:
+        for row, col, species, _, xlo, xhi in panels:
             xs, cs, _ = series[species]
             mask = region_mask(xs[frame], xlo, xhi)
             lines[(row, col)].set_data(xs[frame][mask], cs[frame][mask])
@@ -343,4 +444,5 @@ def build_animation(
 
 # ========================== Animation call ========================== #
 
-build_animation()
+for case in CASES.values():
+    build_animation(case)
