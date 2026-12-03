@@ -202,6 +202,9 @@ python/MooseDocs/test/output
 !**/doc/content/**/*.woff
 !**/doc/content/**/*.woff2
 doc/content/source/materials/figures/li2o_*.png
+doc/content/source/materials/figures/pbli_*.png
+doc/content/source/materials/figures/lithium_*.png
+test/tests/lithium_transport_materials/lithium_*.png
 !python/MooseDocs/test/gold/**/*.json
 !python/MooseDocs/test/gold/**/*.html
 !python/MooseDocs/test/gold/**/*.tex
