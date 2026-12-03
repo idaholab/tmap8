@@ -359,7 +359,7 @@ temperature_ambient = '${units 293 K}'
   petsc_options_value = 'lu mumps vinewtonrsls'
 
   end_time = ${simulation_time}
-  line_search = 'none'
+  line_search = 'l2'
   automatic_scaling = true
   nl_abs_tol = 1e-10
   [TimeStepper]
@@ -369,7 +369,7 @@ temperature_ambient = '${units 293 K}'
     optimal_iterations = 26
     growth_factor = 1.1
     cutback_factor = 0.9
-    cutback_factor_at_failure = 0.9
+    cutback_factor_at_failure = 0.5
     timestep_limiting_postprocessor = max_time_step_size
   []
 []

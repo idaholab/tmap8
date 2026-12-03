@@ -272,9 +272,9 @@ Using the model described here and in [!cite](Shimada2018), the output from TMAP
 of TMAP4 as well as the experimental data, shown in [val-2i-comparison]. The model captures the
 delayed release of deuterium during the TDS heating process and produces peak shapes that are
 consistent with both the TMAP4 model results and the experimental data. The root mean square
-percentage error (RMSPE) against the experimental data is 11.19%, 27.50%, and 26.85% for the 673 K,
+percentage error (RMSPE) against the experimental data is 11.22%, 27.50%, and 26.84% for the 673 K,
 873 K, and 973 K cases, respectively, compared to 9.08%, 28.46%, and 29.35% for TMAP4. The integrated
-deuterium release over the TDS window agrees with TMAP4 to within 1.5%, 3.0%, and 0.3% for the three
+deuterium release over the TDS window agrees with TMAP4 to within 1.6%, 3.0%, and 0.3% for the three
 cases.
 
 !media comparison_val-2i.py
