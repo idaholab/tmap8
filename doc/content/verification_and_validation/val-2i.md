@@ -6,7 +6,9 @@
 
 !style halign=left
 This case reproduces, in updated form, the analysis published in [!cite](Shimada2018).
-In the original study, a modified form of the TMAP4 code (updated to include multiple trapping sites, though only one is used in this study) was utilized to explore deuterium retention and trapping within neutron-irradiated single-crystal tungsten samples.
+In the original study, a modified form of the TMAP4 code (updated to include multiple trapping sites,
+two of which are used in this study) was utilized to explore deuterium retention and trapping within
+neutron-irradiated single-crystal tungsten samples.
 Samples were first irradiated in the [High Flux Isotope Reactor (HFIR)](https://neutrons.ornl.gov/hfir) facility at Oak Ridge National Laboratory and then exposed to a deuterium plasma within the [Tritium Plasma Experiment (TPE)](https://inl.gov/fusion-safety/star/) at Idaho National Laboratory. This was undertaken as part of the US-Japan Technological Assessment of Plasma Facing Components for DEMO Reactors (PHENIX) project [!citep](Katoh2017phenix, Shimada2017phenix).
 
 In the experimental phase, six single-crystal tungsten disks were prepared from micro-tensile specimens using electrical discharge machining; the dimensions of the samples after machining were $4.0 \times 4.0 \times 0.5$ mm$^3$. After mechanical polishing, heat treatment was not performed to remove any remaining surface damage due to the production process (e.g., shallow cracks from machining and parallel striations from polishing) prior to neutron irradiation. As opposed to mirror-like laboratory conditions, these were judged to represent more realistic surfaces that might be experienced in plasma facing components in fusion devices. Experimental conditions for both the HFIR and TPE phases of the experiment are shown in [val-2i-experimental-conditions].
@@ -71,6 +73,16 @@ approximately 1,910 s, or 0.53 h. This matches the hold implied by the stated TD
 rate, $19,190 \text{ s} - t_{\text{TDS}} - (T_{\text{TDS}} - T_{\text{ambient}}) / \beta = 1,910$ s;
 the "0.5 hour" quoted in the text of [!cite](Shimada2018) is a rounded description of that duration.
 
+!alert note title=Temperature formulation in the original TMAP4 model
+The original TMAP4 model ran the plasma exposure and the TDS phase as two separate calculations. Its
+cool-down expression is algebraically identical to [val-2i-cooldown-function], but because the TDS
+phase was a restart, its ramp began at exactly $T_{\text{ambient}}$ rather than at the temperature the
+cool-down had reached by $t_{\text{TDS}}$, namely 299.96, 303.62, and 305.45 K for the 673, 873, and
+973 K cases, respectively. This leaves a discontinuity of 6.96, 10.62, and 12.45 K at the hand-off.
+Reproducing that discontinuity in TMAP8 shifts the peak desorption time by less than 1 s and changes
+the integrated release by less than 0.02% in all three cases, so TMAP8 uses the continuous profile of
+[val-2i-temperature-function] throughout.
+
 !table id=val-2i-temperature-function-parameters caption=The parameter definitions for [val-2i-temperature-function], drawn from [!cite](Shimada2018). Multiple parameter values correspond to the  \[W53A, W55A, W26A\] cases.
 | Parameter | Description | Value | Unit |
 | - | - | - | - |
@@ -96,13 +108,17 @@ This history is shown in graphical form below in [val-2i-temperature-history], r
 ### Diffusion of Mobile Species
 
 !style halign=left
-In this model, one mobile species is considered: deuterium. The hydrogen isotope transport model considers diffusion, a single trapping site, and an idealized treatment of the reactions at the exposed surface. The governing equation for deuterium in this scenario is described as
+In this model, one mobile species is considered: deuterium. The hydrogen isotope transport model
+considers diffusion, two trapping sites, and an idealized treatment of the reactions at the exposed
+surface. The governing equation for deuterium in this scenario is described as
 
 \begin{equation}
-\frac{\partial C_M}{\partial t} = \nabla \cdot D \nabla C_M - \frac{\partial C_T}{\partial t} + S,
+\frac{\partial C_M}{\partial t} = \nabla \cdot D \nabla C_M - \sum_i \frac{\partial C_{T,i}}{\partial t} + S,
 \end{equation}
 
-where $C_M$ is the concentration of mobile deuterium, $D$ is the diffusivity, $C_T$ is the concentration of trapped deuterium in the material, and $S$ is the deuterium implantation source term from the TPE exposure. The diffusivity follows an Arrhenius relationship:
+where $C_M$ is the concentration of mobile deuterium, $D$ is the diffusivity, $C_{T,i}$ is the
+concentration of deuterium trapped in site $i$, and $S$ is the deuterium implantation source term from
+the TPE exposure. The diffusivity follows an Arrhenius relationship:
 
 \begin{equation}
 D = D_{0} \exp\left(-\frac{E_{a}}{k_B T}\right),
@@ -119,27 +135,39 @@ where $S_s$ is the surface flux as a function of time, $R_{\text{ref}}$ is a ref
 ### Trapping and Detrapping
 
 !style halign=left
-The model includes a single trapping site to capture deuterium retention effects observed in the TDS spectra. The trapped concentration $C_T$ evolves according to:
+The model includes two trapping sites, matching the original TMAP4 model, to capture deuterium
+retention effects observed in the TDS spectra. The concentration $C_{T,i}$ trapped in site $i$ evolves
+according to:
 
 \begin{equation}
-\frac{\partial C_T}{\partial t} = \alpha_t \frac{C_T^{\text{empty}} C_M}{N} - \alpha_r C_T,
+\frac{\partial C_{T,i}}{\partial t} = \alpha_t \frac{C_{T,i}^{\text{empty}} C_M}{N} - \alpha_{r,i} C_{T,i},
 \end{equation}
 
-where $N$ is the lattice site density, and $C_T^{\text{empty}} = \chi N - C_T$ is the empty trap concentration with $\chi$ being the trap site fraction. $N$ is assumed to be the atomic density of tungsten.
+where $N$ is the lattice site density, and $C_{T,i}^{\text{empty}} = \chi_i N - C_{T,i}$ is the empty
+trap concentration with $\chi_i$ being the trap site fraction. $N$ is assumed to be the atomic density
+of tungsten.
 
-For a robust coupled nonlinear solve, TMAP8 does not solve directly for $C_T$. Instead, following the scaling approach described in [TrappingNodalKernel.md] and [getting_started/tmap8_user_notes.md#scaling exact=True], the finite-element trapped-species degree of freedom that TMAP8 actually solves for, $\hat{C}_T$, is related to the physical trapped concentration by
+For a robust coupled nonlinear solve, TMAP8 does not solve directly for $C_{T,i}$. Instead, following
+the scaling approach described in [TrappingNodalKernel.md] and
+[getting_started/tmap8_user_notes.md#scaling exact=True], the finite-element trapped-species degrees
+of freedom that TMAP8 actually solves for, $\hat{C}_{T,i}$, are related to the physical trapped
+concentrations by
 
 \begin{equation}
-C_T = \text{trap\_per\_free} \cdot \hat{C}_T,
+C_{T,i} = \text{trap\_per\_free} \cdot \hat{C}_{T,i},
 \end{equation}
 
-where `trap_per_free` is a scaling factor chosen so that the numerical magnitude of $\hat{C}_T$ is comparable to that of the mobile concentration $C_M$. Substituting this relation into the equation for $C_T$ above and dividing through by `trap_per_free` gives the equation that is actually solved for $\hat{C}_T$:
+where `trap_per_free` is a scaling factor chosen so that the numerical magnitude of $\hat{C}_{T,i}$ is
+comparable to that of the mobile concentration $C_M$. Substituting this relation into the equation for
+$C_{T,i}$ above and dividing through by `trap_per_free` gives the equations that are actually solved
+for $\hat{C}_{T,i}$:
 
 \begin{equation}
-\frac{\partial \hat{C}_T}{\partial t} = \frac{\alpha_t}{\text{trap\_per\_free}} \frac{\left(\chi N - \text{trap\_per\_free} \cdot \hat{C}_T\right) C_M}{N} - \alpha_r \hat{C}_T.
+\frac{\partial \hat{C}_{T,i}}{\partial t} = \frac{\alpha_t}{\text{trap\_per\_free}} \frac{\left(\chi_i N - \text{trap\_per\_free} \cdot \hat{C}_{T,i}\right) C_M}{N} - \alpha_{r,i} \hat{C}_{T,i}.
 \end{equation}
 
-In the [!file](/val-2i.i) input file, this scaling is set through the `trap_per_free` parameter, with a value of $1 \times 10^6$.
+In the [!file](/val-2i.i) input file, this scaling is set through the `trap_per_free` parameter, with
+a value of $1 \times 10^6$, and the same value is used for both trapping sites.
 
 The trapping and release rate coefficients follow Arrhenius relationships:
 
@@ -148,10 +176,14 @@ The trapping and release rate coefficients follow Arrhenius relationships:
 \end{equation}
 
 \begin{equation}
-\alpha_r = \alpha_{r0} \exp\left(-\frac{\epsilon_r}{k_B T}\right),
+\alpha_{r,i} = \alpha_{r0} \exp\left(-\frac{\epsilon_{r,i}}{k_B T}\right),
 \end{equation}
 
-where $\alpha_{t0}$ and $\alpha_{r0}$ are pre-factors of trapping and release rate coefficients and $\epsilon_t$ and $\epsilon_r$ are trapping and release energies. In this model, $\alpha_{t0}$ is defined as
+where $\alpha_{t0}$ and $\alpha_{r0}$ are pre-factors of trapping and release rate coefficients and
+$\epsilon_t$ and $\epsilon_{r,i}$ are the trapping energy and the release energy of site $i$. Both
+trapping sites share the same trapping rate coefficient $\alpha_t$, and therefore the same
+$\alpha_{t0}$ and $\epsilon_t$; they differ only in their release energy and trap site fraction. In
+this model, $\alpha_{t0}$ is defined as
 
 \begin{equation}
 \alpha_{t0} = \frac{D_0}{\lambda_W^2},
@@ -162,13 +194,24 @@ where $\lambda_W$ is the lattice constant for tungsten.
 !alert note title=Typo in [!cite](Shimada2018), Section 3
 There appears to be a typo for the definition of $\alpha_{t0}$ in [!cite](Shimada2018), where $\lambda_W$ is in the denominator instead of $\lambda_W^2$. This is inconsistent with the TMAP4 input file used in the original work and with the units of $\alpha_{t0}$, $D_0$, and $\lambda_W^2$. We have therefore corrected it in the documentation here and used the correct form for trapping coefficient in the TMAP8 input file.
 
-The release energy is defined as
+For the first trapping site, the release energy is defined as
 
 \begin{equation}
-\epsilon_r = E_b + \epsilon_t,
+\epsilon_{r,1} = E_b + \epsilon_t,
 \end{equation}
 
-where $E_b$ is the binding energy of deuterium atoms in the trapping site. An initial uniform distribution of empty traps was assumed at the beginning of the simulation. All trapping parameters presented in this section are shown in [val-2i-trapping-parameters].
+where $E_b$ is the binding energy of deuterium atoms in the first trapping site. For the second
+trapping site, the release energy $\epsilon_{r,2}$ is taken directly from the TMAP4 input file rather
+than being constructed from a binding energy. An initial uniform distribution of empty traps was
+assumed at the beginning of the simulation. All trapping parameters presented in this section are
+shown in [val-2i-trapping-parameters].
+
+!alert note title=Contribution of the second trapping site
+The second trapping site is retained for consistency with the original TMAP4 model, but its effect is
+negligible: because its trap site fraction is roughly 2,000 times smaller than that of the first site,
+including it shifts the peak desorption temperature by less than 0.1 K and changes the integrated
+release by approximately 0.01%. The TDS spectra in this case are therefore controlled almost entirely
+by the first trapping site.
 
 ### Surface Reactions
 
@@ -204,8 +247,11 @@ As mentioned previously, the reflection coefficient $R_{ref}$ was adjusted as a 
 | $\lambda_W$ | Lattice constant for tungsten | $3.16 \times 10^{-10}$ | m | [!cite](Shimada2018) |
 | $\epsilon_{t}$ | Trapping energy | 0.39 | eV | [!cite](frauenfelder1969solution) |
 | $\alpha_{r0}$ | Release rate coefficient | $1 \times 10^{13}$ | 1/s | [!cite](Shimada2018) |
-| $E_b$ | Binding energy of deuterium in trapping site | \[1.41, 1.91, 2.21\] | eV | [!cite](Shimada2018) |
-| $\chi$ | Trapping site atom fraction | \[0.002, 0.0002, 0.0002\] | - | [!cite](Shimada2018) |
+| $E_b$ | Binding energy of deuterium in trapping site 1 | \[1.41, 1.91, 2.21\] | eV | [!cite](Shimada2018) |
+| $\epsilon_{r,1}$ | Release energy of trapping site 1, $E_b + \epsilon_t$ | \[1.80, 2.30, 2.60\] | eV | [!cite](Shimada2018) |
+| $\chi_1$ | Trapping site 1 atom fraction | \[0.002, 0.0002, 0.0002\] | - | [!cite](Shimada2018) |
+| $\epsilon_{r,2}$ | Release energy of trapping site 2 | 1.40 | eV | TMAP4 input file |
+| $\chi_2$ | Trapping site 2 atom fraction | $1 \times 10^{-6}$ | - | TMAP4 input file |
 
 !alert note title=Typo in [!cite](Shimada2018), Section 3
 There appears to be a typo for the definition of $\alpha_{r0}$ in [!cite](Shimada2018), where it is stated to be $10^{-13} \text{s}^{-1}$. This is inconsistent with the TMAP4 input file used in the original work, so we have corrected it in the documentation here and used the correct form for release rate coefficient in the TMAP8 input file.
@@ -216,13 +262,20 @@ There appears to be a typo for the definition of $\alpha_{r0}$ in [!cite](Shimad
 | $S_s(t=0)$ | Initial plasma exposure flux | 0 | at. / m$^{2}$ / s | [!cite](Shimada2018) |
 | $S_s(t)$ | Plasma exposure flux | $7.1 \times 10^{21}$ | at. / m$^{2}$ / s | [!cite](Shimada2018) |
 | $R_{\text{ref}}$ | Reflection coefficient | \[0.90, 0.99, 0.99\] | - | [!cite](Shimada2018) |
-| $w_s$ | Implantation source width | $3.58 \times 10^{-9}$ | m | [!cite](Shimada2018) |
+| $w_s$ | Implantation source width | $1.79 \times 10^{-9}$ | m | [!cite](Shimada2018) |
 | $d_s$ | Implantation source depth | $2.64 \times 10^{-9}$ | m | [!cite](Shimada2018) |
 
 ## Results
 
 !style halign=left
-Using the model described here and in [!cite](Shimada2018), the output from TMAP8 is compared to that of TMAP4 as well as the experimental data, shown in [val-2i-comparison]. The model captures the delayed release of deuterium during the TDS heating process and produces peak shapes that are consistent with both the TMAP4 model results and the experimental data.
+Using the model described here and in [!cite](Shimada2018), the output from TMAP8 is compared to that
+of TMAP4 as well as the experimental data, shown in [val-2i-comparison]. The model captures the
+delayed release of deuterium during the TDS heating process and produces peak shapes that are
+consistent with both the TMAP4 model results and the experimental data. The root mean square
+percentage error (RMSPE) against the experimental data is 11.19%, 27.50%, and 26.85% for the 673 K,
+873 K, and 973 K cases, respectively, compared to 9.08%, 28.46%, and 29.35% for TMAP4. The integrated
+deuterium release over the TDS window agrees with TMAP4 to within 1.5%, 3.0%, and 0.3% for the three
+cases.
 
 !media comparison_val-2i.py
     image_name=val-2i_comparison.png

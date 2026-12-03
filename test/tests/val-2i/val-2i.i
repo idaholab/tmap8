@@ -22,7 +22,7 @@ flux_low = '${units 0      at/mum^2/s}'
 reflection_coefficient = 0.90 # (-)
 transmission_coefficient = '${fparse 1 - ${reflection_coefficient}}' # (-)
 initial_concentration = '${units 0.0 at/m^3 -> at/mum^3}'
-width_source = '${units 3.58e-9 m -> mum}'
+width_source = '${units 1.79e-9 m -> mum}'
 depth_source = '${units 2.64e-9 m -> mum}'
 
 # Diffusion parameters
@@ -36,6 +36,10 @@ binding_energy = '${fparse ${units 1.41 eV -> J} / ${kB}}'
 detrapping_energy = '${fparse ${trapping_energy} + ${binding_energy}}' # (K)
 W_lattice_constant = '${units 3.16e-10 m -> mum}'
 trapping_site_fraction = 0.002 # (-)
+# Second trapping site, as used in the original TMAP4 model (CRPME004.inp). Its detrapping
+# energy is specified directly (1.40 eV), rather than as a binding energy, to match TMAP4.
+detrapping_energy_2 = '${fparse ${units 1.40 eV -> J} / ${kB}}' # (K)
+trapping_site_fraction_2 = 1.0e-6 # (-)
 trapping_rate_prefactor = '${fparse ${diffusivity_coefficient} / ${W_lattice_constant}^2}' # (1/s)
 release_rate_prefactor = '${units 1e13 1/s}'
 trap_per_free = 1e6 # (-)
@@ -81,6 +85,13 @@ temperature_ambient = '${units 293 K}'
     bound_type = lower
     bound_value = ${bound_value_min}
   []
+  [trapped_2_lower_bound]
+    type = ConstantBounds
+    variable = bounds_dummy
+    bounded_variable = trapped_2
+    bound_type = lower
+    bound_value = ${bound_value_min}
+  []
 []
 
 [Variables]
@@ -90,6 +101,10 @@ temperature_ambient = '${units 293 K}'
     initial_condition = ${initial_concentration}
   []
   [trapped]
+    order = FIRST
+    family = LAGRANGE
+  []
+  [trapped_2]
     order = FIRST
     family = LAGRANGE
   []
@@ -140,11 +155,18 @@ temperature_ambient = '${units 293 K}'
     function = concentration_source_normal_function
   []
 
-  # Trapping kernel
+  # Trapping kernels
   [coupled_time_trap]
     type = ADCoefCoupledTimeDerivative
     variable = mobile
     v = trapped
+    coef = ${trap_per_free}
+    extra_vector_tags = ref
+  []
+  [coupled_time_trap_2]
+    type = ADCoefCoupledTimeDerivative
+    variable = mobile
+    v = trapped_2
     coef = ${trap_per_free}
     extra_vector_tags = ref
   []
@@ -172,6 +194,29 @@ temperature_ambient = '${units 293 K}'
     variable = trapped
     alpha_r = '${release_rate_prefactor}'
     detrapping_energy = '${detrapping_energy}'
+    temperature = 'temperature'
+  []
+  [time_2]
+    type = TimeDerivativeNodalKernel
+    variable = trapped_2
+  []
+  [trapping_2]
+    type = TrappingNodalKernel
+    variable = trapped_2
+    mobile_concentration = mobile
+    alpha_t = '${trapping_rate_prefactor}'
+    trapping_energy = '${trapping_energy}'
+    N = '${N}'
+    Ct0 = '${trapping_site_fraction_2}'
+    temperature = 'temperature'
+    trap_per_free = ${trap_per_free}
+    extra_vector_tags = ref
+  []
+  [release_2]
+    type = ReleasingNodalKernel
+    variable = trapped_2
+    alpha_r = '${release_rate_prefactor}'
+    detrapping_energy = '${detrapping_energy_2}'
     temperature = 'temperature'
   []
 []
