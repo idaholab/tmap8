@@ -237,6 +237,7 @@ unit_scale_neighbor = 1
   nl_max_its = 25
   [TimeStepper]
     type = IterationAdaptiveDT
+    dt = 0.002
     optimal_iterations = 7
     iteration_window = 3
     growth_factor = 1.1
