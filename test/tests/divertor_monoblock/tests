@@ -77,7 +77,8 @@
 			skip_keys = 'SECOND_ORDER results_results:Scaled_Tritium_Flux:value matrix_results:F_permeation:value results:F_permeation:value results_results:F_permeation:value'
 			heavy = true
 			min_parallel = 4
-			rel_err = 20
+			rel_err = 1
+			abs_zero = 5e-7
 		[]
 		[shutdown_run]
 			type = JSONDiff
