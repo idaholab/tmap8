@@ -331,7 +331,7 @@ The residual is formed from the change in deuterium retained in the sample plus 
     caption=Relative deuterium mass-balance residual over time for all four cases, which shows that mass conservation errors are below reasonable limits.
 
 [val-2k_natural_oxide_oxygen_conservation] tracks the oxygen conservation residual normalized by the initial oxygen inventory in each available oxygen-field case.
-The residual is formed from the change in oxygen retained in the sample plus the time-integrated oxygen loss tied to D$_2$O release, so values close to zero indicate mass conservation, which is the case here, with relative residuals below 0.02% for all four cases.
+The residual is formed from the change in oxygen retained in the sample plus the time-integrated oxygen loss tied to D$_2$O release, so values close to zero indicate mass conservation, which is the case here, with relative residuals below 0.02% for the 5 nm, 10 nm, and 15 nm oxide cases and a maximum of about 0.05% for the natural oxide case. For the natural oxide case, the largest residual occurs at about 4,900 s, when oxygen starts to be released, and it is a time integration error that decreases by a factor of about four when the maximum time step (`dtmax`) is halved.
 
 !media comparison_val-2k.py
     image_name=val-2k_natural_oxide_oxygen_conservation.png
