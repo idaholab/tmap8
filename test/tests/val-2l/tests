@@ -21,7 +21,7 @@
     input = 'val-2l.i'
     csvdiff = 'val-2l_out.csv'
     override_columns = 'deuterium_mass_conservation_residual'
-    override_abs_zero = '1e-1'
+    override_abs_zero = '1e-2'
     override_rel_err = '2e-5'
     heavy = true
     requirement = 'The system shall be able to model deuterium transport through tungsten for comparison with experimental results, using the fine mesh and small time steps required for validation.'
