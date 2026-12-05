@@ -10,12 +10,18 @@ The present implementation addresses only the unirradiated sample and compares t
 
 For the unirradiated sample, [!cite](Shimada2011) reported a narrow release spectrum between approximately 450 K and 700 K. Their TMAP7 Fit A assumes a uniform concentration of 4 at.% 1.35 eV traps to a depth of 0.7 $\mu$m.
 
+Two TMAP8 models of the unirradiated sample are presented:
+
+- the +single-trap model+, which reproduces the single 1.35 eV trap of TMAP7 Fit A as described in [!cite](Shimada2011);
+- the +Fit A extension+, a multi-trap model that keeps the trap 1 parameters of the single-trap model and adds a second, initially empty, 1.07 eV trap, following an archived TMAP7 Fit A input file.
+
 The objectives of this first stage of `val-2l` are to:
 
 1. Validate TMAP8 predictions against the experimental TDS data for the unirradiated sample;
 2. Compare the TMAP8 results with the TMAP7 Fit A model;
 3. Verify that the deuterium inventory and integrated surface release satisfy mass conservation;
-4. Establish a model that can later be extended to the neutron-irradiated sample.
+4. Demonstrate that the model can include several trap populations, as needed for the neutron-irradiated sample;
+5. Establish a model that can later be extended to the neutron-irradiated sample.
 
 ## Experimental Description
 
@@ -58,7 +64,9 @@ where the terms in the right-hand side represent trapping and release, respectiv
 C_{T_i}^{empty} = C_{{T_i}0} N - f_{T/M,i} C_{T_i},
 
 where $C_{T_{i,0}}$ is the fraction of host sites of type $i$ that can contribute to trapping.
-Note that in this model, TMAP8 accounts for a single trapping population, which is consistent with the TMAP7 fit A model in [!cite](Shimada2011), so $N_{trap}=1$.
+The single-trap model accounts for a single trapping population, which is consistent with the TMAP7 fit A model as described in [!cite](Shimada2011), so $N_{trap}=1$. 
+The Fit A extension accounts for two trapping populations, so $N_{trap}=2$. Trap 2 shares the trapping and release prefactors, the trapping energy, and the trap depth of trap 1. 
+It differs from trap 1 in its detrapping energy, its trap fraction, its initial occupancy, and its scaling factor $f_{T/M,2}$, as listed in [val-2l_parameters].
 
 ### Initial and boundary conditions
 
@@ -71,6 +79,13 @@ C_M(x,0) = 0, \quad C_{T_1}(x,0) = \begin{cases}
 \end{cases}
 
 The mobile concentration is initially zero. Further, we assume that the single trap population is initially saturated, meaning that the trapped concentration equals the trap site density divided by the scaling factor, corresponding to zero empty trap sites ($C_{T_1}^{\text{empty}} = 0$) in the trapped region. No traps are present beyond 0.7 μm depth.
+
+In the Fit A extension, trap 1 has the same initial condition as in the single-trap model, and trap 2 is initially empty everywhere:
+
+!equation id=val-2l_initial_condition_multi_trap
+C_{T_2}(x,0) = 0.
+
+In the Fit A extension, a small trap fraction of $1\times10^{-5}$ is also defined for both traps beyond 0.7 $\mu$m depth, consistent with the TMAP7 Fit A input file. These sites are initially empty and can trap deuterium during the TDS ramp.
 
 Dirichlet boundary conditions with zero mobile concentration are applied at both the upstream and downstream surfaces:
 
@@ -95,7 +110,7 @@ The simulation begins at 293 K, the first temperature of the prescribed ramp, an
 
 The physical parameters are summarized in [val-2l_parameters].
 
-!table id=val-2l_parameters caption=Experimental and physical model parameters for the current unirradiated validation case.
+!table id=val-2l_parameters caption=Experimental and physical model parameters for the current unirradiated validation case. The parameters above the Fit A extension header apply to both models. The Fit A extension adds trap 2, which shares the trapping and release prefactors, the trapping energy, and the trap depth of trap 1.
 | Parameter | Description | Value | Units | Reference |
 | :- | :- | -: | :- | :- |
 | $L$ | Tungsten thickness | 0.2 | mm | [!cite](Shimada2011) |
@@ -111,10 +126,15 @@ The physical parameters are summarized in [val-2l_parameters].
 | $E_{\mathrm{trap}}$ | Trapping energy | 0.39 | eV | [!cite](ambrosek2008verification) |
 | $\alpha_{r,0}$ | Release prefactor | $1\times10^{13}$ | s$^{-1}$ | [J-Dark-PhD](https://zenodo.org/records/11085134) |
 | $f_{T/M}$ | Trapped-to-mobile numerical scaling factor | $1\times10^{4}$ | - | User-specified scaling factor |
-| $T_{\mathrm{initial}}$ | TDS ramp initial temperature | 293 | K | TMAP7 ramp in [!cite](Shimada2011)|
-| $T_{\mathrm{final}}$ | TDS ramp final temperature, reached at 5400 s | 1173 | K | TMAP7 ramp in [!cite](Shimada2011)|
+| $T_{\mathrm{initial}}$ | TDS ramp initial temperature | 293 | K | TMAP7 ramp in [!cite](Shimada2011) |
+| $T_{\mathrm{final}}$ | TDS ramp final temperature, reached at 5400 s | 1173 | K | TMAP7 ramp in [!cite](Shimada2011) |
 | $K_{r,0}$ | Recombination prefactor | $3.2\times10^{-15}$ | m$^4$ at$^{-1}$ s$^{-1}$ | [!cite](anderl1992deuterium) |
 | $E_r$ | Recombination activation energy | 1.16 | eV | [!cite](anderl1992deuterium) |
+| +Fit A extension (multi-trap model): additional parameters+ | | | | |
+| $f_{t,2}$ | Trap 2 atomic fraction | 0.08 | - | TMAP7 input file |
+| $E_{\mathrm{detrap},2}$ | Trap 2 detrapping energy | 1.07 | eV | [!cite](poon2008) |
+| $f_{t,\mathrm{background}}$ | Atomic fraction of both traps beyond 0.7 $\mu$m | $1\times10^{-5}$ | - | TMAP7 input file |
+| $f_{T/M,2}$ | Trap 2 numerical scaling factor | $1\times10^{3}$ | - | User-specified scaling factor |
 
 !alert note title=Detrapping energy selection
 [!cite](Shimada2011) considered detrapping energies in the range of 1.30 to 1.50 eV for the various TMAP7 fits. The value of 1.35 eV was selected for the TMAP8 implementation to exactly match the TMAP7 fit A parameters, as the objective of this validation case is to benchmark TMAP8 against TMAP7 fit A.
@@ -128,6 +148,8 @@ Define the TDS flux root-mean-squared-percentage error (RMSPE) for both TMAP8 an
 !equation id=val-2l_error_metric
 \mathrm{RMSPE} = \frac{\sqrt{\sum_{i=1}^{n}\left(J_{\mathrm{TMAP},i}-J_{\mathrm{exp},i}\right)^2/n}}{\sum_{i=1}^{n}J_{\mathrm{exp}}/n}\times100.
 
+#### Single-trap model
+
 [val-2l_comparison_flux_vs_time] compares the TMAP8 desorption flux with the unirradiated experimental data and TMAP7 Fit A from Figure 3 of [!cite](Shimada2011) as a function of time, with the TMAP8 temperature history on the secondary axis. The TMAP7 Fit A times are reconstructed from the TMAP7 input temperature ramp (10 s sampling), because the published data are given as a function of temperature. The TMAP8 and TMAP7 Fit A RMSPE values against the experiment are evaluated at the experimental times, and the TMAP8 against TMAP7 Fit A (benchmark) RMSPE is evaluated at the TMAP7 times.
 
 !media comparison_val-2l.py
@@ -136,7 +158,20 @@ Define the TDS flux root-mean-squared-percentage error (RMSPE) for both TMAP8 an
     style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
     caption=Comparison of the TMAP8 prediction with the unirradiated experimental TDS data and TMAP7 Fit A reported by [!cite](Shimada2011). The difference between the TMAP7 and TMAP8 results is primarily caused by uncertainty in previous model inputs and boundary conditions. The RMSPE could be further reduced through various optimization methods.
 
+#### Fit A extension (multi-trap model)
+
+[val-2l_multi_trap_comparison_flux_vs_time] compares the desorption flux of the Fit A extension with the unirradiated experimental data and TMAP7 Fit A, using the same RMSPE definition and evaluation points as [val-2l_comparison_flux_vs_time].
+The fit between TMAP7 fit A and the TMAP8 model using the Fit A extension model is almost perfect, much more than the single trap model. 
+This leads us to believe that the TMAP7 modeling results published in [!cite](Shimada2011) actually uses the Fit A extension model with two traps instead of the single trap model. 
+!media comparison_val-2l.py
+    image_name=val-2l_multi_trap_comparison_flux_vs_time.png
+    id=val-2l_multi_trap_comparison_flux_vs_time
+    style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
+    caption=Comparison of the Fit A extension prediction with the unirradiated experimental TDS data and TMAP7 Fit A reported by [!cite](Shimada2011). Note that the addition of the second trap benchmarks the TMAP7 fit A well.
+
 ### Deuterium inventory and mass conservation
+
+#### Single-trap model
 
 [val-2l_inventory] shows the simulated mobile and trapped inventories of deuterium over the duration of the TDS experiment along with the temperature profile.
 
@@ -160,7 +195,27 @@ where $M(t)$ is the total deuterium inventory at time $t$ (mobile + trapped cont
     style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
     caption=Deuterium mass-balance residual normalized by the initial deuterium inventory.
 
+#### Fit A extension (multi-trap model)
+
+[val-2l_multi_trap_inventory] shows the mobile deuterium inventory and the inventory of each trap over the duration of the TDS experiment along with the temperature profile.
+
+!media comparison_val-2l.py
+    image_name=val-2l_multi_trap_inventory.png
+    id=val-2l_multi_trap_inventory
+    style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
+    caption=Mobile, trapped, and total deuterium inventories during the unirradiated TDS calculation of the Fit A extension.
+
+[val-2l_multi_trap_mass_conservation] shows the mass-balance residual of the Fit A extension, normalized by the initial inventory $M(0)$, with the trapped contribution to $M(t)$ summed over both traps.
+
+!media comparison_val-2l.py
+    image_name=val-2l_multi_trap_mass_conservation.png
+    id=val-2l_multi_trap_mass_conservation
+    style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
+    caption=Deuterium mass-balance residual of the Fit A extension normalized by the initial deuterium inventory, which is comparable to the single-trap case in [val-2l_mass_conservation].
+
 ### Evolution of mobile and trapped deuterium profiles
+
+#### Single-trap model
 
 [val-2l_profile_animation] shows the evolution of the mobile and trapped
 deuterium concentration profiles during the prescribed TDS temperature
@@ -177,9 +232,19 @@ boundary of the Fit A trap region.
     style=width:75%;margin-bottom:2%;margin-left:auto;margin-right:auto
     caption=Evolution of the mobile and trapped deuterium concentration profiles in the TDS simulation. The animation covers the primary TDS peak, up to 3000 s.
 
+#### Fit A extension (multi-trap model)
+
+[val-2l_multi_trap_profile_animation] shows the evolution of the mobile concentration and of the trapped concentration of each trap, in the same layout as [val-2l_profile_animation] with one row of panels added for trap 2.
+
+!media trapped_profile_animation_val-2l.py
+    image_name=val-2l_multi_trap_profile_animation.gif
+    id=val-2l_multi_trap_profile_animation
+    style=width:75%;margin-bottom:2%;margin-left:auto;margin-right:auto
+    caption=Evolution of the mobile and trapped deuterium concentration profiles of the Fit A extension in the TDS simulation. The animation covers the primary TDS peak, up to 3000 s.
+
 ## Discussion and Limitations
 
-This stage of `val-2l` validates TMAP8 against the unirradiated experimental TDS data. It exercises temperature-dependent diffusion, trapping and release, an idealized temperature ramp, and inventory accounting in TMAP8. The comparison does not establish that the chosen trap distribution is physically unique or represents the correct underlying physical mechanism. In [!cite](Shimada2011), TMAP7 Fit A was calibrated to the TDS spectrum alone and did not reproduce the measured NRA depth profile. The TMAP8 fit improves upon these results, but can be further improved through optimization methods.
+This stage of `val-2l` validates TMAP8 against the unirradiated experimental TDS data. It exercises temperature-dependent diffusion, trapping and release, an idealized temperature ramp, and inventory accounting in TMAP8. The Fit A extension additionally exercises two simultaneous trap populations with different detrapping energies and initial occupancies, which is the capability needed for the neutron-irradiated case. The comparison does not establish that the chosen trap distribution is physically unique or represents the correct underlying physical mechanism. In [!cite](Shimada2011), TMAP7 Fit A was calibrated to the TDS spectrum alone and did not reproduce the measured NRA depth profile. The TMAP8 fit improves upon these results, but can be further improved through optimization methods.
 
 ### Planned extension to the neutron-irradiated case
 
@@ -196,8 +261,11 @@ The neutron-irradiated specimen (0.025 dpa) exhibited a much broader desorption 
 The files used in the current unirradiated validation case are:
 
 - [!file](/val-2l.params), which contains the physical and numerical parameters;
-- [!file](/val-2l.i), which defines the one-dimensional transport, trapping, release, surface recombination, and postprocessing model.
+- [!file](/val-2l_base.i), which defines the parts of the model shared by both cases: the one-dimensional mesh, mobile deuterium transport, surface boundary conditions, temperature history, and the trap-independent postprocessors and solver settings;
+- [!file](/val-2l.i), which includes [!file](/val-2l_base.i) and adds the trapping and release of the single-trap model;
+- [!file](/val-2l_multi_trap.params), which includes [!file](/val-2l.params) and adds the parameters of trap 2;
+- [!file](/val-2l_multi_trap.i), which includes [!file](/val-2l_base.i) and adds the traps of the Fit A extension with two traps.
 
-To limit the computational costs of the test case, the light test runs a version of the file with a coarser mesh and larger time steps, which uses `cli_args` to modify [!file](/val-2l.i). The results and figures in this page, including the mass-conservation residual and the profile animation, are generated from the fine mesh and small time steps defined in [!file](/val-2l.params). More information about the changes can be found in the test specification file for this case, namely [!file](/val-2l/tests).
+To limit the computational costs of the test cases, the light tests run versions of the files with a coarser mesh and larger time steps, which use `cli_args` to modify [!file](/val-2l.i) and [!file](/val-2l_multi_trap.i). The results and figures in this page, including the mass-conservation residual and the profile animations, are generated from the fine mesh and small time steps defined in [!file](/val-2l.params). More information about the changes can be found in the test specification file for this case, namely [!file](/val-2l/tests).
 
 !bibtex bibliography
