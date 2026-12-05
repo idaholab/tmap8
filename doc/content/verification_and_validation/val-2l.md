@@ -12,7 +12,7 @@ For the unirradiated sample, [!cite](Shimada2011) reported a narrow release spec
 
 Two TMAP8 models of the unirradiated sample are presented:
 
-- the +single-trap model+, which reproduces the single 1.35 eV trap of TMAP7 Fit A;
+- the +single-trap model+, which reproduces the single 1.35 eV trap of TMAP7 Fit A as described in [!cite](Shimada2011);
 - the +Fit A extension+, a multi-trap model that keeps the trap 1 parameters of the single-trap model and adds a second, initially empty, 1.07 eV trap, following an archived TMAP7 Fit A input file.
 
 The objectives of this first stage of `val-2l` are to:
@@ -64,7 +64,9 @@ where the terms in the right-hand side represent trapping and release, respectiv
 C_{T_i}^{empty} = C_{{T_i}0} N - f_{T/M,i} C_{T_i},
 
 where $C_{T_{i,0}}$ is the fraction of host sites of type $i$ that can contribute to trapping.
-The single-trap model accounts for a single trapping population, which is consistent with the TMAP7 fit A model in [!cite](Shimada2011), so $N_{trap}=1$. The Fit A extension accounts for two trapping populations, so $N_{trap}=2$. Trap 2 shares the trapping and release prefactors, the trapping energy, and the trap depth of trap 1. It differs from trap 1 in its detrapping energy, its trap fraction, its initial occupancy, and its scaling factor $f_{T/M,2}$, as listed in [val-2l_parameters].
+The single-trap model accounts for a single trapping population, which is consistent with the TMAP7 fit A model as described in [!cite](Shimada2011), so $N_{trap}=1$. 
+The Fit A extension accounts for two trapping populations, so $N_{trap}=2$. Trap 2 shares the trapping and release prefactors, the trapping energy, and the trap depth of trap 1. 
+It differs from trap 1 in its detrapping energy, its trap fraction, its initial occupancy, and its scaling factor $f_{T/M,2}$, as listed in [val-2l_parameters].
 
 ### Initial and boundary conditions
 
@@ -83,7 +85,7 @@ In the Fit A extension, trap 1 has the same initial condition as in the single-t
 !equation id=val-2l_initial_condition_multi_trap
 C_{T_2}(x,0) = 0.
 
-In the Fit A extension, a small trap fraction of $1\times10^{-5}$ is also defined for both traps beyond 0.7 μm depth, consistent with the TMAP7 Fit A input file. These sites are initially empty and can trap deuterium during the TDS ramp.
+In the Fit A extension, a small trap fraction of $1\times10^{-5}$ is also defined for both traps beyond 0.7 $\mu$m depth, consistent with the TMAP7 Fit A input file. These sites are initially empty and can trap deuterium during the TDS ramp.
 
 Dirichlet boundary conditions with zero mobile concentration are applied at both the upstream and downstream surfaces:
 
@@ -159,7 +161,8 @@ Define the TDS flux root-mean-squared-percentage error (RMSPE) for both TMAP8 an
 #### Fit A extension (multi-trap model)
 
 [val-2l_multi_trap_comparison_flux_vs_time] compares the desorption flux of the Fit A extension with the unirradiated experimental data and TMAP7 Fit A, using the same RMSPE definition and evaluation points as [val-2l_comparison_flux_vs_time].
-
+The fit between TMAP7 fit A and the TMAP8 model using the Fit A extension model is almost perfect, much more than the single trap model. 
+This leads us to believe that the TMAP7 modeling results published in [!cite](Shimada2011) actually uses the Fit A extension model with two traps instead of the single trap model. 
 !media comparison_val-2l.py
     image_name=val-2l_multi_trap_comparison_flux_vs_time.png
     id=val-2l_multi_trap_comparison_flux_vs_time
