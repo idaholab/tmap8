@@ -31,7 +31,7 @@ f_{at,α}(T,P) = 0.7-1\left[5 \times 10^{-3}+\exp\left(-4.37 + 1.34 \times 10^{-
 
 The high-pressure regime is captured as:
 \begin{equation}\label{eq:atomic_fraction_beta}
-f_{at,β}(T,P) = 2.7-1.45\left[1.00+\exp\left(6.57 - 2.21 \times 10^{-2} T + \left( 6.52 \times 10^{-1} - 1.17 \times 10^{-5} T \right) \log\left(P - P_{lim}(T)\right)\right)\right]^{-1}.
+f_{at,\beta}(T,P) = 2.7-1.45\left[1.00+\exp\left(6.57 - 2.21 \times 10^{-2} T + \left( 6.52 \times 10^{-1} - 1.17 \times 10^{-5} T \right) \log\left(P - P_{lim}(T)\right)\right)\right]^{-1}.
 \end{equation}
 
 !media comparison_ZrCoHx_PCT.py
