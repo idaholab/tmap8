@@ -334,7 +334,6 @@ output_file_base = 'YHx_PCT_out'
   []
 []
 
-
 [Outputs]
   file_base = ${output_file_base}
   [csv]
