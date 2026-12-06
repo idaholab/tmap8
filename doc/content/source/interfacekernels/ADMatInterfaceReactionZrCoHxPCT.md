@@ -20,7 +20,7 @@ and $\rho$ is the zirconium-cobalt molar density in mol/m$^3$.
 
 To incorporate the entire PCT curve in TMAP8, the curve is divided into three regimes: an $\alpha$-phase, low-pressure ($\alpha$) regime; a $\beta$-phase, high-pressure ($\beta$) regime; and a bi-phasic bridging regime that smoothly connects the two. Rather than switching sharply between fits at a single threshold pressure, the three regimes are combined using a continuous, smoothly-blended weighting scheme so that $f_{at}(T,P)$ and its derivatives vary smoothly across the entire pressure range. The fitting procedures and the blending approach for each region are described below.
 
-### Low-pressure (α) regime
+### Low-pressure ($\alpha$) regime
 
 The low-pressure regime is captured as:
 \begin{equation}\label{eq:atomic_fraction_alpha}
