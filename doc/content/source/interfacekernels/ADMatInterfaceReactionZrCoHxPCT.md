@@ -18,7 +18,7 @@ and $\rho$ is the zirconium-cobalt molar density in mol/m$^3$.
 
 [ZrCoHx_PCT_combined] shows the experimental data, fitted equation, and TMAP8 simulation results. The experimental data was selected from several authors for 433.15 K [!cite](nagasaki1986zirconium) and [!cite](jat2013hydrogen) for 524.15 K, 544.15 K, 584.15 K, 604.15 K, and 624.15 K.
 
-To incorporate the entire PCT curve in TMAP8, the curve is divided into three regimes: an α-phase, low-pressure (α) regime; a β-phase, high-pressure (β) regime; and a bi-phasic bridging regime that smoothly connects the two. Rather than switching sharply between fits at a single threshold pressure, the three regimes are combined using a continuous, smoothly-blended weighting scheme so that $f_{at}(T,P)$ and its derivatives vary smoothly across the entire pressure range. The fitting procedures and the blending approach for each region are described below.
+To incorporate the entire PCT curve in TMAP8, the curve is divided into three regimes: an $\alpha$-phase, low-pressure ($\alpha$) regime; a $\beta$-phase, high-pressure ($\beta$) regime; and a bi-phasic bridging regime that smoothly connects the two. Rather than switching sharply between fits at a single threshold pressure, the three regimes are combined using a continuous, smoothly-blended weighting scheme so that $f_{at}(T,P)$ and its derivatives vary smoothly across the entire pressure range. The fitting procedures and the blending approach for each region are described below.
 
 ### Low-pressure (α) regime
 
