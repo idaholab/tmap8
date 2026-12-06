@@ -107,7 +107,7 @@ where $\Delta_{\delta} = \Delta_{\zeta} = 0.08$ are the tunable base widths of t
 
 \begin{equation}
 \label{eq:weight_normalization}
-W = \left(1 - s_{α\toα+β}\right) + s_{α\toα+β}\left(1 - s_{α+β\toβ}\right) + s_{α+β\toβ},
+W = \left(1 - s_{\alpha\to\alpha+\beta}\right) + s_{\alpha\to\alpha+\beta}\left(1 - s_{\alpha+\beta\to\beta}\right) + s_{\alpha+\beta\to\beta},
 \end{equation}
 
 \begin{equation}
