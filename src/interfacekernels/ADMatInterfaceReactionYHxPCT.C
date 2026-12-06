@@ -102,7 +102,7 @@ ADMatInterfaceReactionYHxPCT::computeQpResidual(Moose::DGResidualType type)
   // -------------------------------
   auto f_alpha = [&](const ADReal & P) -> ADReal
   {
-    // Sig figs cannot be applied here. This has been tested. DO not change
+    // Sig figs cannot be applied here.
     const ADReal n_T = 11.01651 - 0.02676499 * _neighbor_temperature[_qp] +
                        2.164250e-5 * Utility::pow<2>(_neighbor_temperature[_qp]) -
                        5.666033e-9 * Utility::pow<3>(_neighbor_temperature[_qp]);
