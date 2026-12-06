@@ -27,7 +27,7 @@ The low-pressure regime is captured as:
 f_{at,\alpha}(T,P) = 0.7-1\left[5 \times 10^{-3}+\exp\left(-4.37 + 1.34 \times 10^{-2} T + \left( -8.22 \times 10^{-2} - 3.97 \times 10^{-4} T \right) \log\left(P_{lim}(T) - P\right)\right)\right]^{-1}.
 \end{equation}
 
-### High-pressure (β) regime
+### High-pressure ($\beta$) regime
 
 The high-pressure regime is captured as:
 \begin{equation}\label{eq:atomic_fraction_beta}
