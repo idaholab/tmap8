@@ -53,23 +53,23 @@ This fit is shown in [ZrCoHx_PCT_plateau_pressure_fit].
        id=ZrCoHx_PCT_plateau_pressure_fit
        caption=Fit phase transition region as pressure as a function of temperature.
 
-### Bi-phasic (α+β) bridging regime
+### Bi-phasic ($\alpha$ + $\beta$) bridging regime
 
-The α and β regimes are bridged using a sigmoid blending methodology, described below.
+The $\alpha$ and $\beta$ regimes are bridged using a sigmoid blending methodology, described below.
 
 First, the bridging regime is expressed as a linear-logarithmic interpolation in pressure:
 \begin{equation}\label{eq:mid_interp}
-f_{at,α+β}(P)= m_{0} + m_{1}\ln(P),
+f_{at,\alpha + \beta}(P)= m_{0} + m_{1}\ln(P),
 \end{equation}
 
 where the slope and intercept of [eq:mid_interp] are chosen so that the bridging regime is continuous with the low-pressure regime at $P=\delta P_{lim}(T)$ and with the high-pressure regime at $P=\zeta P_{lim}(T)$:
 
 \begin{equation}\label{eq:m0_definition}
-m_{0} = f_{at,α}(T,\delta P_{lim}) - \frac{f_{at,β}(T,\zeta P_{lim}) - f_{at,α}(T,\delta P_{lim})}{L_{b} - L_{a}} L_{a},
+m_{0} = f_{at,\alpha}(T,\delta P_{lim}) - \frac{f_{at,\beta}(T,\zeta P_{lim}) - f_{at,\alpha}(T,\delta P_{lim})}{L_{b} - L_{a}} L_{a},
 \end{equation}
 and
 \begin{equation}\label{eq:m1_definition}
-m_{1} = \frac{f_{at,β}(T,\zeta P_{lim}) - f_{at,α}(T,\delta P_{lim})}{L_{b} - L_{a}},
+m_{1} = \frac{f_{at,\beta}(T,\zeta P_{lim}) - f_{at,\alpha}(T,\delta P_{lim})}{L_{b} - L_{a}},
 \end{equation}
 with
 \begin{equation}
@@ -99,8 +99,8 @@ x_{\zeta} = \ln(\zeta),
 and
 \begin{equation}
 \label{eq:blend_sigmoids}
-s_{α\toα+β}(x) = \left[1+\exp\!\left(-\frac{x-x_{\delta}}{\Delta_{\delta}}\right)\right]^{-1}, \qquad
-s_{α+β\toβ}(x) = \left[1+\exp\!\left(-\frac{x-x_{\zeta}}{\Delta_{\zeta}}\right)\right]^{-1},
+s_{\alpha\to \alpha+\beta}(x) = \left[1+\exp\!\left(-\frac{x-x_{\delta}}{\Delta_{\delta}}\right)\right]^{-1}, \qquad
+s_{\alpha+\beta\to\beta}(x) = \left[1+\exp\!\left(-\frac{x-x_{\zeta}}{\Delta_{\zeta}}\right)\right]^{-1},
 \end{equation}
 
 where $\Delta_{\delta} = \Delta_{\zeta} = 0.08$ are the tunable base widths of the smooth blending function, controlling how rapidly each transition occurs. The (unnormalized) regime weights are then:
