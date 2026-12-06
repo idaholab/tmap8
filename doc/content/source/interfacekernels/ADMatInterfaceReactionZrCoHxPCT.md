@@ -146,7 +146,7 @@ The results of the high pressure test for ($T$, $P$) = (433.15 K, $3 \times 10^{
 
 ### Overall PCT testing
 
-[!file](/ZrCoHx_PCT.i) also tests the entire PCT modelling curve, including the smooth bi-phasic blending across the α, bridging, and β regimes, in TMAP8. The simulation follows the same structure as before, but has an arbitrarily high diffusion value to achieve steady-state quickly. The model also includes a linear pressure increase to cover the entire PCT curve:
+[!file](/ZrCoHx_PCT.i) also tests the entire PCT modeling curve, including the smooth bi-phasic blending across the $\alpha$, bridging, and $\beta$ regimes, in TMAP8. The simulation follows the same structure as before, but has an arbitrarily high diffusion value to achieve steady-state quickly. The model also includes a linear pressure increase to cover the entire PCT curve:
 
 \begin{equation}
 P = P_{\text{initial}} + t \frac{P_{\text{max}} - P_{\text{initial}}}{t_{\text{end}}}.
