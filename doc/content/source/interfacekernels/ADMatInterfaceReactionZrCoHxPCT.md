@@ -112,19 +112,19 @@ W = \left(1 - s_{α\toα+β}\right) + s_{α\toα+β}\left(1 - s_{α+β\toβ}\rig
 
 \begin{equation}
 \label{eq:weight_definitions}
-w_{α} = \frac{1 - s_{α\toα+β}}{W}, \qquad
-w_{α+β} = \frac{s_{α\toα+β}\left(1 - s_{α+β\toβ}\right)}{W}, \qquad
-w_{β} = \frac{s_{α+β\toβ}}{W},
+w_{\alpha} = \frac{1 - s_{\alpha\to\alpha+\beta}}{W}, \qquad
+w_{\alpha+\beta} = \frac{s_{\alpha\to\alpha+\beta}\left(1 - s_{\alpha+\beta\to\beta}\right)}{W}, \qquad
+w_{\beta} = \frac{s_{\alpha+\beta\to\beta}}{W},
 \end{equation}
 
-and are renormalized so that $w_{α}+w_{α+β}+w_{β}=1$ at every point. The final atomic fraction used by the kernel is the corresponding weighted sum:
+and are renormalized so that $w_{\alpha}+w_{\alpha+\beta}+w_{\beta}=1$ at every point. The final atomic fraction used by the kernel is the corresponding weighted sum:
 
 \begin{equation}
 \label{eq:overall_interpolation}
-f_{at}(T,P) = w_{α}\,f_{at,α}(T,P) + w_{α+β}\,f_{at,α+β}(T,P) + w_{β}\,f_{at,β}(T,P).
+f_{at}(T,P) = w_{\alpha}\,f_{at,\alpha}(T,P) + w_{\alpha+\beta}\,f_{at,\alpha+\beta}(T,P) + w_{\beta}\,f_{at,\beta}(T,P).
 \end{equation}
 
-Because $f_{at,α+β}$ is constructed to agree exactly with $f_{at,α}$ at $P=\delta P_{lim}(T)$ and with $f_{at,β}$ at $P=\zeta P_{lim}(T)$, and because the sigmoid weights vary smoothly through these same points, $f_{at}(T,P)$ transitions continuously across the full PCT curve without the discontinuities that a hard-switched piecewise definition would introduce.
+Because $f_{at,\alpha+\beta}$ is constructed to agree exactly with $f_{at,\alpha}$ at $P=\delta P_{lim}(T)$ and with $f_{at,\beta}$ at $P=\zeta P_{lim}(T)$, and because the sigmoid weights vary smoothly through these same points, $f_{at}(T,P)$ transitions continuously across the full PCT curve without the discontinuities that a hard-switched piecewise definition would introduce.
 
 The validity of this present fit is between:
 \begin{equation} \label{eq:bounds}
