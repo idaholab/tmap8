@@ -11,9 +11,10 @@
 #include "ADKernel.h"
 
 /**
- * This kernel adds to the residual a contribution of \f$ - coeff*L*vs \f$ where
+ * This kernel adds to the residual a contribution of \f$ - coeff*K*vs \f$ where
  * coeff is a simple coefficient, \f$ K \f$ is a material property and \f$ vs \f$
- * is the multiplication of several variables (nonlinear or coupled).
+ * is the product of the coupled variables listed in the `vs` parameter.
+ * If `vs` is not set, \f$ vs = 1 \f$: the kernel's own variable is not used.
  */
 class ADMatReactionFlexible : public ADKernel
 {
@@ -25,11 +26,7 @@ public:
 protected:
   virtual ADReal computeQpResidual() override;
 
-  /**
-   * Kernel variable (can be nonlinear or coupled variable)
-   * (For constrained Allen-Cahn problems, v = lambda
-   * where lambda is the Lagrange multiplier)
-   */
+  /// Number of coupled variables in `vs` and their values (the product is the variable factor)
   const unsigned int _num_vs;
   const std::vector<const VariableValue *> _vs;
 

@@ -7,4 +7,12 @@
     design = '/ADMatReactionFlexible.md'
     requirement = 'The system shall compute the reaction contribution in the material.'
   []
+  [ad_mat_reaction_flexible_no_vs]
+    type = 'CSVDiff'
+    input = 'ad_mat_reaction_flexible_no_vs.i'
+    csvdiff = 'ad_mat_reaction_flexible_no_vs_out.csv'
+    issues = '#386'
+    design = '/ADMatReactionFlexible.md'
+    requirement = 'The system shall compute the reaction contribution in the material as only the coefficient times the reaction rate, without multiplying by the kernel variable, when no coupled variables are provided.'
+  []
 []
