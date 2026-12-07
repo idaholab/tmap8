@@ -162,7 +162,8 @@ Define the TDS flux root-mean-squared-percentage error (RMSPE) for both TMAP8 an
 
 [val-2l_multi_trap_comparison_flux_vs_time] compares the desorption flux of the Fit A extension with the unirradiated experimental data and TMAP7 Fit A, using the same RMSPE definition and evaluation points as [val-2l_comparison_flux_vs_time].
 The fit between TMAP7 fit A and the TMAP8 model using the Fit A extension model is almost perfect, much more than the single trap model. 
-This leads us to believe that the TMAP7 modeling results published in [!cite](Shimada2011) actually uses the Fit A extension model with two traps instead of the single trap model. 
+This leads us to believe that the TMAP7 modeling results published in [!cite](Shimada2011) actually uses the Fit A extension model with two traps instead of the single trap model.
+
 !media comparison_val-2l.py
     image_name=val-2l_multi_trap_comparison_flux_vs_time.png
     id=val-2l_multi_trap_comparison_flux_vs_time
