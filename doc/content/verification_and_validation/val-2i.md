@@ -272,9 +272,9 @@ Using the model described here and in [!cite](Shimada2018), the output from TMAP
 of TMAP4 as well as the experimental data, shown in [val-2i-comparison]. The model captures the
 delayed release of deuterium during the TDS heating process and produces peak shapes that are
 consistent with both the TMAP4 model results and the experimental data. The root mean square
-percentage error (RMSPE) against the experimental data is 11.22%, 27.50%, and 26.84% for the 673 K,
+percentage error (RMSPE) against the experimental data is 11.21%, 27.48%, and 26.83% for the 673 K,
 873 K, and 973 K cases, respectively, compared to 9.08%, 28.46%, and 29.35% for TMAP4. The integrated
-deuterium release over the TDS window agrees with TMAP4 to within 1.6%, 3.0%, and 0.3% for the three
+deuterium release over the TDS window agrees with TMAP4 to within 1.6%, 3.1%, and 0.5% for the three
 cases.
 
 !media comparison_val-2i.py
@@ -292,8 +292,9 @@ The other cases are run in testing using command line arguments to adjust the tr
 the plasma exposure temperature, the binding energy, and the reflection coefficient on-the-fly.
 
 Two input files include that base and add their own time stepper: [!file](/val-2i.i), which uses an
-adaptive time stepper for the full simulation, and [!file](/val-2i_light.i), which uses a constant time
-stepper to give reproducible time stepping for testing purposes.
+adaptive time stepper for the full simulation, and [!file](/val-2i_light.i), which prescribes the time
+step size directly (0.25 s through the first second, then 2 s) to give reproducible time stepping for
+testing purposes.
 
 More information about these tests can be found in the test specification file for this case, namely
 [!file](/val-2i/tests).

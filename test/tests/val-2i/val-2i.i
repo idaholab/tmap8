@@ -13,7 +13,7 @@
 [Executioner]
   [TimeStepper]
     type = IterationAdaptiveDT
-    dt = 1.0
+    dt = 0.25
     iteration_window = 5
     optimal_iterations = 26
     growth_factor = 1.1
