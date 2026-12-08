@@ -42,6 +42,14 @@ scales. Here, the conversion is handled explicitly through
 residual is expected to remain $O(\hat{k}_t)$ when the variables are scaled with
 appropriate reference values.
 
+## Bounded trapping
+
+The option `bounded` is the same as for [TrappingNodalKernel](TrappingNodalKernel.md#bounded-trapping).
+If `bounded = true`, the term uses $\max(\hat{C}_m, 0)$ instead of $\hat{C}_m$.
+It also limits the available trapping sites, computed in physical units, to the range $[0, N C_{t0}]$.
+This limits the secondary nonphysical root of the trapping equation.
+The default is `bounded = false`.
+
 !syntax parameters /NodalKernels/TrappingNodalKernelDimensionless
 
 !syntax inputs /NodalKernels/TrappingNodalKernelDimensionless

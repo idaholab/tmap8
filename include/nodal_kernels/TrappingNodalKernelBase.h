@@ -71,6 +71,8 @@ protected:
   std::vector<unsigned int> _var_numbers;
   /// Most recent node for which the cached Jacobian state was assembled.
   const Node * _last_node;
+  /// Whether trapping uses max(mobile concentration, 0) and the empty sites limited to [0, Ct0 * N]
+  const bool _bounded;
   /// Coupled temperature field.
   const VariableValue & _temperature;
   /// Denominator used to scale the residual after empty-site assembly.
