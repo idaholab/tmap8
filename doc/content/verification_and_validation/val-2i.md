@@ -74,19 +74,36 @@ rate, $19,190 \text{ s} - t_{\text{TDS}} - (T_{\text{TDS}} - T_{\text{ambient}})
 the "0.5 hour" quoted in the text of [!cite](Shimada2018) is a rounded description of that duration.
 
 !alert note title=Temperature formulation in the original TMAP4 model
-The original TMAP4 model ran the plasma exposure and the TDS phase as two separate calculations. Its
-cool-down expression is algebraically identical to [val-2i-cooldown-function], but because the TDS
-phase was a restart, its ramp began at exactly $T_{\text{ambient}}$ rather than at the temperature the
-cool-down had reached by $t_{\text{TDS}}$, namely 299.96, 303.62, and 305.45 K for the 673, 873, and
-973 K cases, respectively. This leaves a discontinuity of 6.96, 10.62, and 12.45 K at the hand-off.
-Reproducing that discontinuity in TMAP8 shifts the peak desorption time by less than 1 s and changes
-the integrated release by less than 0.02% in all three cases, so TMAP8 uses the continuous profile of
-[val-2i-temperature-function] throughout.
+The original TMAP4 model ran the plasma exposure and the TDS phase as two separate calculations, and
+its cool-down expression takes the same form as [val-2i-cooldown-function]. Because the TDS phase
+was a restart, however, its ramp began at exactly $T_{\text{ambient}}$ rather than at the
+temperature the cool-down had reached by $t_{\text{TDS}}$. In TMAP8 that temperature is 299.96,
+298.02, and 297.58 K for the 673, 873, and 973 K cases, respectively, leaving a discontinuity of
+6.96, 5.02, and 4.58 K at the hand-off. Reproducing that discontinuity in TMAP8 shifts the peak
+desorption time by at most 1.6 s, equivalent to less than 0.3 K in peak desorption temperature at
+the ramp rate $\beta$, and changes the integrated release by at most 0.005% in all three cases, so
+TMAP8 uses the continuous profile of [val-2i-temperature-function] throughout.
 
-!table id=val-2i-temperature-function-parameters caption=The parameter definitions for [val-2i-temperature-function], drawn from [!cite](Shimada2018). Multiple parameter values correspond to the  \[W53A, W55A, W26A\] cases.
+!alert! note title=Cooling time constant discrepancy in the 973 K case
+TMAP8 uses $\tau = 1,200$ s for all three cases, the value [!cite](Shimada2018) reports for all
+three temperatures, both in its text and in the caption of its Figure 3. The original TMAP4 model
+of the 973 K case uses 1,800 s in its temperature expression instead, which conflicts with the
+header of that same input file, where 1,200 s is stated. The TMAP4 models of the 673 K and 873 K
+cases both use 1,200 s. The published value is adopted here for all three cases, in preference to
+the one outlying input file, so that a single cool-down expression applies throughout the case.
+
+The consequence is that the 973 K comparison is not made at a common time constant. The cool-down
+sets how much deuterium detraps before the desorption phase begins, and so the inventory each model
+carries into it: under 1,800 s the 973 K cool-down is slower, reaching 317.26 K by $t_{\text{TDS}}$
+rather than 297.58 K. Running the TMAP8 973 K case at 1,800 s moves its integrated release over the
+TDS window from 0.5% to 1.2% below TMAP4's, so part of the residual 973 K disagreement reported in
+[val-2i-comparison] is attributable to this difference rather than to the transport model.
+!alert-end!
+
+!table id=val-2i-temperature-function-parameters caption=The parameter definitions for [val-2i-temperature-function], drawn from [!cite](Shimada2018), except for the plasma exposure hold times, which are taken from the original TMAP4 input files (see [val-2i-implantation-parameters]). Multiple parameter values correspond to the  \[W53A, W55A, W26A\] cases.
 | Parameter | Description | Value | Unit |
 | - | - | - | - |
-| $t_{\text{TPE}}$ | TPE hold time | 7,200 | s |
+| $t_{\text{TPE}}$ | TPE hold time | \[7,200, 6,300, 6,000\] | s |
 | $t_{\text{TDS}}$ | Start of desorption phase | 12,000 | s |
 | $t_{end}$ | End of desorption process | 19,190 | s |
 | $T_{\text{TPE}}$ | TPE plasma exposure temperature | \[673, 873, 973\] | K |
@@ -207,11 +224,12 @@ assumed at the beginning of the simulation. All trapping parameters presented in
 shown in [val-2i-trapping-parameters].
 
 !alert note title=Contribution of the second trapping site
-The second trapping site is retained for consistency with the original TMAP4 model, but its effect is
-negligible: because its trap site fraction is roughly 2,000 times smaller than that of the first site,
-including it shifts the peak desorption temperature by less than 0.1 K and changes the integrated
-release by approximately 0.01%. The TDS spectra in this case are therefore controlled almost entirely
-by the first trapping site.
+The second trapping site is retained for consistency with the original TMAP4 model, but its effect
+is negligible: because its trap site fraction is 2,000 times smaller than that of the first site in
+the 673 K case, and 200 times smaller in the 873 K and 973 K cases, including it shifts the peak
+desorption temperature by less than 0.1 K and changes the integrated release by at most
+approximately 0.01%. The TDS spectra in this case are therefore controlled almost entirely by the
+first trapping site.
 
 ### Surface Reactions
 
@@ -260,10 +278,20 @@ There appears to be a typo for the definition of $\alpha_{r0}$ in [!cite](Shimad
 | Parameter | Description | Value | Units | Reference |
 | --------- | ----------- | ----- | ----- | --------- |
 | $S_s(t=0)$ | Initial plasma exposure flux | 0 | at. / m$^{2}$ / s | [!cite](Shimada2018) |
-| $S_s(t)$ | Plasma exposure flux | $7.1 \times 10^{21}$ | at. / m$^{2}$ / s | [!cite](Shimada2018) |
+| $S_s(t)$ | Plasma exposure flux | \[$7.1 \times 10^{21}$, $8.2 \times 10^{21}$, $8.4 \times 10^{21}$\] | at. / m$^{2}$ / s | [!cite](Shimada2018) |
+| $t_{\text{TPE}}$ | Plasma exposure duration | \[7,200, 6,300, 6,000\] | s | TMAP4 input files |
 | $R_{\text{ref}}$ | Reflection coefficient | \[0.90, 0.99, 0.99\] | - | [!cite](Shimada2018) |
 | $w_s$ | Implantation source width | $1.79 \times 10^{-9}$ | m | [!cite](Shimada2018) |
 | $d_s$ | Implantation source depth | $2.64 \times 10^{-9}$ | m | [!cite](Shimada2018) |
+
+!style halign=left
+The plasma exposure durations are not stated explicitly in [!cite](Shimada2018), which reports only
+that a "slightly different plasma exposure time was used to obtain the similar D ion fluence of
+$5.0 \times 10^{25}$ m$^{-2}$ with the different ion flux densities in W53A, W55A, and W26A". The
+values used here are therefore taken from the original TMAP4 input files, but they can be
+cross-checked against the published exposure conditions: dividing the per-specimen fluences of
+[val-2i-experimental-conditions] by their corresponding fluxes gives 7,183, 6,341, and 5,952 s,
+which agree with the TMAP4 durations to within 0.8%.
 
 ## Results
 
@@ -272,9 +300,9 @@ Using the model described here and in [!cite](Shimada2018), the output from TMAP
 of TMAP4 as well as the experimental data, shown in [val-2i-comparison]. The model captures the
 delayed release of deuterium during the TDS heating process and produces peak shapes that are
 consistent with both the TMAP4 model results and the experimental data. The root mean square
-percentage error (RMSPE) against the experimental data is 11.21%, 27.48%, and 26.83% for the 673 K,
+percentage error (RMSPE) against the experimental data is 11.21%, 28.15%, and 26.88% for the 673 K,
 873 K, and 973 K cases, respectively, compared to 9.08%, 28.46%, and 29.35% for TMAP4. The integrated
-deuterium release over the TDS window agrees with TMAP4 to within 1.6%, 3.1%, and 0.5% for the three
+deuterium release over the TDS window agrees with TMAP4 to within 1.6%, 2.2%, and 0.5% for the three
 cases.
 
 !media comparison_val-2i.py
