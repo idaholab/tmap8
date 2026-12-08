@@ -15,12 +15,12 @@ import pandas as pd
 #     - Explicit hold times were not given in the figure, or the body text. Only, "slightly different
 #       plasma exposure time was used to obtain the similar D ion fluence of 5.0 \times 10^25 m^{-2}
 #       with the different ion flux densities in W53A, W55A, and W26A." The exposure times used here
-#       are therefore taken from the original TMAP4 input files (7200, 6300, and 6000 s for W53A,
-#       W55A, and W26A in CRPME004.inp, CRPME005.inp, and CRPME006.inp, respectively). They are
-#       consistent with the per-specimen fluences of Table 1 (5.1, 5.2, and 5.0e25 m^{-2}) divided by
-#       the corresponding fluxes, which give 7183, 6341, and 5952 s, to within about 0.8%. Note that
-#       dividing the single rounded fluence of 5.0e25 m^{-2} quoted in the body text by each flux
-#       instead deviates by up to 3.3%, so the per-specimen values are the ones to use.
+#       are therefore taken from the original TMAP4 input files: 7200, 6300, and 6000 s for W53A,
+#       W55A, and W26A, respectively. They are consistent with the per-specimen fluences of Table 1
+#       (5.1, 5.2, and 5.0e25 m^{-2}) divided by the corresponding fluxes, which give 7183, 6341, and
+#       5952 s, to within about 0.8%. Note that dividing the single rounded fluence of 5.0e25 m^{-2}
+#       quoted in the body text by each flux instead deviates by up to 3.3%, so the per-specimen
+#       values are the ones to use.
 #     - Cool-down period in article figure seems to end at around 300 K, not 293 K. There is a visible
 #       dip from the cool-down period into the ramp-up. Assuming 293 K is the ambient room temperature
 #       for the purposes of Newton's law of cooling, the TDS ramp in the model is superimposed on the

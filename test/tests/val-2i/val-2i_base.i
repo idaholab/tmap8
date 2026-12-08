@@ -34,8 +34,8 @@ binding_energy = '${fparse ${units 1.41 eV -> J} / ${kB}}'
 detrapping_energy = '${fparse ${trapping_energy} + ${binding_energy}}' # (K)
 W_lattice_constant = '${units 3.16e-10 m -> mum}'
 trapping_site_fraction = 0.002 # (-)
-# Second trapping site, as used in the original TMAP4 model (CRPME004.inp). Its detrapping
-# energy is specified directly (1.40 eV), rather than as a binding energy, to match TMAP4.
+# Second trapping site, as used in the original TMAP4 model. Its detrapping energy
+# is specified directly (1.40 eV), rather than as a binding energy, to match TMAP4.
 detrapping_energy_2 = '${fparse ${units 1.40 eV -> J} / ${kB}}' # (K)
 trapping_site_fraction_2 = 1.0e-6 # (-)
 trapping_rate_prefactor = '${fparse ${diffusivity_coefficient} / ${W_lattice_constant}^2}' # (1/s)
