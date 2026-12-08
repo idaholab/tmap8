@@ -12,17 +12,17 @@
 #   flux     flux entering at the left boundary (atom fraction * m/s, written in m/s)
 #   Ct0      fraction of the host sites that can trap (-)
 # The temperature is constant and both activation energies are 0, so exp(0) = 1.
-# The default parameters give a large trapping rate and a large time step.
+# The default parameters give a large trapping rate and a large flux.
 # With these parameters, the implicit trapping equation has a second solution that is not
 # physical (negative trapped concentration and trapped concentration above capacity).
 D = '${units 1e-9 m^2/s}'
 alpha_t = 1e9  # 1/s
 alpha_r = 1e-2  # 1/s
-flux = '${units 7.89e-9 m/s}'
+flux = '${units 7.89e-8 m/s}'
 Ct0 = 1e-4
 L = '${units 2e-3 m}'
-nx = 20
-dt = '${units 1e-1 s}'
+nx = 10
+dt = '${units 5e-2 s}'
 end_time = '${units 1 s}'
 
 [Mesh]
