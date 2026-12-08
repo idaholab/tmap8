@@ -68,7 +68,7 @@
   []
   [concentration_flux]
     type = ParsedPostprocessor
-    expression = '2 * mass_transfer_coefficient * (${fluid_solubility} * (2*${concentration_outlet} / ${wall_sievert_solubility})^2 - concentration_PP)'
+    expression = 'mass_transfer_coefficient * (${fluid_solubility} * (2*${concentration_outlet} / ${wall_sievert_solubility})^2 - concentration_PP)'
     pp_names = 'mass_transfer_coefficient concentration_PP'
     execute_on = 'TIMESTEP_END'
   []

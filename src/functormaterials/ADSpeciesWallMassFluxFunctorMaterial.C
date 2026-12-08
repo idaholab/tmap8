@@ -10,7 +10,6 @@
 #include "ADSpeciesWallMassFluxFunctorMaterial.h"
 
 #include "SinglePhaseFluidProperties.h"
-#include "TMAP8PhysicalConstants.h"
 
 registerMooseObject("TMAP8App", ADSpeciesWallMassFluxFunctorMaterial);
 
@@ -72,7 +71,7 @@ ADSpeciesWallMassFluxFunctorMaterial::validParams()
   params.addParam<MooseFunctorName>(
       "fluid_solubility",
       "Solubility coefficient of the primary species in the fluid [mol/Pa*m^3]. Used by the "
-      "'henry' and 'rate' laws, and by the 'sievert' law for homonuclear molecules.");
+      "'henry', 'sievert', 'rate' and 'equilibrium' laws.");
   params.addParam<std::vector<MooseFunctorName>>(
       "wall_solubility",
       {},
@@ -92,9 +91,12 @@ ADSpeciesWallMassFluxFunctorMaterial::validParams()
                         "Whether the primary molecular species is a homonuclear molecule. Not "
                         "used by the 'henry' law.");
   params.addParam<MooseFunctorName>("equilibrium_constant",
-                                    "Equilibrium constant of the primary non-monatomic molecular "
-                                    "species. Used by the 'sievert' law for heteronuclear "
-                                    "molecules.");
+                                    "Equilibrium constant of the primary heteronuclear molecular "
+                                    "species, K_eq = p_ij^2 / (p_ii * p_jj) (dimensionless, "
+                                    "usually about 4), following MELCOR-TMAP. It is the square of "
+                                    "the constant eta in P_ij = eta * sqrt(P_ii * P_jj) used in "
+                                    "some TMAP8 verification cases. Used by the 'sievert' and "
+                                    "'equilibrium' laws for heteronuclear molecules.");
   MooseEnum species_form("atomic molecular", "molecular");
   params.addParam<MooseEnum>("species_form",
                              species_form,
@@ -193,9 +195,8 @@ ADSpeciesWallMassFluxFunctorMaterial::ADSpeciesWallMassFluxFunctorMaterial(
     require("fluid_solubility", _fluid_sol);
   if (_flux_law == FluxLaw::SIEVERT)
   {
-    if (_is_homonuc)
-      require("fluid_solubility", _fluid_sol);
-    else
+    require("fluid_solubility", _fluid_sol);
+    if (!_is_homonuc)
       require("equilibrium_constant", _equib);
   }
   if (_flux_law == FluxLaw::EQUILIBRIUM)
@@ -237,13 +238,15 @@ ADSpeciesWallMassFluxFunctorMaterial::ADSpeciesWallMassFluxFunctorMaterial(
             mooseError("The 'rate' flux law requires non-zero 'dissociation_coeff' and "
                        "'recombination_coeff'. Use flux_law = equilibrium for the instantaneous "
                        "transport limit.");
-          ADReal atoms = 1.0;
+          // Molecule flux from the wall to the fluid, K_r sum_{i,j} C_i C_j - K_d p, with
+          // p = C / S_f. The double sum counts each pair of different atoms twice (i with j and j
+          // with i), but a homonuclear molecule only once
           if (_is_homonuc)
-            atoms = pow((*_diss[0])[i], 2);
-          else
-            for (const auto j : make_range(_n_diss))
-              atoms *= (*_diss[j])[i];
-          // The factor 2 accounts for the two atoms in the molecule
+            return (*_recomb)(r, t) * pow((*_diss[0])[i], 2) -
+                   (*_dissoc)(r, t) * _u[i] / (*_fluid_sol)(r, t);
+          ADReal atoms = 1.0;
+          for (const auto j : make_range(_n_diss))
+            atoms *= (*_diss[j])[i];
           return 2.0 * (*_recomb)(r, t) * atoms - (*_dissoc)(r, t) * _u[i] / (*_fluid_sol)(r, t);
         }
 
@@ -297,19 +300,20 @@ ADSpeciesWallMassFluxFunctorMaterial::ADSpeciesWallMassFluxFunctorMaterial(
           // The fluid concentration in equilibrium with the wall is S_f * C_w / S_w
           return K_T * ((*_fluid_sol)(r, t) / (*_wall_sol[0])(r, t) * (*_diss[0])[i] - _u[i]);
 
-        // Sievert's law
+        // Sievert's law. The flux is a molecule flux, as the fluid transports molecules. The two
+        // atoms consumed per molecule at the wall belong to the wall-side balance, not to this flux
         if (_is_homonuc)
-          return 2.0 * K_T *
+          return K_T *
                  ((*_fluid_sol)(r, t) * pow((*_diss[0])[i] / (*_wall_sol[0])(r, t), 2) - _u[i]);
 
-        ADReal J = 1.0;
+        // Heteronuclear molecule. The equilibrium partial pressure follows from the chemical
+        // equilibrium of the molecule with its homonuclear molecules and from Sievert's law for
+        // each atom. The fluid concentration at the surface is the fluid solubility times this
+        // pressure
+        ADReal p_eq = sqrt((*_equib)(r, t));
         for (const auto j : make_range(_n_diss))
-          J *= (*_diss[j])[i] / (*_wall_sol[j])(r, t);
-        J = sqrt((*_equib)(r, t)) * J - _u[i];
-        // Convert the driving force from a pressure basis to a concentration basis with the ideal
-        // gas law
-        return K_T / PhysicalConstants::boltzmann_constant / PhysicalConstants::avogadro_number /
-               T_m * J;
+          p_eq *= (*_diss[j])[i] / (*_wall_sol[j])(r, t);
+        return K_T * ((*_fluid_sol)(r, t) * p_eq - _u[i]);
       },
       clearance_schedule);
 }

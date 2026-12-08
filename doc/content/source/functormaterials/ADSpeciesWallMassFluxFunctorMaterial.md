@@ -60,25 +60,50 @@ The flux assumes quasi-steady Sievert's law.
 For a homonuclear molecule:
 
 !equation
-J = 2 K_T \left( S_f \left( \frac{C_{w}}{S_w} \right)^2 - C \right) \,
+J = K_T \left( S_f \left( \frac{C_{w}}{S_w} \right)^2 - C \right) \,
+
+The flux $J$ is a molecule flux, because the fluid transports molecules.
+The wall consumes two atoms for each molecule released.
+A model of the wall must multiply this flux by two to get the atom flux out of the wall.
 
 For a heteronuclear molecule, with the equilibrium constant $K_{eq}$, [!param](/FunctorMaterials/ADSpeciesWallMassFluxFunctorMaterial/equilibrium_constant):
 
 !equation
-J = \frac{K_T}{k_B N_A T_m} \left( \sqrt{K_{eq}} \prod_j \frac{C_{w,j}}{S_{w,j}} - C \right) \,
+J = K_T \left( S_f \sqrt{K_{eq}} \prod_j \frac{C_{w,j}}{S_{w,j}} - C \right) \,
 
-where $k_B$ is the Boltzmann constant and $N_A$ is the Avogadro number from [TMAP8PhysicalConstants.md].
+The equilibrium constant follows the MELCOR-TMAP convention:
+
+!equation
+K_{eq} = \frac{p_{ij}^2}{p_{ii} p_{jj}} \,
+
+where $p_{ij}$ is the partial pressure of the heteronuclear molecule, and $p_{ii}$ and $p_{jj}$ are the partial pressures of the homonuclear molecules.
+Its usual value is about 4.
+Some TMAP8 verification cases, such as [ver-1ia](ver-1ia.md) and [ver-1kd](ver-1kd.md), use the constant $\eta$ in $p_{ij} = \eta \sqrt{p_{ii} p_{jj}}$ instead.
+The two constants are related by $K_{eq} = \eta^2$.
+Convert $\eta$ to $K_{eq}$ before use.
+
+The equilibrium partial pressure of the molecule is $\sqrt{K_{eq}} \prod_j C_{w,j} / S_{w,j}$.
+It follows from the chemical equilibrium of the molecule with the homonuclear molecules and from Sievert's law for each atom.
+The fluid solubility, $S_f$, converts this pressure to the equilibrium fluid concentration.
 
 ### Rate balance (`rate`)
 
 The flux comes from a rate balance of dissociation and recombination at the interface.
-This law does not use the mass transfer coefficient:
+This law does not use the mass transfer coefficient.
+The flux is a molecule flux.
+It follows the molecule flux of the surface reaction model of MELCOR-TMAP and TMAP8, $J_m = k_d p - \sum_{i,j} k_r C_i C_j$, with the partial pressure $p = C / S_f$.
+
+For a homonuclear molecule, the sum has one term:
+
+!equation
+J = k_r C_{w,1}^2 - \frac{k_d}{S_f} C \,
+
+For a heteronuclear molecule, the sum counts each pair of different atoms twice, once as $i$ with $j$ and once as $j$ with $i$:
 
 !equation
 J = 2 k_r \prod_j C_{w,j} - \frac{k_d}{S_f} C \,
 
 where $k_r$ is [!param](/FunctorMaterials/ADSpeciesWallMassFluxFunctorMaterial/recombination_coeff) and $k_d$ is [!param](/FunctorMaterials/ADSpeciesWallMassFluxFunctorMaterial/dissociation_coeff).
-For a homonuclear molecule, the product is $C_{w,1}^2$.
 Both coefficients must be non-zero.
 
 ### Equilibrium (`equilibrium`)

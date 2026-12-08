@@ -21,6 +21,7 @@ equilibrium_constant = 0.5
     use_fluid_node_temp = ${use_node_temp}
     wall_dissociated_atoms = 'wall_concentration1 wall_concentration2'
     species_diffusivity = ${diffusivity}
+    fluid_solubility = '${fluid_solubility}'
     wall_solubility = '${fparse ${wall_sievert_solubility}} ${wall_sievert_solubility}'
     is_homonuclear = false
   []
@@ -76,12 +77,12 @@ equilibrium_constant = 0.5
   [dummyPP]
     type = ConstantPostprocessor
     # Consumes the shared base.i values that this heteronuclear Sievert case does not use
-    value = '${fparse ${wall_henry_solubility} + 0 * ${fluid_solubility}}'
+    value = '${wall_henry_solubility}'
   []
   [concentration_flux]
     type = ParsedPostprocessor
-    expression = 'mass_transfer_coefficient / 1.380649E-23 / 6.022E+23 / bulk_temperature_PP * ((${concentration_outlet})^2 / (${wall_sievert_solubility})^2 * sqrt(${equilibrium_constant}) - concentration_PP)'
-    pp_names = 'mass_transfer_coefficient concentration_PP bulk_temperature_PP'
+    expression = 'mass_transfer_coefficient * (${fluid_solubility} * (${concentration_outlet})^2 / (${wall_sievert_solubility})^2 * sqrt(${equilibrium_constant}) - concentration_PP)'
+    pp_names = 'mass_transfer_coefficient concentration_PP'
     execute_on = 'TIMESTEP_END'
   []
   [analytical_steady_state_concentration]

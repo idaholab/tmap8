@@ -70,7 +70,7 @@
   []
   [concentration_flux]
     type = ParsedPostprocessor
-    expression = '2 * ${primary_recombination_coefficient} * (2*${concentration_outlet})^2 - ${primary_dissociation_coefficient} * concentration_PP / ${fluid_solubility}'
+    expression = '${primary_recombination_coefficient} * (2*${concentration_outlet})^2 - ${primary_dissociation_coefficient} * concentration_PP / ${fluid_solubility}'
     pp_names = 'concentration_PP'
     execute_on = 'TIMESTEP_END'
   []
