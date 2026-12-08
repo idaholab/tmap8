@@ -317,7 +317,8 @@ cases.
 The model for this validation case as described above is defined in [!file](/val-2i_base.i), which
 holds everything except the time stepper. It shows the parameters specific to the 673 K (W53A) case.
 The other cases are run in testing using command line arguments to adjust the trapping site fraction,
-the plasma exposure temperature, the binding energy, and the reflection coefficient on-the-fly.
+the plasma exposure temperature, the binding energy, the reflection coefficient, the plasma exposure
+flux, and the plasma exposure duration on-the-fly.
 
 Two input files include that base and add their own time stepper: [!file](/val-2i.i), which uses an
 adaptive time stepper for the full simulation, and [!file](/val-2i_light.i), which prescribes the time
