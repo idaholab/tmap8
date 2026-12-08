@@ -1,0 +1,307 @@
+[Tests]
+  design = 'TritiumDiffusivityLithium.md TritiumSolubilityLithium.md'
+  issues = '#511'
+
+  [lithium_diffusivity_alire1976_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/model=Alire1976
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=898.15
+                AuxKernels/temperature_2/value=1040
+                AuxKernels/temperature_3/value=1178.15
+                Outputs/file_base=lithium_diffusivity_alire1976_out'
+    csvdiff = lithium_diffusivity_alire1976_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Alire1976 liquid lithium hydrogen isotope diffusivity model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_diffusivity_moriyama1992_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/model=Moriyama1992
+                Materials/lithium_property/isotope=T
+                AuxKernels/temperature_1/value=640
+                AuxKernels/temperature_2/value=820
+                AuxKernels/temperature_3/value=1000
+                Outputs/file_base=lithium_diffusivity_moriyama1992_out'
+    csvdiff = lithium_diffusivity_moriyama1992_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Moriyama1992 liquid lithium hydrogen isotope diffusivity model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_diffusivity_fukada2005_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/model=Fukada2005
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=773.15
+                AuxKernels/temperature_2/value=850
+                AuxKernels/temperature_3/value=923.15
+                Outputs/file_base=lithium_diffusivity_fukada2005_out'
+    csvdiff = lithium_diffusivity_fukada2005_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Fukada2005 liquid lithium hydrogen isotope diffusivity model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_veleckis1974_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Veleckis1974
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=983.15
+                AuxKernels/temperature_2/value=1080
+                AuxKernels/temperature_3/value=1176.15
+                Outputs/file_base=lithium_solubility_veleckis1974_out'
+    csvdiff = lithium_solubility_veleckis1974_out.csv
+    requirement = 'The system shall compute the Veleckis1974 liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_katsuta1977_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Katsuta1977
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=741.15
+                AuxKernels/temperature_2/value=825
+                AuxKernels/temperature_3/value=909.15
+                Outputs/file_base=lithium_solubility_katsuta1977_out'
+    csvdiff = lithium_solubility_katsuta1977_out.csv
+    requirement = 'The system shall compute the Katsuta1977 liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_smith1979hydrogen_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Hydrogen
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=973.15
+                AuxKernels/temperature_2/value=1123.15
+                AuxKernels/temperature_3/value=1273.15
+                Outputs/file_base=lithium_solubility_smith1979hydrogen_out'
+    csvdiff = lithium_solubility_smith1979hydrogen_out.csv
+    requirement = 'The system shall compute the Smith1979Hydrogen liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_smith1979deuterium_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Deuterium
+                Materials/lithium_property/isotope=D
+                AuxKernels/temperature_1/value=973.15
+                AuxKernels/temperature_2/value=1123.15
+                AuxKernels/temperature_3/value=1273.15
+                Outputs/file_base=lithium_solubility_smith1979deuterium_out'
+    csvdiff = lithium_solubility_smith1979deuterium_out.csv
+    requirement = 'The system shall compute the Smith1979Deuterium liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_smith1979tritium_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Tritium
+                Materials/lithium_property/isotope=T
+                AuxKernels/temperature_1/value=973.15
+                AuxKernels/temperature_2/value=1123.15
+                AuxKernels/temperature_3/value=1273.15
+                Outputs/file_base=lithium_solubility_smith1979tritium_out'
+    csvdiff = lithium_solubility_smith1979tritium_out.csv
+    requirement = 'The system shall compute the Smith1979Tritium liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_fukada2005_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Fukada2005
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=773.15
+                AuxKernels/temperature_2/value=850
+                AuxKernels/temperature_3/value=923.15
+                Outputs/file_base=lithium_solubility_fukada2005_out'
+    csvdiff = lithium_solubility_fukada2005_out.csv
+    requirement = 'The system shall compute the Fukada2005 liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [lithium_solubility_fukada2005refit_csv]
+    type = CSVDiff
+    input = lithium_three_point_property_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Fukada2005Refit
+                Materials/lithium_property/isotope=H
+                AuxKernels/temperature_1/value=773.15
+                AuxKernels/temperature_2/value=850
+                AuxKernels/temperature_3/value=923.15
+                Outputs/file_base=lithium_solubility_fukada2005refit_out'
+    csvdiff = lithium_solubility_fukada2005refit_out.csv
+    requirement = 'The system shall compute the Fukada2005Refit liquid lithium hydrogen isotope solubility model at the bounds and the interior of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+  [lithium_diffusivity_isotope_scaling_reference_point]
+    type = CSVDiff
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/model=Moriyama1992
+                Materials/lithium_property/isotope=H
+                Materials/lithium_property/isotope_scaling=true
+                AuxKernels/set_temperature/value=800
+                Outputs/file_base=lithium_diffusivity_isotope_scaling_out'
+    csvdiff = lithium_diffusivity_isotope_scaling_out.csv
+    requirement = 'The system shall scale the pre-exponential factor of a liquid lithium diffusivity model from the isotope it was measured for to the requested isotope with the classical mass factor and reproduce an independently calculated reference point at 800 K.'
+  []
+
+  [lithium_diffusivity_scaled_reference_point]
+    type = CSVDiff
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/model=Alire1976
+                Materials/lithium_property/isotope=H
+                Materials/lithium_property/prefactor_scaling=2.0
+                Materials/lithium_property/activation_energy_scaling=1.1
+                AuxKernels/set_temperature/value=1000
+                Outputs/file_base=lithium_diffusivity_scaled_reference_point_out'
+    csvdiff = lithium_diffusivity_scaled_reference_point_out.csv
+    requirement = 'The system shall scale the pre-exponential factor and the activation energy of a liquid lithium hydrogen isotope diffusivity model with user-provided factors and reproduce an independently calculated scaled reference point at 1000 K.'
+  []
+
+  [lithium_solubility_scaled_reference_point]
+    type = CSVDiff
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Tritium
+                Materials/lithium_property/prefactor_scaling=0.5
+                Materials/lithium_property/activation_energy_scaling=0.9
+                AuxKernels/set_temperature/value=1100
+                Outputs/file_base=lithium_solubility_scaled_reference_point_out'
+    csvdiff = lithium_solubility_scaled_reference_point_out.csv
+    requirement = 'The system shall scale the pre-exponential factor and the (negative) activation energy of a liquid lithium hydrogen isotope solubility model with user-provided factors and reproduce an independently calculated scaled reference point at 1100 K.'
+  []
+
+  [lithium_solubility_enriched_molar_mass]
+    type = CSVDiff
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Hydrogen
+                Materials/lithium_property/isotope=H
+                Materials/lithium_property/lithium_molar_mass=6.06505
+                AuxKernels/set_temperature/value=1000
+                Outputs/file_base=lithium_solubility_enriched_molar_mass_out'
+    csvdiff = lithium_solubility_enriched_molar_mass_out.csv
+    requirement = 'The system shall use the user-provided lithium molar mass, for example of $^6$Li-enriched lithium, to convert the atom ratio of a liquid lithium solubility model to a concentration.'
+  []
+
+  [lithium_diffusivity_moriyama1992_ad_jacobian]
+    type = PetscJacobianTester
+    input = lithium_ad_property_base.i
+    ratio_tol = 1e-6
+    cli_args = 'Materials/lithium_property/model=Moriyama1992
+                Materials/lithium_property/prefactor_scaling=1e8
+                Variables/temperature/initial_condition=900'
+    requirement = 'The system shall propagate automatic-differentiation derivatives with respect to temperature for the non-Arrhenius Moriyama1992 liquid lithium diffusivity material property.'
+  []
+
+  [lithium_diffusivity_alire1976_ad_jacobian]
+    type = PetscJacobianTester
+    input = lithium_ad_property_base.i
+    ratio_tol = 1e-6
+    cli_args = 'Materials/lithium_property/model=Alire1976
+                Materials/lithium_property/prefactor_scaling=1e9
+                Variables/temperature/initial_condition=1000'
+    requirement = 'The system shall propagate automatic-differentiation derivatives with respect to temperature for the Arrhenius Alire1976 liquid lithium diffusivity material property.'
+  []
+
+  [lithium_solubility_smith1979tritium_ad_jacobian]
+    type = PetscJacobianTester
+    input = lithium_ad_property_base.i
+    ratio_tol = 1e-6
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Tritium
+                Materials/lithium_property/prefactor_scaling=1e-23
+                Variables/temperature/initial_condition=1100'
+    requirement = 'The system shall propagate automatic-differentiation derivatives with respect to temperature for the Smith1979Tritium liquid lithium solubility material property, including the temperature dependence of the lithium atom density.'
+  []
+
+  [lithium_diffusivity_temperature_error]
+    type = RunException
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/model=Alire1976
+                Materials/lithium_property/isotope=H
+                Materials/lithium_property/validity_action=error
+                AuxKernels/set_temperature/value=800'
+    expect_err = "In lithium_property: model 'Alire1976' is being used outside its documented "
+                 "validity range because temperature 800.00 K is outside \[898.15, 1178.15\] K"
+    requirement = 'The system shall report an error identifying the model, temperature and documented range when a liquid lithium diffusivity model is evaluated below its documented temperature range and the error validity action is selected.'
+  []
+
+  [lithium_solubility_temperature_warning]
+    type = RunApp
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Tritium
+                Materials/lithium_property/validity_action=warning
+                AuxKernels/set_temperature/value=1400'
+    expect_out = "TritiumSolubilityLithium : In lithium_property: model 'Smith1979Tritium' is being "
+                 "used outside its documented validity range"
+    requirement = 'The system shall record a solution warning, and continue, when a liquid lithium solubility model is evaluated above its documented temperature range and the warning validity action is selected.'
+  []
+
+  [lithium_solubility_pressure_error]
+    type = RunException
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Tritium
+                Materials/lithium_property/validity_action=error
+                AuxKernels/set_temperature/value=1100
+                AuxKernels/set_pressure/value=2e5'
+    expect_err = "because pressure 2.00e\+05 Pa is outside \[1.33e\+01, 1.01e\+05\] Pa"
+    requirement = 'The system shall report an error when the coupled hydrogen isotope pressure is outside the documented pressure range of a liquid lithium solubility model and the error validity action is selected.'
+  []
+
+  [lithium_diffusivity_isotope_mismatch_error]
+    type = RunException
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/model=Alire1976
+                Materials/lithium_property/isotope=T
+                Materials/lithium_property/validity_action=error'
+    expect_err = "it was measured for isotope H but isotope T is requested without isotope scaling"
+    requirement = 'The system shall report an error when a liquid lithium diffusivity model is requested for another isotope than it was measured for, without isotope scaling, and the error validity action is selected.'
+  []
+
+  [lithium_solubility_isotope_mismatch_error]
+    type = RunException
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/type=TritiumSolubilityLithium
+                Materials/lithium_property/model=Smith1979Hydrogen
+                Materials/lithium_property/isotope=T
+                Materials/lithium_property/validity_action=error
+                AuxKernels/set_temperature/value=1100'
+    expect_err = "it was measured for isotope H but isotope T is requested\. Source"
+    requirement = 'The system shall report an error when a liquid lithium solubility model is requested for another isotope than it was measured for and the error validity action is selected.'
+  []
+
+  [lithium_prefactor_scaling_negative_error]
+    type = RunException
+    input = lithium_single_point_pressure_base.i
+    cli_args = 'Materials/lithium_property/model=Alire1976
+                Materials/lithium_property/isotope=H
+                Materials/lithium_property/prefactor_scaling=-1'
+    expect_err = "Range check failed for parameter Materials/lithium_property/prefactor_scaling; "
+                 "expression = 'prefactor_scaling>=0', value = -1"
+    requirement = 'The system shall reject a negative pre-exponential factor scaling of a liquid lithium property model.'
+  []
+
+  [lithium_figures]
+    type = RunCommand
+    command = 'python3 plot_lithium_review_models.py'
+    required_python_packages = 'matplotlib numpy'
+    requirement = 'The system shall generate the figures comparing the liquid lithium diffusivity and solubility models of the documentation from the independently evaluated published correlations that the regression tests verify.'
+  []
+
+  [lithium_gold_values_current]
+    type = RunCommand
+    command = 'python3 lithium_reference_values.py --check gold'
+    requirement = 'The system shall keep the gold files of the liquid lithium regression tests identical to the values generated by the independent reference script.'
+  []
+[]

@@ -21,3 +21,4 @@ To use these constants in the code, add `#include "TMAP8PhysicalConstants.h"` at
 | $\lambda_{T}$ | tritium_decay_const  | Tritium decay constant                   | 1.782785958230312e-09 | 1/s  | [!cite](Lucas2000-qu)     |
 |          | curie_to_bq            | Conversion coefficient from curies to becquerels  | 3.7e10     |  Bq/Ci  | [!cite](IAEA2015BPTC)     |
 |          | atm_to_Pa              | Conversion coefficient from standard atmospheres to pascals | 101325 | Pa/atm | [!cite](CODATA2021552941) |
+|          | torr_to_Pa             | Conversion coefficient from torr to pascals (101325/760, exact) | 133.322368... | Pa/torr | [NIST SP 811](https://physics.nist.gov/cuu/pdf/sp811.pdf) |
