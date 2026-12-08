@@ -2,7 +2,15 @@
 
 ## Overview
 
-This class implements the steady-state residual of the species transport equation for the [Path-integrated incompressible flow model](modules/thermal_hydraulics/theory_manual/path_integrated_incompressible_model/index.md). It requires a coupled variable mass flow rate, a coupled variable fluid temperature, a coupled variable upstream fluid temperature, a coupled variable downstream fluid temperature, a coupled variable upstream concentration, a coupled variable downstream concentration, and coupled variable wall species concentrations that compose the primary species, all given as coupled [ScalarVariables](syntax/Variables/index.md). It operates on the segment primary species concentration, $C$:
+This class implements the steady-state residual of the species transport equation for the [Path-integrated incompressible flow model](modules/thermal_hydraulics/theory_manual/path_integrated_incompressible_model/index.md).
+The kernel needs these coupled [ScalarVariables](syntax/Variables/index.md):
+
+- the mass flow rate,
+- the fluid temperature of the segment,
+- the fluid temperatures upstream and downstream of the segment,
+- the species concentrations upstream and downstream of the segment.
+
+The kernel operates on the segment primary species concentration, $C$:
 
 !equation
 0 = \frac{\dot{m}}{2 L A \rho_{ref}} \left(1 - s\right) C_d - \frac{\dot{m}}{2 L A \rho_{ref}} \left(1 + s\right) C_u + \frac{\dot{m} s}{L A \rho_{ref}} C - \sum_{i=1}^{N_p} C_{p,i} \lambda_{p,i} + C \lambda - \frac{J P_w}{A} \,
@@ -14,7 +22,9 @@ where $s = \dot{m} / \sqrt{\dot{m}^2 + 10^{-8}}$ is a smoothed sign of the mass 
 
 Note, use of this kernel with transient problems also necessitates the use of a [ODETimeDerivative.md] or [ADScalarTimeDerivative.md], which adds the time derivative of the segment concentration, $\frac{dC}{dt}$, to the residual.
 
-The wall flux, $J$, is computed differently depending on the [!param](/ScalarKernels/ADIncompressibleFluidSpeciesTransportSPScalarKernel/fluid_type) parameter. If the [!param](/ScalarKernels/ADIncompressibleFluidSpeciesTransportSPScalarKernel/fluid_type) is "solvent" then the flux is computed assuming quasi-steady Sievert's law, assuming the wall transports dissociated atoms and the fluid transports molecules. If the [!param](/ScalarKernels/ADIncompressibleFluidSpeciesTransportSPScalarKernel/fluid_type) is "metal" then the flux is computed assuming quasi-steady Henry's law, assuming both the wall and the fluid transport dissociated atoms. If the [!param](/ScalarKernels/ADIncompressibleFluidSpeciesTransportSPScalarKernel/fluid_type) is "gas" then the flux is computed from a rate balance of atom dissociation and recombination at the interface.
+The wall flux, $J$, is a functor given by [!param](/ScalarKernels/ADIncompressibleFluidSpeciesTransportSPScalarKernel/mass_flux).
+[ADSpeciesWallMassFluxFunctorMaterial.md] computes it, and the user selects the flux law there (Henry's law, Sievert's law, or a rate balance of dissociation and recombination).
+The bulk temperature setting of that material must match [!param](/ScalarKernels/ADIncompressibleFluidSpeciesTransportSPScalarKernel/use_fluid_node_temp).
 
 This kernel takes a fluid properties object based on the [SinglePhaseFluidProperties.md] base class. It is derived from [ADIncompressibleEnergySPScalarKernel.md] and shares its flow, geometry, and temperature inputs; the inherited `heat_transfer_coefficient` parameter is not used by this kernel and need not be provided.
 It also takes functor inputs for flow area, perimeter, and length.

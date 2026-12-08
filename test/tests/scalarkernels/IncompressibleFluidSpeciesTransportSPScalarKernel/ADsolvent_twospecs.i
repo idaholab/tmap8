@@ -2,8 +2,29 @@
 
 !include base.i
 
-fluid_type = "solvent"
 equilibrium_constant = 0.5
+
+[FunctorMaterials]
+  [wall_mass_flux]
+    type = ADSpeciesWallMassFluxFunctorMaterial
+    flux_law = sievert
+    mass_flow_rate = mass_flow_rate_var
+    fluid_properties = water
+    T_fluid = temperature_var
+    T_fluid_inlet = inlet_temperature_var
+    T_fluid_outlet = outlet_temperature_var
+    species_concentration = concentration_var
+    reference_pressure = ${reference_pressure}
+    flow_area = ${pipe_area}
+    wetted_perimeter = '${fparse 2*3.14159* ${pipe_radius}}'
+    use_fluid_node_temp = ${use_node_temp}
+    wall_dissociated_atoms = 'wall_concentration1 wall_concentration2'
+    species_diffusivity = ${diffusivity}
+    wall_solubility = '${fparse ${wall_sievert_solubility}} ${wall_sievert_solubility}'
+    is_homonuclear = false
+    equilibrium_constant = '${equilibrium_constant}'
+  []
+[]
 
 [Variables]
   [wall_concentration1]
@@ -36,16 +57,8 @@ equilibrium_constant = 0.5
     downstream_concentration = 'outlet_concentration_var'
     precursors = 'precursor_concentration_var'
     precursor_half_lives = '${precursor_half_life}'
-    wall_dissociated_atoms = 'wall_concentration1 wall_concentration2'
     half_life = '${primary_half_life}'
-    fluid_type = ${fluid_type}
-    species_diffusivity = ${diffusivity}
-    fluid_solubility = '${fluid_solubility}'
-    dissociation_coeff = '${primary_dissociation_coefficient}'
-    recombination_coeff = '${primary_recombination_coefficient}'
-    is_homonuclear = false
-    equilibrium_constant = '${equilibrium_constant}'
-    wall_solubility = '${fparse ${wall_sievert_solubility}} ${wall_sievert_solubility}'
+    mass_flux = wall_mass_flux
   []
   [wall_concentration1_RHS]
     type = ParsedODEKernel
@@ -62,7 +75,8 @@ equilibrium_constant = 0.5
 [Postprocessors]
   [dummyPP]
     type = ConstantPostprocessor
-    value = ${wall_henry_solubility}
+    # Consumes the shared base.i values that this heteronuclear Sievert case does not use
+    value = '${fparse ${wall_henry_solubility} + 0 * ${fluid_solubility}}'
   []
   [concentration_flux]
     type = ParsedPostprocessor

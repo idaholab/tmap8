@@ -2,7 +2,26 @@
 
 !include base.i
 
-fluid_type = "metal"
+[FunctorMaterials]
+  [wall_mass_flux]
+    type = ADSpeciesWallMassFluxFunctorMaterial
+    flux_law = henry
+    mass_flow_rate = mass_flow_rate_var
+    fluid_properties = water
+    T_fluid = temperature_var
+    T_fluid_inlet = inlet_temperature_var
+    T_fluid_outlet = outlet_temperature_var
+    species_concentration = concentration_var
+    reference_pressure = ${reference_pressure}
+    flow_area = ${pipe_area}
+    wetted_perimeter = '${fparse 2*3.14159* ${pipe_radius}}'
+    use_fluid_node_temp = ${use_node_temp}
+    wall_dissociated_atoms = 'wall_concentration'
+    species_diffusivity = ${diffusivity}
+    fluid_solubility = '${fluid_solubility}'
+    wall_solubility = '${wall_henry_solubility}'
+  []
+[]
 
 [Variables]
   [wall_concentration]
@@ -31,16 +50,8 @@ fluid_type = "metal"
     downstream_concentration = 'outlet_concentration_var'
     precursors = 'precursor_concentration_var'
     precursor_half_lives = '${precursor_half_life}'
-    wall_dissociated_atoms = 'wall_concentration'
     half_life = '${primary_half_life}'
-    fluid_type = ${fluid_type}
-    species_diffusivity = ${diffusivity}
-    fluid_solubility = '${fluid_solubility}'
-    dissociation_coeff = '${primary_dissociation_coefficient}'
-    recombination_coeff = '${primary_recombination_coefficient}'
-    is_homonuclear = true
-    equilibrium_constant = '${fluid_solubility}'
-    wall_solubility = '${wall_henry_solubility}'
+    mass_flux = wall_mass_flux
   []
   [wall_concentration_RHS]
     type = ParsedODEKernel
@@ -56,7 +67,7 @@ fluid_type = "metal"
   []
   [concentration_flux]
     type = ParsedPostprocessor
-    expression = 'mass_transfer_coefficient * (${wall_henry_solubility} / ${fluid_solubility} * 2*${concentration_outlet} - concentration_PP)'
+    expression = 'mass_transfer_coefficient * (${fluid_solubility} / ${wall_henry_solubility} * 2*${concentration_outlet} - concentration_PP)'
     pp_names = 'mass_transfer_coefficient concentration_PP'
     execute_on = 'TIMESTEP_END'
   []

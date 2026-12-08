@@ -80,4 +80,66 @@
     csvdiff = ADgas_twospecs_out.csv
     requirement = 'The AD kernel must reproduce an analytical expression for transport of a heteronuclear molecule to a gas within 1%'
   []
+  [ADequilibrium_molecular]
+    type = CSVDiff
+    input = ADequilibrium.i
+    csvdiff = ADequilibrium_out.csv
+    design = 'ADSpeciesWallMassFluxFunctorMaterial.md'
+    requirement = 'The wall mass flux functor material shall drive the fluid concentration of a homonuclear molecular species to the Sievert-type equilibrium with the wall within 1% with the equilibrium flux law'
+  []
+  [ADequilibrium_atomic]
+    type = CSVDiff
+    input = ADequilibrium.i
+    csvdiff = ADequilibrium_atomic_out.csv
+    cli_args = 'species_form=atomic wall_solubility_value=1.0e-3 equilibrium_pressure_ratio=40 Outputs/file_base=ADequilibrium_atomic_out'
+    design = 'ADSpeciesWallMassFluxFunctorMaterial.md'
+    requirement = 'The wall mass flux functor material shall drive the fluid concentration of an atomic species to the Henry-type equilibrium with the wall within 1% with the equilibrium flux law'
+  []
+  [ADequilibrium_twospecs]
+    type = CSVDiff
+    input = ADequilibrium_twospecs.i
+    csvdiff = ADequilibrium_twospecs_out.csv
+    design = 'ADSpeciesWallMassFluxFunctorMaterial.md'
+    requirement = 'The wall mass flux functor material shall drive the fluid concentration of a heteronuclear molecular species to the equilibrium with the wall within 1% with the equilibrium flux law'
+  []
+  [wall_mass_flux_errors]
+    design = 'ADSpeciesWallMassFluxFunctorMaterial.md'
+    requirement = 'The wall mass flux functor material shall error if'
+    [equilibrium_missing_penalty_velocity]
+      type = RunException
+      input = ADsolvent.i
+      cli_args = 'FunctorMaterials/wall_mass_flux/flux_law=equilibrium'
+      expect_err = "penalty_velocity.*This parameter is required by flux_law = equilibrium"
+      detail = 'the equilibrium flux law has no penalty velocity,'
+    []
+    [wall_solubility_count]
+      type = RunException
+      input = ADgas.i
+      cli_args = 'FunctorMaterials/wall_mass_flux/flux_law=henry'
+      expect_err = "The number of wall solubilities \(0\) must match the number of "
+                   "'wall_dissociated_atoms' \(1\)"
+      detail = 'the number of wall solubilities differs from the number of wall dissociated atoms,'
+    []
+    [rate_missing_dissociation_coeff]
+      type = RunException
+      input = ADsolvent.i
+      cli_args = 'FunctorMaterials/wall_mass_flux/flux_law=rate'
+      expect_err = "dissociation_coeff.*This parameter is required by flux_law = rate"
+      detail = 'an input required by the selected flux law is missing,'
+    []
+    [sievert_heteronuclear_missing_equilibrium_constant]
+      type = RunException
+      input = ADsolvent_twospecs_no_equilibrium_constant.i
+      expect_err = "equilibrium_constant.*This parameter is required by flux_law = sievert"
+      detail = 'the equilibrium constant is missing for a heteronuclear molecule with the Sievert flux law, or'
+    []
+    [rate_zero_coefficient]
+      type = RunException
+      input = ADgas.i
+      cli_args = 'primary_dissociation_coefficient=0'
+      expect_err = "The 'rate' flux law requires non-zero 'dissociation_coeff' and "
+                   "'recombination_coeff'"
+      detail = 'the rate flux law has a zero dissociation or recombination coefficient.'
+    []
+  []
 []

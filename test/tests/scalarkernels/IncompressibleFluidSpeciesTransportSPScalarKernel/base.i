@@ -2,34 +2,29 @@
 # Sets up an incompressible single phase pipe model with momentum, energy, and mass transfer.
 # These are simple verification tests, should not be taken as accurate example cases.
 
-pipe_length = ${units 1.0 m}
-pipe_radius = ${units 0.025 m}
-mass_flow_rate = ${units 1.0 kg/s}
-reference_pressure = ${ units 101300 Pa}
-pressure_drop = ${units -10130 Pa}
-temperature_inlet = ${units 293.15 K}
-temperature_outlet = ${units 323.15 K}
-concentration_inlet = ${units 0.0 mol/m^3}
-concentration_outlet = ${units 0.02 mol/m^3}
-precursor_concentration_inlet = ${units 0.0 mol/m^3}
+pipe_length = '${units 1.0 m}'
+pipe_radius = '${units 0.025 m}'
+mass_flow_rate = '${units 1.0 kg/s}'
+reference_pressure = '${ units 101300 Pa}'
+pressure_drop = '${units -10130 Pa}'
+temperature_inlet = '${units 293.15 K}'
+temperature_outlet = '${units 323.15 K}'
+concentration_inlet = '${units 0.0 mol/m^3}'
+concentration_outlet = '${units 0.02 mol/m^3}'
+precursor_concentration_inlet = '${units 0.0 mol/m^3}'
 dH = 0.0
-pipe_roughness = ${units 0.0001 m}
+pipe_roughness = '${units 0.0001 m}'
 forms_loss_coefficients = 0.0
-pump_pressure_gain = ${units 0.0 Pa}
-gravity = ${units 0.0 m/s^2}
+pump_pressure_gain = '${units 0.0 Pa}'
+gravity = '${units 0.0 m/s^2}'
 use_node_temp = 0 # bulk temperature basis for fluid properties; must match use_fluid_node_temp
 pipe_area = '${fparse 3.14159* ${pipe_radius}^2}'
-diffusivity = ${units 1.0e-08 m^2/s}
-precursor_half_life = ${units 1000000000000000 s}
-primary_half_life = ${units 1000000000000000 s}
+diffusivity = '${units 1.0e-08 m^2/s}'
+precursor_half_life = '${units 1000000000000000 s}'
+primary_half_life = '${units 1000000000000000 s}'
 fluid_solubility = '${units ${fparse 8.0e-04*3.34e+22*100^3/101325/6.022e+23} mol/Pa/m^3}'
-wall_sievert_solubility = ${units 2.25e-02 mol/Pa^0.5/m^3} #sieverts
+wall_sievert_solubility = '${units 2.25e-02 mol/Pa^0.5/m^3}' #sieverts
 wall_henry_solubility = '${units ${fparse 32.0e-04*3.34e+22*100^3/101325/6.022e+23} mol/Pa/m^3}' #henrys
-# Gas-type interface coefficients (only used when fluid_type = gas). Sized so the steady-state
-# concentration is O(1e-3 mol/m^3) with the dissociation sink about 10% of the advection term, so both
-# surface terms are exercised well above the kernel's regularized-flow-sign (~1e-13) noise floor.
-primary_dissociation_coefficient = ${units 3.5e-06 mol/Pa/m^2/s}
-primary_recombination_coefficient = ${units 2.8e-02 m^4/s}
 
 [Mesh]
   type = GeneratedMesh
