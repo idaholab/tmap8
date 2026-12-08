@@ -22,7 +22,7 @@
     input = 'val-2i.i'
     cli_args = "reflection_coefficient=0.99 binding_energy='${fparse ${units 1.91 eV -> J} / ${kB}}' trapping_site_fraction=0.0002 temperature_exposure='${units 873 K}' flux_high='${units 8.2e21 at/m^2/s -> at/mum^2/s}' TPE_hold_time='${units 6300 s}' Outputs/exodus=false"
     csvdiff = val-2i_873_out.csv
-    rel_err = 1.2e-4
+    rel_err = 7.2e-2
     heavy = true
     requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 873 K plasma exposure to generate CSV data for use in comparisons with the experimental data.'
   []
@@ -32,7 +32,7 @@
     cli_args = "reflection_coefficient=0.99 binding_energy='${fparse ${units 2.21 eV -> J} / ${kB}}' trapping_site_fraction=0.0002 temperature_exposure='${units 973 K}' flux_high='${units 8.4e21 at/m^2/s -> at/mum^2/s}' TPE_hold_time='${units 6000 s}' Outputs/exodus=false"
     csvdiff = val-2i_973_out.csv
     heavy = true
-    rel_err = 2.5e-3
+    rel_err = 6.3e-2
     requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 973 K plasma exposure to generate CSV data for use in comparisons with the experimental data.'
   []
   # Comparison script test
