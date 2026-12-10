@@ -73,8 +73,8 @@ ax.semilogy(
     linestyle="-",
     label=r"673 K",
     c="blue",
-    linewidth=3.0,
-    path_effects=[path_effects.withStroke(linewidth=5, foreground="black")],
+    linewidth=2.0,
+    path_effects=[path_effects.withStroke(linewidth=3.0, foreground="black")],
 )
 ax.semilogy(
     simulation_time_873,
@@ -82,8 +82,8 @@ ax.semilogy(
     linestyle="-",
     label=r"873 K",
     c="red",
-    linewidth=3.0,
-    path_effects=[path_effects.withStroke(linewidth=5, foreground="black")],
+    linewidth=2.0,
+    path_effects=[path_effects.withStroke(linewidth=3.0, foreground="black")],
 )
 ax.semilogy(
     simulation_time_973,
@@ -91,8 +91,8 @@ ax.semilogy(
     linestyle="-",
     label=r"973 K",
     c="green",
-    linewidth=3.0,
-    path_effects=[path_effects.withStroke(linewidth=5, foreground="black")],
+    linewidth=2.0,
+    path_effects=[path_effects.withStroke(linewidth=3.0, foreground="black")],
 )
 
 # TMAP4
@@ -102,9 +102,9 @@ ax.semilogy(
     linestyle="--",
     label=r"TMAP4 - 673 K",
     c="blue",
-    linewidth=3.0,
+    linewidth=2.0,
     alpha=0.7,
-    path_effects=[path_effects.withStroke(linewidth=5, foreground="black")],
+    path_effects=[path_effects.withStroke(linewidth=3.0, foreground="black")],
 )
 ax.semilogy(
     simulation_time_TMAP4,
@@ -112,9 +112,9 @@ ax.semilogy(
     linestyle="--",
     label=r"TMAP4 - 873 K",
     c="red",
-    linewidth=3.0,
+    linewidth=2.0,
     alpha=0.7,
-    path_effects=[path_effects.withStroke(linewidth=5, foreground="black")],
+    path_effects=[path_effects.withStroke(linewidth=3.0, foreground="black")],
 )
 ax.semilogy(
     simulation_time_TMAP4,
@@ -122,9 +122,9 @@ ax.semilogy(
     linestyle="--",
     label=r"TMAP4 - 973 K",
     c="green",
-    linewidth=3.0,
+    linewidth=2.0,
     alpha=0.7,
-    path_effects=[path_effects.withStroke(linewidth=5, foreground="black")],
+    path_effects=[path_effects.withStroke(linewidth=3.0, foreground="black")],
 )
 
 # Experimental Data
@@ -165,10 +165,9 @@ def numerical_solution_on_experiment_input(x_exp, x_sim, y_sim):
 # Font sizes for labels and axes
 SMALL_SIZE = 10
 MEDIUM_SIZE = 14
-BIGGER_SIZE = 16
 
-ax.set_xlabel("Time (s)", weight="bold", fontsize=BIGGER_SIZE)
-ax.set_ylabel("Desorption flux (H$_2$/m$^2$/s)", weight="bold", fontsize=BIGGER_SIZE)
+ax.set_xlabel("Time (s)", fontsize=MEDIUM_SIZE)
+ax.set_ylabel("Desorption flux (H$_2$/m$^2$/s)", fontsize=MEDIUM_SIZE)
 ax.legend(loc="upper left", fontsize=SMALL_SIZE)
 ax.set_ylim(bottom=6e15, top=4.0e18)
 ax.set_xlim(left=0, right=7200)
@@ -267,7 +266,6 @@ ax.tick_params(
     top=True,
     left=True,
     right=True,
-    labelsize=MEDIUM_SIZE,
 )
 ax.grid(True, which="minor", color="0.9", linestyle="--")
 ax.set_axisbelow(

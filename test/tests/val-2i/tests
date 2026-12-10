@@ -5,7 +5,7 @@
   [val-2i_673K_light]
     type = CSVDiff
     input = 'val-2i_light.i'
-    cli_args = "simulation_time='${units 50 s}' Outputs/file_base=val-2i_673_light Outputs/exodus=false"
+    cli_args = "simulation_time='${units 20 s}' Outputs/file_base=val-2i_673_light Outputs/exodus=false"
     csvdiff = val-2i_673_light.csv
     requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 673 K plasma exposure, using a short simulated time and a prescribed time step to limit the computational cost of the test.'
   []

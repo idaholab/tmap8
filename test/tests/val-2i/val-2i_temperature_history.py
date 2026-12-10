@@ -86,15 +86,14 @@ ax = fig.add_subplot(gs[0])
 
 for i in range(len(cooling_data)):
     label = "TMAP8 - " + str(initial_temperature[i]) + " K"
-    ax.plot(time_series[i], cooling_data[i], linestyle="-", linewidth=4.0, label=label)
+    ax.plot(time_series[i], cooling_data[i], linestyle="-", linewidth=1.5, label=label)
 
 # Font sizes for labels and axes
 SMALL_SIZE = 12
 MEDIUM_SIZE = 14
-BIGGER_SIZE = 16
 
-ax.set_xlabel("Time [s]", weight="bold", fontsize=BIGGER_SIZE)
-ax.set_ylabel("Temperature [K]", weight="bold", fontsize=BIGGER_SIZE)
+ax.set_xlabel("Time (s)", fontsize=MEDIUM_SIZE)
+ax.set_ylabel("Temperature (K)", fontsize=MEDIUM_SIZE)
 ax.legend(loc="best", fontsize=SMALL_SIZE)
 ax.set_xlim(left=0, right=20001)
 start, end = ax.get_xlim()
@@ -109,7 +108,6 @@ ax.tick_params(
     top=True,
     left=True,
     right=True,
-    labelsize=MEDIUM_SIZE,
 )
 plt.savefig(f"{file_base}.png", bbox_inches="tight", dpi=300)
 plt.close(fig)

@@ -171,19 +171,19 @@ of freedom that TMAP8 actually solves for, $\hat{C}_{T,i}$, are related to the p
 concentrations by
 
 \begin{equation}
-C_{T,i} = \text{trap\_per\_free} \cdot \hat{C}_{T,i},
+C_{T,i} = f_{T/M,i} \hat{C}_{T,i},
 \end{equation}
 
-where `trap_per_free` is a scaling factor chosen so that the numerical magnitude of $\hat{C}_{T,i}$ is
-comparable to that of the mobile concentration $C_M$. Substituting this relation into the equation for
-$C_{T,i}$ above and dividing through by `trap_per_free` gives the equations that are actually solved
-for $\hat{C}_{T,i}$:
+where $f_{T/M,i}$, following the notation of [theory_manual.md], is a scaling factor chosen so that
+the numerical magnitude of $\hat{C}_{T,i}$ is comparable to that of the mobile concentration $C_M$.
+Substituting this relation into the equation for $C_{T,i}$ above and dividing through by $f_{T/M,i}$
+gives the equations that are actually solved for $\hat{C}_{T,i}$:
 
 \begin{equation}
-\frac{\partial \hat{C}_{T,i}}{\partial t} = \frac{\alpha_t}{\text{trap\_per\_free}} \frac{\left(\chi_i N - \text{trap\_per\_free} \cdot \hat{C}_{T,i}\right) C_M}{N} - \alpha_{r,i} \hat{C}_{T,i}.
+\frac{\partial \hat{C}_{T,i}}{\partial t} = \frac{\alpha_t}{f_{T/M,i}} \frac{\left(\chi_i N - f_{T/M,i} \hat{C}_{T,i}\right) C_M}{N} - \alpha_{r,i} \hat{C}_{T,i}.
 \end{equation}
 
-In the [!file](/val-2i_base.i) input file, this scaling is set through the `trap_per_free` parameter,
+In the [!file](/val-2i_base.i) input file, $f_{T/M,i}$ is set through the `trap_per_free` parameter,
 with a value of $1 \times 10^6$, and the same value is used for both trapping sites.
 
 The trapping and release rate coefficients follow Arrhenius relationships:
@@ -307,7 +307,7 @@ cases.
 
 !media comparison_val-2i.py
     image_name=val-2i_comparison.png
-    style=width:50%;margin-bottom:2%;margin-left:auto;margin-right:auto
+    style=width:75%;margin-bottom:2%;margin-left:auto;margin-right:auto
     id=val-2i-comparison
     caption=Comparison of TMAP8 calculations (with trapping) with TMAP4 results and experimental data during TDS process. Root mean square percentage error (RMSPE) values comparing TMAP4 and TMAP8 to the experimental data are shown on the plot.
 
@@ -323,7 +323,8 @@ flux, and the plasma exposure duration on-the-fly.
 Two input files include that base and add their own time stepper: [!file](/val-2i.i), which uses an
 adaptive time stepper for the full simulation, and [!file](/val-2i_light.i), which prescribes the time
 step size directly (0.25 s through the first second, then 2 s) to give reproducible time stepping for
-testing purposes.
+testing purposes. The light input is run over only the first 20 s of the plasma exposure to keep the
+regression test inexpensive.
 
 More information about these tests can be found in the test specification file for this case, namely
 [!file](/val-2i/tests).
