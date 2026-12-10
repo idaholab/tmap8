@@ -32,3 +32,4 @@ This example highlights the effect of pore interconnectivity on tritium transpor
 ## [Hydrogen Transport in Aluminum-Clad Used Nuclear Fuel (AUNF) Mini-Canister Storage](examples/mini_canister/index.md)
 
 TMAP8 is used to model hydrogen transport and permeation through AUNF storage. The storage device considered is a 304 stainless steel mini-canister from Savannah River National Laboratory (SRNL). This example highlights the use of TMAP8-specific features, such as interface kernels and boundary conditions, applied to industry-relevant technologies.
+

@@ -1,0 +1,94 @@
+# Test liquid metal type fluid
+
+!include base.i
+
+[FunctorMaterials]
+  [wall_mass_flux]
+    type = ADSpeciesWallMassFluxFunctorMaterial
+    flux_law = henry
+    mass_flow_rate = mass_flow_rate_var
+    fluid_properties = water
+    T_fluid = temperature_var
+    T_fluid_inlet = inlet_temperature_var
+    T_fluid_outlet = outlet_temperature_var
+    species_concentration = concentration_var
+    reference_pressure = ${reference_pressure}
+    flow_area = ${pipe_area}
+    wetted_perimeter = '${fparse 2*3.14159* ${pipe_radius}}'
+    use_fluid_node_temp = ${use_node_temp}
+    wall_dissociated_atoms = 'wall_concentration'
+    species_diffusivity = ${diffusivity}
+    fluid_solubility = '${fluid_solubility}'
+    wall_solubility = '${wall_henry_solubility}'
+  []
+[]
+
+[Variables]
+  [wall_concentration]
+    family = SCALAR
+    initial_condition = '${fparse ${concentration_outlet}*2}'
+  []
+[]
+
+[ScalarKernels]
+  [concentration_RHS]
+    type = ADIncompressibleFluidSpeciesTransportSPScalarKernel
+    mass_flow_rate = 'mass_flow_rate_var'
+    inlet_temperature = 'inlet_temperature_var'
+    outlet_temperature = 'outlet_temperature_var'
+    wall_temperature = 'wall_temperature_var'
+    area = ${pipe_area}
+    fp = water
+    length = ${pipe_length}
+    perimeter = '${fparse 2*3.14159* ${pipe_radius}}'
+    reference_pressure = ${reference_pressure}
+    variable = concentration_var
+    is_implicit = True
+    use_fluid_node_temp = ${use_node_temp}
+    temperature = 'temperature_var'
+    upstream_concentration = 'inlet_concentration_var'
+    downstream_concentration = 'outlet_concentration_var'
+    precursors = 'precursor_concentration_var'
+    precursor_half_lives = '${precursor_half_life}'
+    half_life = '${primary_half_life}'
+    mass_flux = wall_mass_flux
+  []
+  [wall_concentration_RHS]
+    type = ParsedODEKernel
+    expression = 'wall_concentration - ${concentration_outlet}*2'
+    variable = wall_concentration
+  []
+[]
+
+[Postprocessors]
+  [dummyPP]
+    type = ConstantPostprocessor
+    value = ${wall_sievert_solubility}
+  []
+  [concentration_flux]
+    type = ParsedPostprocessor
+    expression = 'mass_transfer_coefficient * (${fluid_solubility} / ${wall_henry_solubility} * 2*${concentration_outlet} - concentration_PP)'
+    pp_names = 'mass_transfer_coefficient concentration_PP'
+    execute_on = 'TIMESTEP_END'
+  []
+  [analytical_steady_state_concentration]
+    type = ParsedPostprocessor
+    expression = '-(log(2)/${primary_half_life} + abs(mass_flow_rate_PP)/${pipe_length}/${pipe_area}/density_PP)^(-1)
+                  *((1/${pipe_length}/${pipe_area}/density_PP)*(mass_flow_rate_PP/2*(1-abs(mass_flow_rate_PP)/mass_flow_rate_PP)*${concentration_outlet}
+                  -mass_flow_rate_PP/2*(1+abs(mass_flow_rate_PP)/mass_flow_rate_PP)*${concentration_inlet}) - ${precursor_concentration_inlet}*log(2)/${precursor_half_life}
+                  - concentration_flux*2*3.14159*${pipe_radius}/${pipe_area})'
+    pp_names = 'concentration_flux mass_flow_rate_PP density_PP'
+  []
+  [relative_error]
+    type = ParsedPostprocessor
+    expression = 'abs((analytical_steady_state_concentration - concentration_PP)/analytical_steady_state_concentration)'
+    pp_names = 'analytical_steady_state_concentration concentration_PP'
+    execute_on = 'TIMESTEP_END'
+  []
+  [one_percent_flag]
+    type = ParsedPostprocessor
+    expression = 'relative_error < 0.01'
+    pp_names = 'relative_error'
+    execute_on = 'TIMESTEP_END'
+  []
+[]
