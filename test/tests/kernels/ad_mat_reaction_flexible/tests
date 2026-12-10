@@ -13,6 +13,6 @@
     ratio_tol = 1e-7
     issues = '#12 #23'
     design = '/ADMatReactionFlexible.md'
-    requirement = 'The system shall compute a Jacobian for the reaction contribution that includes the derivatives with respect to the kernel variable and to other coupled nonlinear variables appearing in the reaction product.'
+    requirement = 'The system shall compute a correct Jacobian for the reaction contribution that includes the derivatives with respect to the kernel variable and to other coupled nonlinear variables appearing in the reaction product using the automatic differentiation system.'
   []
 []
