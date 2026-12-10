@@ -10,11 +10,15 @@ This class adds to the residual a contribution from
 \frac{dc_0}{dt} = \alpha K \prod_{i}{c_i}
 \end{equation}
 
-where $c_i$ are species concentrations provided as nonlinear or coupled variables, $\alpha$ is a constant coefficient, and $K$ is a material property. $\alpha$ can be used to include the stoichiometry of a reaction for specific species. For example, for a reaction such as
+where $c_i$ are the variables listed in the `vs` parameter, $\alpha$ is a constant coefficient, and $K$ is a material property. $\alpha$ can be used to include the stoichiometry of a reaction for specific species. For example, for a reaction such as
 \begin{equation}
 X \rightarrow 2Y,
 \end{equation}
 $K$ would be the same for both species, but $\alpha$ would be defined as `-1` for species X, and as `2` for species Y.
+
+If `vs` is not set, the product is equal to 1 and the kernel does not use its own variable.
+The kernel then adds only $\alpha K$, so the material property $K$ must contain the dependence on concentrations.
+To multiply by the kernel variable, list it in `vs`.
 
 !syntax parameters /Kernels/ADMatReactionFlexible
 

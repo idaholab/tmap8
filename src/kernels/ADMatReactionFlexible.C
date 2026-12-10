@@ -19,10 +19,13 @@ ADMatReactionFlexible::validParams()
 {
   InputParameters params = ADKernel::validParams();
   params.addCoupledVar("vs",
-                       "Set this to make vs a list of coupled variables, otherwise it will use the "
-                       "kernel's nonlinear variable for v");
+                       "List of coupled variables whose product multiplies the reaction term. If "
+                       "this is not set, no variable factor is applied (the kernel's own variable "
+                       "is not used), so the residual is only -coeff*K and K must already contain "
+                       "any concentration dependence");
   params.addClassDescription(
-      "Kernel to add -coeff*K*vs, where coeff=coefficient, K=reaction rate, vs=variables product");
+      "Kernel to add -coeff*K*vs, where coeff=coefficient, K=reaction rate, vs=product of the "
+      "variables in 'vs' (equal to 1 if 'vs' is not set)");
   params.addParam<MaterialPropertyName>(
       "reaction_rate_name", "K", "The reaction rate used with the kernel");
   params.addParam<Real>("coeff",
