@@ -114,12 +114,14 @@
   [val-2l_multi_trap_light_csvdiff]
     type = CSVDiff
     input = 'val-2l_multi_trap.i'
-    cli_args = "nx_scale=5 dt_max='${units 200 s}' dt_min='${units 20 s}' dt_fine_temp='${units 300 s}'
+    cli_args = "nx_scale=5 dt_max='${units 100 s}' dt_min='${units 20 s}' dt_fine_temp='${units 300 s}'
                 dt_fine_spectra='${units 30 s}' flux_threshold='${units 1e17 at/m^2/s -> at/mum^2/s}'
                 Outputs/file_base=val-2l_multi_trap_light_out
                 VectorPostprocessors/mobile_profile/outputs=none
                 VectorPostprocessors/trapped_1_profile/outputs=none
                 VectorPostprocessors/trapped_2_profile/outputs=none"
+    # The time step is limited to 100 s. With 200 s, the bounded term gives a different undershoot of the mobile inventory
+    # for different numbers of MPI ranks, and the test fails when run in parallel.
     csvdiff = 'val-2l_multi_trap_light_out.csv'
     override_columns = 'deuterium_mass_conservation_residual'
     override_abs_zero = '1e-1'
