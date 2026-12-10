@@ -30,6 +30,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1kb.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of verification case 1kb, modeling a diffusion across a membrane separating two enclosures in accordance with Henry’s law.'
-    required_python_packages = 'matplotlib numpy pandas os git'
+    required_python_packages = 'matplotlib numpy pandas git'
   []
 []

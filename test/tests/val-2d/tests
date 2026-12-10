@@ -38,6 +38,6 @@
     type = RunCommand
     command = 'python3 comparison_val-2d.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of validation case 2d, modeling thermal desorption spectroscopy on Tungsten.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
 []

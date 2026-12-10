@@ -127,6 +127,6 @@
     type = RunCommand
     command = 'python3 comparison_Zr2FeHx_PCT.py'
     requirement = 'The system shall be able to generate comparison plots between experimental PCT curves, the model used in TMAP8, and TMAP8 predictions for Zr2Fe.'
-    required_python_packages = 'matplotlib numpy pandas os git'
+    required_python_packages = 'matplotlib numpy pandas git'
   []
 []
