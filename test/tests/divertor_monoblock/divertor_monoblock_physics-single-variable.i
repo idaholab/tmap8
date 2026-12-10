@@ -66,6 +66,8 @@ C_mobile_init = 1.0e-20 # at.fraction
       Ct0 = ${Ct0_W}
       trap_per_free = ${trap_per_free_W}
       trapping_energy = ${trapping_energy}
+      # Unbounded trapping term, as in the published case. Bounding makes the Newton solve slow and non-reproducible here
+      bounded = false
 
       alpha_r = ${alpha_r}
       detrapping_energy = ${detrapping_energy_W}
@@ -83,6 +85,8 @@ C_mobile_init = 1.0e-20 # at.fraction
       Ct0 = ${Ct0_Cu}
       trap_per_free = ${trap_per_free_Cu}
       trapping_energy = ${trapping_energy}
+      # Unbounded trapping term, as in the published case. Bounding makes the Newton solve slow and non-reproducible here
+      bounded = false
 
       alpha_r = ${alpha_r}
       detrapping_energy = ${detrapping_energy_Cu}
@@ -100,6 +104,8 @@ C_mobile_init = 1.0e-20 # at.fraction
       Ct0 = ${Ct0_CuCrZr}
       trap_per_free = ${trap_per_free_CuCrZr}
       trapping_energy = ${trapping_energy}
+      # Unbounded trapping term, as in the published case. Bounding makes the Newton solve slow and non-reproducible here
+      bounded = false
 
       alpha_r = ${alpha_r}
       detrapping_energy = ${detrapping_energy_CuCrZr}

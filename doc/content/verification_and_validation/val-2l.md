@@ -139,6 +139,12 @@ The physical parameters are summarized in [val-2l_parameters].
 !alert note title=Detrapping energy selection
 [!cite](Shimada2011) considered detrapping energies in the range of 1.30 to 1.50 eV for the various TMAP7 fits. The value of 1.35 eV was selected for the TMAP8 implementation to exactly match the TMAP7 fit A parameters, as the objective of this validation case is to benchmark TMAP8 against TMAP7 fit A.
 
+!alert warning title=Bounded trapping is now the default
+The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
+The results in this page use the bounded term.
+Earlier versions of this case used the unbounded term.
+The TMAP8 RMSPE against the experimental data and the peak desorption flux do not change.
+
 ## Results
 
 ### Unirradiated desorption validation

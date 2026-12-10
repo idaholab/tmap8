@@ -347,6 +347,8 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     trapping_energy = ${trapping_energy}
     trap_per_free = ${trap_per_free_W}
     mobile_concentration = 'C_mobile_W'
+    # Unbounded trapping term, as in the published case. Bounding makes the Newton solve slow and non-reproducible here
+    bounded = false
     extra_vector_tags = ref
   []
   [release_W]
@@ -371,6 +373,8 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     trapping_energy = ${trapping_energy}
     trap_per_free = ${trap_per_free_Cu}
     mobile_concentration = 'C_mobile_Cu'
+    # Unbounded trapping term, as in the published case. Bounding makes the Newton solve slow and non-reproducible here
+    bounded = false
     extra_vector_tags = ref
   []
   [release_Cu]
@@ -395,6 +399,8 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     trapping_energy = ${trapping_energy}
     trap_per_free = ${trap_per_free_CuCrZr}
     mobile_concentration = 'C_mobile_CuCrZr'
+    # Unbounded trapping term, as in the published case. Bounding makes the Newton solve slow and non-reproducible here
+    bounded = false
     extra_vector_tags = ref
   []
   [release_CuCrZr]

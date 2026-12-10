@@ -20,7 +20,7 @@ See the respective kernels for the definition of the rate coefficients.
 The equation(s) are created using the following nodal kernels:
 
 - A [TimeDerivativeNodalKernel.md] for the time derivative of the concentration of each species being trapped, if simulating a transient. This term is not added if the [Executioner](syntax/Executioner/index.md) is not transient
-- A [TrappingNodalKernel.md] for the trapping term
+- A [TrappingNodalKernel.md] for the trapping term, with the bounds of the parameter `bounded` ([TrappingNodalKernel.md#bounded-trapping])
 - A [ReleasingNodalKernel.md] for the releasing term
 
 Additionally, the rate of release minus trapping of the species being trapped, scaled as needed, is added to the mobile concentration being
@@ -28,6 +28,12 @@ tracked using a [ScaledCoupledTimeDerivative.md] regular kernel.
 
 No boundary conditions are created, the nodal kernels are created on the boundary nodes similarly to how they
 are created in the nodes inside the volume.
+
+## Bounded trapping
+
+The parameter `bounded` is passed to the [TrappingNodalKernel.md] (or to the [TrappingNodalKernelDimensionless.md] if `dimensionless_species = true`) created by this `Physics`.
+It is `true` by default.
+Set `bounded = false` to remove the bounds on the trapping term.
 
 ## Interaction with ActionComponents
 

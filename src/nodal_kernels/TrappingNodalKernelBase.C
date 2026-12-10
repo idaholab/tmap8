@@ -27,12 +27,13 @@ TrappingNodalKernelBase::validParams()
   params.addRequiredCoupledVar("temperature", "The temperature (K)");
   params.addParam<bool>(
       "bounded",
-      false,
+      true,
       "Whether to use max(mobile concentration, 0) in the trapping term and to limit the "
       "concentration of empty trapping sites to [0, Ct0 * N]. This removes the unphysical second "
       "root of the implicit trapping equation (negative mobile concentration with a trapped "
       "concentration above the trap capacity). The residual is unchanged where the mobile "
-      "concentration is non-negative and the empty-site concentration is within [0, Ct0 * N].");
+      "concentration is non-negative and the empty-site concentration is within [0, Ct0 * N]. "
+      "Set to false to recover the unbounded trapping term.");
   return params;
 }
 

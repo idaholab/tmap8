@@ -154,10 +154,16 @@ All the model parameters are listed in [val-2d_set_up_values]:
 !alert note title=The $\chi^2$ is adjusted to better correspond to experimental results
 TMAP7 ([!cite](ambrosek2008verification)) adjusts the maximum atom fraction to 0.0041 in Trap 2 from [!cite](anderl1992deuterium) to better correspond to experimental results. Thus, we also adjust it to 0.00175 to correspond to experimental results from [!cite](hino1998hydrogen).
 
+!alert warning title=Bounded trapping is now the default
+The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
+The results in this page now use the bounded term.
+The TMAP8 case published in [!cite](Simon2027) used the unbounded term (`bounded=false`).
+With the bounded term, the changes are minimal.
+
 ## Results
 
 In this case, there is a general background drift on desorption flux due to an increasing source of atoms going into the gas phase as the heated region spreads with time. Thus, we add a ramped signal peaking at 4.87 $\times 10^{17}$ H$_2$/m$^2$/s to the results of the TMAP8 during the thermal desorption.
-[val-2d_comparison] shows the comparison of the TMAP8 calculation and the experimental data. There is reasonable agreement between the TMAP predictions and the experimental data with the root mean square percentage error (RMSPE) of 32.80 %.
+[val-2d_comparison] shows the comparison of the TMAP8 calculation and the experimental data. There is reasonable agreement between the TMAP predictions and the experimental data with the root mean square percentage error (RMSPE) of 31.00 %.
 Note that the agreement could be improved by adjusting the model parameters and adding more potential traps. TMAP7 is limited to three traps, but TMAP8 can introduce an arbitrarily number of trapping populations. It is also possible to perform this optimization with [MOOSE's stochastic tools module](https://mooseframework.inl.gov/modules/stochastic_tools/index.html).
 
 There are several potential reasons for the imperfect fit with the data from [!cite](hino1998hydrogen); the most prominent one is the two-dimensionality of the experiment arising from beam nonuniformity and radial diffusion [!citep](anderl1992deuterium). The actual trap energies are probably a little lower than the ones indicated above if the time lag caused by two-dimensionality is significant. The exchange of hydrogen with chamber surfaces, particularly the sample support structure, may also be a factor.

@@ -44,11 +44,11 @@ appropriate reference values.
 
 ## Bounded trapping
 
-The option `bounded` is the same as for [TrappingNodalKernel](TrappingNodalKernel.md#bounded-trapping).
-If `bounded = true`, the term uses $\max(\hat{C}_m, 0)$ instead of $\hat{C}_m$.
+The option `bounded` is the same as for [TrappingNodalKernel](TrappingNodalKernel.md#bounded-trapping), and it is `true` by default.
+The term then uses $\max(\hat{C}_m, 0)$ instead of $\hat{C}_m$.
 It also limits the available trapping sites, computed in physical units, to the range $[0, N C_{t0}]$.
 This limits the secondary nonphysical root of the trapping equation.
-The default is `bounded = false`.
+Set `bounded = false` to remove the bounds.
 
 !syntax parameters /NodalKernels/TrappingNodalKernelDimensionless
 

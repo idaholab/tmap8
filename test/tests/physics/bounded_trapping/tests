@@ -1,0 +1,21 @@
+[Tests]
+  issues = '#516'
+  [bounded_trapping_physics]
+    design = 'SpeciesTrappingPhysics.md'
+    requirement = 'The system shall pass the option to bound the trapping term to the trapping nodal kernels created by the species trapping physics, such that'
+    [bounded_default]
+      type = CSVDiff
+      input = bounded_trapping_physics.i
+      csvdiff = 'bounded.csv'
+      cli_args = 'Outputs/file_base=bounded'
+      detail = 'the trapped concentration stays between zero and the trap capacity by default, and'
+    []
+    [unbounded]
+      type = CSVDiff
+      input = bounded_trapping_physics.i
+      csvdiff = 'unbounded.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/bounded=false Outputs/file_base=unbounded'
+      detail = 'the trapped concentration is not bounded when the option is set to false.'
+    []
+  []
+[]
