@@ -2,6 +2,8 @@
 # This is the case of test/tests/nodal_kernels/bounded_trapping/bounded_trapping.i, written with physics syntax.
 # The default parameters give a large trapping rate and a large flux: without the bounds, the trapped
 # concentration is not physical.
+# The full Jacobian is needed, as the trapped species couples to the mobile species through nodal kernels.
+# Without it, the linear solve breaks down and MOOSE cuts the time step, so the results depend on the platform.
 # Unit system: normalized.
 #   - concentrations are atom fractions (N = 1)
 #   - length in m
@@ -41,6 +43,8 @@ L = '${units 2e-3 m}'
       variable_name = 'mobile'
       diffusivity_matprop = diffusivity
       initial_condition = 0
+      # The default preconditioning of the physics has no full Jacobian, so it misses the coupling with the trapped species
+      preconditioning = 'defer'
       neumann_boundaries = 'left'
       boundary_fluxes = 'flux_function'
     []
@@ -89,6 +93,13 @@ L = '${units 2e-3 m}'
   [max_trapped]
     type = NodalExtremeValue
     variable = trapped
+  []
+[]
+
+[Preconditioning]
+  [smp]
+    type = SMP
+    full = true
   []
 []
 
