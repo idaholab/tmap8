@@ -3,7 +3,6 @@ import matplotlib.patheffects as path_effects
 import numpy as np
 from matplotlib import gridspec
 import pandas as pd
-from scipy import special
 import os
 
 # Changes working directory to script directory (for consistent MooseDocs usage)
