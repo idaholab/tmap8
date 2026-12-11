@@ -75,13 +75,13 @@
     type = RunCommand
     command = 'python3 plot_comparison.py'
     requirement = 'The system shall be able to generate comparison plots between the simulated solution from TMAP8 and Abdou et al. (2020), modeling tritium fuel cycle.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
   [gui]
     type = RunCommand
     command = 'python3 fuel_cycle_gui.py --test'
     capabilities = 'installation_type=in_tree' # See #207
     requirement = 'The system shall be able to open a graphical interface for the tritium fuel cycle example for user training.'
-    required_python_packages = 'tempfile tkinter re subprocess matplotlib numpy scipy atexit shutil atexit os'
+    required_python_packages = 'matplotlib numpy scipy'
   []
 []

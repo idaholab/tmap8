@@ -29,7 +29,7 @@
     type = RunCommand
     command = 'python3 comparison_val-2j.py'
     requirement = 'The system shall generate comparison plots between TMAP8 simulation and experimental TDS data for Li2TiO3 Sample E.'
-    required_python_packages = 'matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
   [val-2j_bayesian_json]
     type = JSONDiff

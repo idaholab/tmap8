@@ -48,6 +48,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1g.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of a chemical reaction between two species with same or different concentrations, using the initial conditions from both TMAP4 and TMAP7 cases.'
-    required_python_packages = 'matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
 []
