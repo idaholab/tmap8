@@ -272,6 +272,13 @@ The calibrated model successfully reproduces the key features of the TDS spectra
 
 This validation demonstrates TMAP8's capability to model hydrogen isotope transport in proton-conducting ceramics in both dry and wet environments, including the complex interplay between diffusion, trapping, and surface reactions.
 
+!alert warning title=Bounded trapping is now the default
+The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
+The results in this page use the bounded term.
+The results published in [!cite](yang2026elucidating) used the unbounded term.
+The results with the initial trapping parameters changed slightly.
+The calibrated parameters and the RMSPE values in this page are not changed at the precision shown.
+
 ## Input files
 
 !style halign=left

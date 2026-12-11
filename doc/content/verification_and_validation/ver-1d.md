@@ -85,6 +85,15 @@ where $C_0$ is the steady dissolved gas concentration at the upstream (x = 0) si
 
 Using TMAP8 we examine these two different regimes, one where diffusion is the rate-limiting step, and one where trapping is the rate-limiting step. The upstream-side starting concentration of 0.0001 atom fraction, a diffusivity of 1 $m^2$/s, a trapping site fraction of 0.1, $\lambda^2 = 10^{-15} \; m^2$, and a temperature of 1000 K is considered.
 
+!alert warning title=Bounded trapping is now the default
+The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
+The results in this page use the bounded term.
+The TMAP8 paper [!cite](Simon2025) used the unbounded term.
+In the trapping-limited case with the fine mesh and time step, the unbounded term gave a negative minimum trapped concentration of $-0.15$ (output value).
+The bounded term removes this unphysical value (the minimum is $-1 \times 10^{-8}$).
+The breakthrough times at 10 %, 50 % and 99 % of the plateau permeation change by less than 1 s of about 480 s, and the plateau permeation changes by $2 \times 10^{-6}$ (relative).
+The bounded term gives a small negative permeation before breakthrough, down to $0.32$ % of the plateau value.
+
 ## Results and comparison against analytical solution
 
 ### Diffusion-limited

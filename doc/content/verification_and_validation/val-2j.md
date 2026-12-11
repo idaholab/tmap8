@@ -100,6 +100,12 @@ The model parameters are summarized in [val-2j_parameters].
 | $k_B$ | Boltzmann constant | 1.380649 $\times 10^{-23}$ | J/K | [PhysicalConstants](source/utils/TMAP8PhysicalConstants.md) |
 | $D_{id,E}$ | Defect density (Sample E) | $3.384 \times 10^{26}$ | m$^{-3}$ | [!cite](kobayashi2015developing), Table 1 |
 
+!alert warning title=Bounded trapping is now the default
+The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
+The results in this page use the bounded term.
+Earlier versions of this case used the unbounded term.
+The RMSPE before optimization and the RMSPE with the optimized parameters do not change.
+
 ## Results
 
 ### Results before optimization

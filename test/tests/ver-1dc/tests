@@ -6,7 +6,7 @@
     type = Exodiff
     input = ver-1dc.i
     exodiff = ver-1dc_limited_test_exodus.e
-    cli_args = "nx_num=20 Executioner/num_steps=300 Outputs/file_base=ver-1dc_limited_test_exodus"
+    cli_args = "nx_num=40 Executioner/num_steps=300 Outputs/file_base=ver-1dc_limited_test_exodus"
     requirement = 'The system shall be able to model a breakthrough problem of multiple traps.'
   []
   [ver-1dc_limited_csvdiff]
@@ -14,13 +14,16 @@
     input = ver-1dc.i
     should_execute = false
     csvdiff = ver-1dc_limited_test_exodus.csv
-    cli_args = "nx_num=20 Executioner/num_steps=300 Outputs/file_base=ver-1dc_limited_test_exodus"
+    cli_args = "nx_num=40 Executioner/num_steps=300 Outputs/file_base=ver-1dc_limited_test_exodus"
     requirement = 'The system shall be able to model a breakthrough problem of multiple traps to generate CSV data for use in comparisons with the analytic solution.'
     prereq = ver-1dc_limited
   []
   [ver-1dc_limited_heavy]
     type = Exodiff
     heavy = true
+    # Write only every 25th time step to the Exodus file to limit the size of the gold file.
+    # The CSV output has every time step and is not changed.
+    cli_args = 'Outputs/exodus=false Outputs/exodus_thinned/type=Exodus Outputs/exodus_thinned/time_step_interval=25 Outputs/exodus_thinned/file_base=ver-1dc_out'
     input = ver-1dc.i
     exodiff = ver-1dc_out.e
     requirement = 'The system shall be able to model a breakthrough problem of multiple traps, with the fine mesh and time step required to match the analytical solution for the verification case.'
@@ -28,6 +31,9 @@
   [ver-1dc_limited_heavy_csvdiff]
     type = CSVDiff
     heavy = true
+    # Write only every 25th time step to the Exodus file to limit the size of the gold file.
+    # The CSV output has every time step and is not changed.
+    cli_args = 'Outputs/exodus=false Outputs/exodus_thinned/type=Exodus Outputs/exodus_thinned/time_step_interval=25 Outputs/exodus_thinned/file_base=ver-1dc_out'
     input = ver-1dc.i
     should_execute = false # this test relies on the output files from ver-1dc_limited_heavy, so it shouldn't be run twice
     csvdiff = ver-1dc_out.csv
@@ -53,7 +59,7 @@
     type = Exodiff
     input = ver-1dc-components.i
     exodiff = ver-1dc-components_limited_test_exodus.e
-    cli_args = "nx_num=20 Executioner/num_steps=300 Outputs/file_base=ver-1dc-components_limited_test_exodus"
+    cli_args = "nx_num=40 Executioner/num_steps=300 Outputs/file_base=ver-1dc-components_limited_test_exodus"
     requirement = 'The system shall be able to model a breakthrough problem of multiple traps using the Physics and Components shorthand syntax.'
   []
   [ver-1dc_limited-components_csvdiff]
@@ -61,7 +67,7 @@
     input = ver-1dc-components.i
     should_execute = false
     csvdiff = ver-1dc-components_limited_test_exodus.csv
-    cli_args = "nx_num=20 Executioner/num_steps=300 Outputs/file_base=ver-1dc-components_limited_test_exodus"
+    cli_args = "nx_num=40 Executioner/num_steps=300 Outputs/file_base=ver-1dc-components_limited_test_exodus"
     requirement = 'The system shall be able to model a breakthrough problem of multiple traps using the Physics and Components shorthand syntax to generate CSV data for use in comparisons with the analytic solution.'
     prereq = ver-1dc_limited-components
   []

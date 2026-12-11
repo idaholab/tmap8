@@ -80,6 +80,12 @@ The trapping parameters, $\zeta_i$, calculated from [eqn:zeta] for the three tra
 !alert warning title=Typo in [!cite](ambrosek2008verification)
 The $\zeta_i$ values of the three traps from [!cite](ambrosek2008verification) have a typographical error; they are three orders of magnitude lower than the correct values. However, it does not impact the final analytical solution since the error is only in the documentation and the values in the input files are correct.
 
+!alert warning title=Bounded trapping is now the default
+The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
+The results in this page use the bounded term.
+Earlier versions of this case used the unbounded term.
+The RMSPE and the breakthrough time do not change.
+
 ## Results and comparison against analytical solution
 
 The analytical solution for the permeation transient is compared with TMAP8 results in [ver-1dc_comparison_diffusion]. The graphs for the theoretical flux and the calculated flux are in good agreement, with a root mean square percentage error (RMSPE) of RMSPE = 0.41 % for $t \geq 3$ s. The breakthrough time calculated from [eqn:tau_be] in analytical solution is 4.04 s, and the breakthrough time from TMAP8 is 4.12 s.
