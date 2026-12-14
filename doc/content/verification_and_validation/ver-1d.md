@@ -88,7 +88,7 @@ Using TMAP8 we examine these two different regimes, one where diffusion is the r
 !alert warning title=Bounded trapping is now the default
 The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
 The results in this page use the bounded term.
-The TMAP8 paper [!cite](Simon2025) used the unbounded term.
+The TMAP8 paper [!cite](Simon2025) used the unbounded term (`bounded = false`).
 In the trapping-limited case with the fine mesh and time step, the unbounded term gave a negative minimum trapped concentration of $-0.15$ (output value).
 The bounded term removes this unphysical value (the minimum is $-1 \times 10^{-8}$).
 The breakthrough times at 10 %, 50 % and 99 % of the plateau permeation change by less than 1 s of about 480 s, and the plateau permeation changes by $2 \times 10^{-6}$ (relative).

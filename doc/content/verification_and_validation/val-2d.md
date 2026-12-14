@@ -157,7 +157,7 @@ TMAP7 ([!cite](ambrosek2008verification)) adjusts the maximum atom fraction to 0
 !alert warning title=Bounded trapping is now the default
 The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
 The results in this page now use the bounded term.
-The TMAP8 case published in [!cite](Simon2027) used the unbounded term (`bounded=false`).
+The TMAP8 case published in [!cite](Simon2027) used the unbounded term (`bounded = false`).
 With the bounded term, the changes are minimal.
 
 ## Results

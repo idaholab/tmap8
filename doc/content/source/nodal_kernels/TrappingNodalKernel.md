@@ -76,7 +76,7 @@ Set `bounded = false` to remove the bounds.
 
 !alert note
 This option changes the equation.
-It is different from a lower or upper bound on a variable in the [`[Bounds]` block](syntax/Bounds/index.md), which limits the solution during the Newton iterations.
+It is different from a lower or upper bound on a variable using the MOOSE Bounds system via the [`[Bounds]` block](syntax/Bounds/index.md), which limits the solution during the Newton iterations.
 
 !syntax parameters /NodalKernels/TrappingNodalKernel
 

@@ -275,7 +275,7 @@ This validation demonstrates TMAP8's capability to model hydrogen isotope transp
 !alert warning title=Bounded trapping is now the default
 The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
 The results in this page use the bounded term.
-The results published in [!cite](yang2026elucidating) used the unbounded term.
+The results published in [!cite](yang2026elucidating) used the unbounded term (`bounded = false`).
 The results with the initial trapping parameters changed slightly.
 The calibrated parameters and the RMSPE values in this page are not changed at the precision shown.
 

@@ -251,7 +251,7 @@ It is important to mention here that the mesh for the infinite recombination rat
 !alert warning title=Bounded trapping is now the default
 The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
 The results in this page use the bounded term.
-The TMAP8 case introduced in [!cite](Simon2027) used the unbounded term.
+The TMAP8 case introduced in [!cite](Simon2027) used the unbounded term (`bounded = false`).
 With the bounded term, the changes are minimal and the RSMPE is updated by a couple percentage points.
 
 ## Input files

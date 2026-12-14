@@ -142,7 +142,7 @@ The physical parameters are summarized in [val-2l_parameters].
 !alert warning title=Bounded trapping is now the default
 The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
 The results in this page use the bounded term.
-Earlier versions of this case used the unbounded term.
+Earlier versions of this case used the unbounded term (`bounded = false`).
 The TMAP8 RMSPE against the experimental data and the peak desorption flux do not change.
 This also holds for the Fit A extension with two traps.
 The bounded term removes nearly all of the negative trapped inventory in the Fit A extension: the minimum goes from $-9 \times 10^{-2}$ to $-3 \times 10^{-9}$ for the second trap, and from $-0.49$ to $-1 \times 10^{-6}$ for the first trap.
