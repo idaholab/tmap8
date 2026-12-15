@@ -1,10 +1,7 @@
 # Common input of the tests of the option `bounded` of the trapping nodal kernels.
 # This file is included by bounded_trapping.i and bounded_trapping_dimensionless.i.
 # It does not define the [NodalKernels] block, which is specific to each kernel.
-# Unit system: normalized.
-#   - concentrations are atom fractions (N = 1)
-#   - length in m
-#   - time in s
+# Unit system: normalized. Concentrations are atom fractions (N = 1), lengths are in m, and times are in s.
 # Parameters:
 #   D        diffusivity (m^2/s)
 #   alpha_t  trapping rate coefficient (1/s)

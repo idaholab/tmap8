@@ -132,9 +132,8 @@
     requirement = 'The system shall be able to model self-damaged tungsten effects on deuterium transport using the bdf2 time integration scheme for accuracy and generate CSV data output.'
     max_time = 2000
     rel_err = 1e-4
-    # With the bounded trapping term, the late desorption values of the two shallow traps change by up to 4e-4 when the
-    # time step history changes (nonlinear tolerance or platform), so their tolerance is relaxed from 1e-4 to 1e-3.
-    # The unbounded trapping term differs by 1e-1. The other columns change by 1.3e-5 or less.
+    # The bounded trapping term (see idaholab/TMAP8#516) makes the late desorption values of the two shallow traps depend on the time step history.
+    # Their tolerance is relaxed from 1e-4 to 1e-3.
     override_columns = 'scaled_trapped_deuterium_1 scaled_trapped_deuterium_2'
     override_abs_zero = '1e-10                      1e-10'
     override_rel_err = '1e-3                        1e-3'
@@ -165,9 +164,7 @@
     max_time = 3600
     rel_err = 1e-5
     abs_zero = 1e4
-    # scaled_trapped_deuterium_5 falls by 13 to 24 % per output row near t = 315550, so a small shift in the time step
-    # history changes it by 5e-5 (relative). Its tolerance is relaxed from 5e-5 to 1e-3. The unbounded trapping term differs by 4.5e-2.
-    # scaled_trapped_deuterium_intrinsic changes by 7e-6 under the same shift, so its tolerance is relaxed from 1e-5 to 1e-4.
+    # The tolerances of scaled_trapped_deuterium_5 and scaled_trapped_deuterium_intrinsic are relaxed because of the bounded trapping term (see idaholab/TMAP8#516).
     override_columns = 'scaled_flux_surface_right_sieverts scaled_flux_surface_left_sieverts scaled_mobile_deuterium scaled_trapped_deuterium_1 scaled_trapped_deuterium_2 scaled_trapped_deuterium_3 scaled_trapped_deuterium_4 scaled_trapped_deuterium_5 scaled_trapped_deuterium_intrinsic'
     override_abs_zero = '1e6                               1e9                               1e6                     1e9                        1e9                        1e9                        1e9                        1e10                        1e4'
     override_rel_err = '1e-3                               3e-3                              5e-3                    1e-3                       1e-3                       3e-3                       1e-3                       1e-3                       1e-4'

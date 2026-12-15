@@ -64,15 +64,18 @@ In an implicit time step, this product can give two solutions to the equation, i
 The physical value has a positive mobile concentration and a positive trapped concentration below the trap capacity.
 The unphysical solution has a negative mobile concentration and a trapped concentration above the trap capacity.
 
-By default, `bounded = true`.
+By default, [!param](/NodalKernels/TrappingNodalKernel/bounded) is `true`.
 The trapping term then uses $\max(C_s, 0)$ instead of $C_s$.
 It also limits the concentration of empty trapping sites $C_t^e$ to the range $[0, C_{t0} N]$.
+Here, $C_{t0}$ is the fraction of host sites that can trap.
+Set it with [!param](/NodalKernels/TrappingNodalKernel/Ct0).
+The product $C_{t0} N$ is the trap capacity.
 The second solution is then not a solution of the time step.
 The residual and the Jacobian use the same bounds.
 Where a bound is active, the term does not depend on the bounded quantity, so its derivative is zero.
 
 The residual does not change where $C_s \ge 0$ and $0 \le C_t^e \le C_{t0} N$.
-Set `bounded = false` to remove the bounds.
+Set [!param](/NodalKernels/TrappingNodalKernel/bounded) to `false` to remove the bounds.
 
 !alert note
 This option changes the equation.
