@@ -4,7 +4,6 @@
 # concentration is not physical.
 # The full Jacobian is needed, as the trapped species couples to the mobile species through nodal kernels.
 # Without it, the linear solve breaks down and MOOSE cuts the time step, so the results depend on the platform.
-# Unit system: normalized. Concentrations are atom fractions (N = 1), lengths are in m, and times are in s.
 D = '${units 1e-9 m^2/s}'
 alpha_t = 1e9  # 1/s
 alpha_r = 1e-2  # 1/s

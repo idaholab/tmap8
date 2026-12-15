@@ -1,5 +1,4 @@
 # Test of the option `clamped` of the trapping nodal kernels.
-# Unit system: normalized (see clamped_trapping_base.i for the parameters and the unit system).
 
 !include clamped_trapping_base.i
 

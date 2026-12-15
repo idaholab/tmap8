@@ -1,12 +1,11 @@
 # Common input of the tests of the option `clamped` of the trapping nodal kernels.
 # This file is included by clamped_trapping.i and clamped_trapping_dimensionless.i.
 # It does not define the [NodalKernels] block, which is specific to each kernel.
-# Unit system: normalized. Concentrations are atom fractions (N = 1), lengths are in m, and times are in s.
 # Parameters:
 #   D        diffusivity (m^2/s)
 #   alpha_t  trapping rate coefficient (1/s)
 #   alpha_r  release rate coefficient (1/s)
-#   flux     flux entering at the left boundary (atom fraction * m/s, written in m/s)
+#   flux     flux entering at the left boundary (m/s)
 #   Ct0      fraction of the host sites that can trap (-)
 # The temperature is constant and both activation energies are 0, so exp(0) = 1.
 # The default parameters give a large trapping rate and a large flux.
