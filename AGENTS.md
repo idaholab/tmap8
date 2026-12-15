@@ -4,7 +4,7 @@
 - Ask the user if you need to load a MOOSE conda environment, and if so, what the name of the conda environment is
 - If `./tmap8-opt` or `run_tests` throws an error, stop and ask the user
 - Pre-commit hooks run formatting and input file validation on every `git commit`, but do not rely on them alone. Run formatters (`black` per `pyproject.toml`, `clang-format` per `.clang-format`, `hit format`) only immediately before committing, never after each edit during development, and fix any reformatting the hooks request before retrying the commit
-- `moose/framework/contrib/hit/hit check <file>.i` is available to validate input files during development — use it before committing
+- `moose/framework/contrib/hit/hit validate <file>.i` is available to validate input files during development — use it before committing
 
 ## Before writing any code or input file
 - Browse `doc/content/` to understand documentation standards and existing patterns before starting work
@@ -31,7 +31,7 @@
 
 ## Input files
 - Before writing an input file, look through existing MOOSE and TMAP8 classes to confirm object names and parameter syntax
-- Use `moose/framework/contrib/hit/hit check <file>.i` to validate before committing
+- Use `moose/framework/contrib/hit/hit validate <file>.i` to validate before committing
 - Use `./tmap8-opt -i <file>.i` to run input files
 - Write parameter values in the units the reference source used; use the MOOSE units system for conversion — the units system is self-documenting and does not require inline comments
 - State the unit system at the top of every input file in a comment block
@@ -58,7 +58,7 @@
 - Before committing any physics or modeling change, review the proposed change with the user and wait for confirmation unless explicitly told otherwise, so the model implemented is the one the user expects
 - Before committing any new or changed code, input file, test, or documentation, run an independent agent to adversarially review it and verify comments and claims by running the case or writing throwaway tests, rather than trusting the code or comments as written
 - Never push to a remote unless the user asks for it or approves it
-- Formatting happens only as a pre-commit step, not while editing: right before committing, and after the independent adversarial review and any fixes it prompts, format the changed files (Python with `black`, C++ with `clang-format`, input files with `hit format`), verify with `black --check`, `clang-format --dry-run --Werror` and `hit check`, then stage the formatted files
+- Formatting happens only as a pre-commit step, not while editing: right before committing, and after the independent adversarial review and any fixes it prompts, format the changed files (Python with `black`, C++ with `clang-format`, input files with `hit format`), verify with `black --check`, `clang-format --dry-run --Werror` and `hit validate`, then stage the formatted files
 - Every commit must include these trailers:
 ```
 Refs #<issue-number>
