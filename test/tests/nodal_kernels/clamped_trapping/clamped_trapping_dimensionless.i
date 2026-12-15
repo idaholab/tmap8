@@ -1,6 +1,6 @@
-# Test of the option `bounded` of the dimensionless trapping nodal kernels.
-# This is the same case as bounded_trapping.i, written with TrappingNodalKernelDimensionless.
-# Unit system: normalized (see bounded_trapping_base.i for the parameters and the unit system).
+# Test of the option `clamped` of the dimensionless trapping nodal kernels.
+# This is the same case as clamped_trapping.i, written with TrappingNodalKernelDimensionless.
+# Unit system: normalized (see clamped_trapping_base.i for the parameters and the unit system).
 
 # Dimensionless trapping rate: k_t_hat = alpha_t * C_m_ref * t_ref / N, with C_m_ref = 1, t_ref = 1 s and N = 1.
 # The product alpha_t * t_ref is dimensionless.
@@ -9,7 +9,7 @@ Ct_ref = ${Ct0}
 t_ref = 1  # s
 kt_hat = ${fparse alpha_t * t_ref}
 
-!include bounded_trapping_base.i
+!include clamped_trapping_base.i
 
 [Kernels]
   [coupled_time]

@@ -26,14 +26,14 @@ TrappingNodalKernelBase::validParams()
                        "Other variables representing trapped particle concentrations.");
   params.addRequiredCoupledVar("temperature", "The temperature (K)");
   params.addParam<bool>(
-      "bounded",
+      "clamped",
       true,
-      "Whether to use max(mobile concentration, 0) in the trapping term and to limit the "
+      "Whether to use max(mobile concentration, 0) in the trapping term and to clamp the "
       "concentration of empty trapping sites to [0, Ct0 * N]. This removes the unphysical second "
       "root of the implicit trapping equation (negative mobile concentration with a trapped "
       "concentration above the trap capacity). The residual is unchanged where the mobile "
       "concentration is non-negative and the empty-site concentration is within [0, Ct0 * N]. "
-      "Set to false to recover the unbounded trapping term.");
+      "Set to false to recover the unclamped trapping term.");
   return params;
 }
 
@@ -48,7 +48,7 @@ TrappingNodalKernelBase::TrappingNodalKernelBase(const InputParameters & paramet
     _mobile_concentration(coupledValue("mobile_concentration")),
     _n_other_concs(coupledComponents("other_trapped_concentration_variables")),
     _last_node(nullptr),
-    _bounded(getParam<bool>("bounded")),
+    _clamped(getParam<bool>("clamped")),
     _temperature(coupledValue("temperature")),
     _residual_denominator(residual_denominator)
 {
@@ -88,10 +88,10 @@ TrappingNodalKernelBase::computeQpResidual()
 
   Real mobile_concentration = _mobile_concentration[_qp];
 
-  if (_bounded)
+  if (_clamped)
   {
-    // Bounded trapping: no trapping from a negative mobile concentration, and the empty sites are
-    // limited to [0, capacity]
+    // Clamped trapping: no trapping from a negative mobile concentration, and the empty sites are
+    // clamped to [0, capacity]
     const Real capacity = _Ct0.value(_t, (*_current_node)) * _N;
     empty_trapping_sites = std::clamp(empty_trapping_sites, 0.0, capacity);
     mobile_concentration = std::max(mobile_concentration, 0.0);
@@ -120,7 +120,7 @@ TrappingNodalKernelBase::ADHelper()
   LocalDN mobile_concentration = _mobile_concentration[_qp];
   mobile_concentration.derivatives().insert(_var_numbers.back()) = 1.;
 
-  if (_bounded)
+  if (_clamped)
   {
     // Clamping removes the dependence on the clamped quantity (zero derivative) where active.
     const Real capacity = _Ct0.value(_t, (*_current_node)) * _N;

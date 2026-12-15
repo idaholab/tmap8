@@ -1,7 +1,7 @@
 # Comparison file for val-2f_heavy_exodus_implicit-euler.
 # All variables use the default tolerances of the test harness: relative 5.5e-6 with floor 1e-10.
 # In the empty part of the profile, the nodal trapped concentrations of traps 2 to 5 are about 1e-9.
-# With the bounded trapping term, these values change by up to 5e-5 (relative) from one platform to another.
+# With the clamped trapping term, these values change by up to 5e-5 (relative) from one platform to another.
 # Only these four variables use a floor of 1e-6; their maximum values are about 1e3.
 
 COORDINATES absolute 1.e-6

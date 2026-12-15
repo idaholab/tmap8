@@ -42,14 +42,14 @@ scales. Here, the conversion is handled explicitly through
 residual is expected to remain $O(\hat{k}_t)$ when the variables are scaled with
 appropriate reference values.
 
-## Bounded trapping
+## Clamped trapping
 
-The option [!param](/NodalKernels/TrappingNodalKernelDimensionless/bounded) is the same as for [TrappingNodalKernel](TrappingNodalKernel.md#bounded-trapping), and it is `true` by default.
+The option [!param](/NodalKernels/TrappingNodalKernelDimensionless/clamped) is the same as for [TrappingNodalKernel](TrappingNodalKernel.md#clamped-trapping), and it is `true` by default.
 The term then uses $\max(\hat{C}_m, 0)$ instead of $\hat{C}_m$.
-It also limits the available trapping sites, computed in physical units, to the range $[0, N C_{t0}]$.
+It also clamps the available trapping sites, computed in physical units, to the range $[0, N C_{t0}]$.
 The symbol $C_{t0}$ is defined above.
-This limits the secondary nonphysical root of the trapping equation.
-Set [!param](/NodalKernels/TrappingNodalKernelDimensionless/bounded) to `false` to remove the bounds.
+The clamp limits the secondary nonphysical root of the trapping equation.
+Set [!param](/NodalKernels/TrappingNodalKernelDimensionless/clamped) to `false` to remove the clamps.
 
 !syntax parameters /NodalKernels/TrappingNodalKernelDimensionless
 

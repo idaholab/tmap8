@@ -154,11 +154,11 @@ All the model parameters are listed in [val-2d_set_up_values]:
 !alert note title=The $\chi^2$ is adjusted to better correspond to experimental results
 TMAP7 ([!cite](ambrosek2008verification)) adjusts the maximum atom fraction to 0.0041 in Trap 2 from [!cite](anderl1992deuterium) to better correspond to experimental results. Thus, we also adjust it to 0.00175 to correspond to experimental results from [!cite](hino1998hydrogen).
 
-!alert warning title=Bounded trapping is now the default
-The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
-The results in this page now use the bounded term.
-The TMAP8 case published in [!cite](Simon2027) used the unbounded term (`bounded = false`).
-With the bounded term, the changes are minimal.
+!alert warning title=Clamped trapping is now the default
+The trapping nodal kernels now clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
+The results in this page now use the clamped term.
+The TMAP8 case published in [!cite](Simon2027) used the unclamped term (`clamped = false`).
+With the clamped term, the changes are minimal.
 
 ## Results
 

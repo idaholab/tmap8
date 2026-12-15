@@ -132,7 +132,7 @@
     requirement = 'The system shall be able to model self-damaged tungsten effects on deuterium transport using the bdf2 time integration scheme for accuracy and generate CSV data output.'
     max_time = 2000
     rel_err = 1e-4
-    # The bounded trapping term (see idaholab/TMAP8#516) makes the late desorption values of the two shallow traps depend on the time step history.
+    # The clamped trapping term (see idaholab/TMAP8#516) makes the late desorption values of the two shallow traps depend on the time step history.
     # Their tolerance is relaxed from 1e-4 to 1e-3.
     override_columns = 'scaled_trapped_deuterium_1 scaled_trapped_deuterium_2'
     override_abs_zero = '1e-10                      1e-10'
@@ -164,7 +164,7 @@
     max_time = 3600
     rel_err = 1e-5
     abs_zero = 1e4
-    # The tolerances of scaled_trapped_deuterium_5 and scaled_trapped_deuterium_intrinsic are relaxed because of the bounded trapping term (see idaholab/TMAP8#516).
+    # The tolerances of scaled_trapped_deuterium_5 and scaled_trapped_deuterium_intrinsic are relaxed because of the clamped trapping term (see idaholab/TMAP8#516).
     override_columns = 'scaled_flux_surface_right_sieverts scaled_flux_surface_left_sieverts scaled_mobile_deuterium scaled_trapped_deuterium_1 scaled_trapped_deuterium_2 scaled_trapped_deuterium_3 scaled_trapped_deuterium_4 scaled_trapped_deuterium_5 scaled_trapped_deuterium_intrinsic'
     override_abs_zero = '1e6                               1e9                               1e6                     1e9                        1e9                        1e9                        1e9                        1e10                        1e4'
     override_rel_err = '1e-3                               3e-3                              5e-3                    1e-3                       1e-3                       3e-3                       1e-3                       1e-3                       1e-4'

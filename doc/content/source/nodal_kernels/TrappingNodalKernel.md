@@ -57,29 +57,31 @@ is `N * trap_per_free`, so the residual is computed with the code
 Let's carry through the units: 1/s * #/volume * #/volume / (#/volume * 1000 #/(k#)) ->
 k#/(s*volume) which is exactly the units that we needed.
 
-## Bounded trapping
+## Clamped trapping
 
 The trapping term is the product of two unknowns, the concentration of empty trapping sites and the mobile concentration.
 In an implicit time step, this product can give two solutions to the equation, including an unphysical one.
 The physical value has a positive mobile concentration and a positive trapped concentration below the trap capacity.
 The unphysical solution has a negative mobile concentration and a trapped concentration above the trap capacity.
 
-By default, [!param](/NodalKernels/TrappingNodalKernel/bounded) is `true`.
+By default, [!param](/NodalKernels/TrappingNodalKernel/clamped) is `true`.
 The trapping term then uses $\max(C_s, 0)$ instead of $C_s$.
-It also limits the concentration of empty trapping sites $C_t^e$ to the range $[0, C_{t0} N]$.
+It also clamps the concentration of empty trapping sites $C_t^e$ to the range $[0, C_{t0} N]$.
 Here, $C_{t0}$ is the fraction of host sites that can trap.
 Set it with [!param](/NodalKernels/TrappingNodalKernel/Ct0).
 The product $C_{t0} N$ is the trap capacity.
 The second solution is then not a solution of the time step.
-The residual and the Jacobian use the same bounds.
-Where a bound is active, the term does not depend on the bounded quantity, so its derivative is zero.
+The residual and the Jacobian use the same clamps.
+Where a clamp is active, the term does not depend on the clamped quantity, so its derivative is zero.
 
 The residual does not change where $C_s \ge 0$ and $0 \le C_t^e \le C_{t0} N$.
-Set [!param](/NodalKernels/TrappingNodalKernel/bounded) to `false` to remove the bounds.
+Set [!param](/NodalKernels/TrappingNodalKernel/clamped) to `false` to remove the clamps.
 
 !alert note
 This option changes the equation.
-It is different from a lower or upper bound on a variable using the MOOSE Bounds system via the [`[Bounds]` block](syntax/Bounds/index.md), which limits the solution during the Newton iterations.
+It is different from the MOOSE Bounds system, which sets a lower or upper bound on a variable through the [`[Bounds]` block](syntax/Bounds/index.md).
+The Bounds system limits the solution during the Newton iterations.
+The clamp changes the trapping term in the residual and the Jacobian.
 
 !syntax parameters /NodalKernels/TrappingNodalKernel
 

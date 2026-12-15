@@ -248,11 +248,11 @@ It is important to mention here that the mesh for the infinite recombination rat
        id=val-2f_comparison
        caption=Comparison of TMAP8 calculations with experimental data on deuterium flux (atoms/m$^2$/s) for a damage of 0.1 dpa, an adapted recombination rate and uncalibrated trapping properties.
 
-!alert warning title=Bounded trapping is now the default
-The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
-The results in this page use the bounded term.
-The TMAP8 case introduced in [!cite](Simon2027) used the unbounded term (`bounded = false`).
-With the bounded term, the changes are minimal and the RSMPE is updated by a couple percentage points.
+!alert warning title=Clamped trapping is now the default
+The trapping nodal kernels now clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
+The results in this page use the clamped term.
+The TMAP8 case introduced in [!cite](Simon2027) used the unclamped term (`clamped = false`).
+With the clamped term, the changes are minimal and the RSMPE is updated by a couple percentage points.
 
 ## Input files
 

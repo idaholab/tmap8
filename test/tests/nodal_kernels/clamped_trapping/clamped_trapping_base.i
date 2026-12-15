@@ -1,5 +1,5 @@
-# Common input of the tests of the option `bounded` of the trapping nodal kernels.
-# This file is included by bounded_trapping.i and bounded_trapping_dimensionless.i.
+# Common input of the tests of the option `clamped` of the trapping nodal kernels.
+# This file is included by clamped_trapping.i and clamped_trapping_dimensionless.i.
 # It does not define the [NodalKernels] block, which is specific to each kernel.
 # Unit system: normalized. Concentrations are atom fractions (N = 1), lengths are in m, and times are in s.
 # Parameters:

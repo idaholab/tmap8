@@ -120,7 +120,7 @@
                 VectorPostprocessors/mobile_profile/outputs=none
                 VectorPostprocessors/trapped_1_profile/outputs=none
                 VectorPostprocessors/trapped_2_profile/outputs=none"
-    # The time step is limited to 100 s. With 200 s, the bounded term gives a different undershoot of the mobile inventory
+    # The time step is limited to 100 s. With 200 s, the clamped term gives a different undershoot of the mobile inventory
     # for different numbers of MPI ranks, and the test fails when run in parallel.
     csvdiff = 'val-2l_multi_trap_light_out.csv'
     override_columns = 'deuterium_mass_conservation_residual'

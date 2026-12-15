@@ -80,10 +80,10 @@ The trapping parameters, $\zeta_i$, calculated from [eqn:zeta] for the three tra
 !alert warning title=Typo in [!cite](ambrosek2008verification)
 The $\zeta_i$ values of the three traps from [!cite](ambrosek2008verification) have a typographical error; they are three orders of magnitude lower than the correct values. However, it does not impact the final analytical solution since the error is only in the documentation and the values in the input files are correct.
 
-!alert warning title=Bounded trapping is now the default
-The trapping nodal kernels now bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
-The results in this page use the bounded term.
-Earlier versions of this case used the unbounded term (`bounded = false`).
+!alert warning title=Clamped trapping is now the default
+The trapping nodal kernels now clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
+The results in this page use the clamped term.
+Earlier versions of this case used the unclamped term (`clamped = false`).
 The RMSPE and the breakthrough time do not change.
 
 ## Results and comparison against analytical solution

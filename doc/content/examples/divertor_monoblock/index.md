@@ -300,10 +300,10 @@ The input file [!file](/divertor_monoblock.i) returns the outputs that were used
 
 Note that the current model has been utilized in a follow up study to perform a sensitivity study on material properties and operation conditions, for which the documentation is available [here](examples/divertor_monoblock/sensitivity.md exact=True).
 
-!alert warning title=Bounded trapping is disabled in this case
-The trapping nodal kernels bound the trapping term by default, see [TrappingNodalKernel.md#bounded-trapping].
-This case sets `bounded = false` and uses the unbounded term, as in [!cite](Shimada2024114438).
-With the bounded term, the test version of this case needs about 310 time steps instead of 61.
+!alert warning title=Clamped trapping is disabled in this case
+The trapping nodal kernels clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
+This case sets `clamped = false` and uses the unclamped term, as in [!cite](Shimada2024114438).
+With the clamped term, the test version of this case needs about 310 time steps instead of 61.
 
 ## Postprocessors
 

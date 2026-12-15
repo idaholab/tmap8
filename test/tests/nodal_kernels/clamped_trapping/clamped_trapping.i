@@ -1,7 +1,7 @@
-# Test of the option `bounded` of the trapping nodal kernels.
-# Unit system: normalized (see bounded_trapping_base.i for the parameters and the unit system).
+# Test of the option `clamped` of the trapping nodal kernels.
+# Unit system: normalized (see clamped_trapping_base.i for the parameters and the unit system).
 
-!include bounded_trapping_base.i
+!include clamped_trapping_base.i
 
 [NodalKernels]
   [time]

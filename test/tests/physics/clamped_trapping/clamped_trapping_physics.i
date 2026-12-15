@@ -1,6 +1,6 @@
-# Test of the option `bounded` of the SpeciesTrapping physics.
-# This is the case of test/tests/nodal_kernels/bounded_trapping/bounded_trapping.i, written with physics syntax.
-# The default parameters give a large trapping rate and a large flux: without the bounds, the trapped
+# Test of the option `clamped` of the SpeciesTrapping physics.
+# This is the case of test/tests/nodal_kernels/clamped_trapping/clamped_trapping.i, written with physics syntax.
+# The default parameters give a large trapping rate and a large flux: without the clamps, the trapped
 # concentration is not physical.
 # The full Jacobian is needed, as the trapped species couples to the mobile species through nodal kernels.
 # Without it, the linear solve breaks down and MOOSE cuts the time step, so the results depend on the platform.
