@@ -80,7 +80,7 @@
     type = RunCommand
     command = 'python3 comparison_YHx_PCT.py'
     requirement = 'The system shall be able to generate comparison plots between experimental PCT curves, the model used in TMAP8, and TMAP8 predictions.'
-    required_python_packages = 'matplotlib numpy pandas os git'
+    required_python_packages = 'matplotlib numpy pandas git'
   []
   [YHx_PCT_error_low_pressure]
     type = RunException

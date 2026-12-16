@@ -39,7 +39,7 @@
     type = RunCommand
     command = 'python3 comparison_ver-1dc.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solutions of verification cases 1dc, modeling a breakthrough problem of multiple traps.'
-    required_python_packages = 'matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
   [ver-1dc-mms]
     type = MMSTest
