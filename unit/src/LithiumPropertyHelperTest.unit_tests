@@ -1,0 +1,65 @@
+[Tests]
+  design = 'TritiumDiffusivityLithium.md TritiumSolubilityLithium.md'
+  issues = '#511'
+
+  [option_strings]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.optionStrings
+    requirement = 'The system shall expose the liquid lithium diffusivity model, solubility model and isotope options with the names used in input files.'
+  []
+  [model_ranges]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.modelRanges
+    requirement = 'The system shall store the documented temperature and pressure validity ranges and the measured hydrogen isotope of each liquid lithium diffusivity and solubility model.'
+  []
+  [diffusivity_paper_form]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.diffusivityMatchesPaperForm
+    requirement = 'The system shall compute liquid lithium diffusivities that match the correlations of Alire (1976), Moriyama et al. (1992) and Fukada et al. (2005) evaluated in their published form and units.'
+  []
+  [moriyama_table1]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.moriyamaMatchesTable1
+    requirement = 'The system shall compute a Moriyama1992 liquid lithium tritium diffusivity consistent with the tabulated measurements of Moriyama et al. (1992).'
+  []
+  [solubility_paper_form]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.solubilityMatchesPaperForm
+    requirement = 'The system shall compute liquid lithium hydrogen isotope concentrations that match the ones obtained directly from the published Sieverts correlations over each validity range and a range of pressures.'
+  []
+  [hydrogen_solubilities_agree]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.hydrogenSolubilitiesAgree
+    requirement = 'The system shall compute hydrogen solubilities in liquid lithium from independent literature sources that agree with each other over their common or adjacent temperature ranges.'
+  []
+  [solubility_trends]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.solubilityTrends
+    requirement = 'The system shall compute liquid lithium hydrogen isotope solubilities that decrease with temperature and, for the Smith et al. (1979) models, decrease with the isotope mass.'
+  []
+  [density]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.density
+    requirement = 'The system shall compute the liquid lithium density from the APEX database correlation and the lithium atom density for a user-provided lithium molar mass.'
+  []
+  [isotope_scaling]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.isotopeScaling
+    requirement = 'The system shall scale the pre-exponential factor of a liquid lithium diffusivity model with the classical isotope mass factor only when isotope scaling is requested.'
+  []
+  [isotope_message]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.isotopeMessage
+    requirement = 'The system shall generate a message naming the measured and requested isotopes and the literature source when a liquid lithium model is used for another isotope than it was measured for.'
+  []
+  [positive_finite]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.positiveAndFiniteOverTemperatureSweep
+    requirement = 'The system shall compute positive, finite liquid lithium diffusivities and solubilities for every model across the liquid range, inside and outside the documented validity ranges.'
+  []
+  [ad_derivative]
+    type = GoogleTest
+    unit_test = LithiumPropertyHelperTest.adDerivativeMatchesAnalytic
+    requirement = 'The system shall compute automatic differentiation derivatives of the liquid lithium diffusivity and solubility with respect to temperature that match the analytic derivatives, including the temperature exponent of non-Arrhenius models and the temperature dependence of the lithium atom density.'
+  []
+[]

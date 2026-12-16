@@ -21,4 +21,7 @@ const auto curie_to_bq = 3.7e10;
 // Conversion coefficient from standard atmospheres to pascals (exact, by definition)
 // https://physics.nist.gov/cgi-bin/cuu/Value?stdatm
 const auto atm_to_Pa = 101325.0;
+// Conversion coefficient from torr (mm of mercury) to pascals (exact, by definition: atm / 760)
+// https://physics.nist.gov/cuu/pdf/sp811.pdf
+const auto torr_to_Pa = atm_to_Pa / 760.0;
 } // namespace PhysicalConstants
