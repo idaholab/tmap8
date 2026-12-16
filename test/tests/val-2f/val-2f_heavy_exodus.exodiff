@@ -1,8 +1,8 @@
 # Comparison file for val-2f_heavy_exodus_implicit-euler.
 # All variables use the default tolerances of the test harness: relative 5.5e-6 with floor 1e-10.
-# In the empty part of the profile, the nodal trapped concentrations of traps 2 to 5 are about 1e-9.
-# With the clamped trapping term, these values change by up to 5e-5 (relative) from one platform to another.
-# Only these four variables use a floor of 1e-6; their maximum values are about 1e3.
+# The frame is at t = 313700 s, in the heating ramp of the desorption (865 K).
+# The clamped trapping term (see idaholab/TMAP8#516) changes the small values of the nodal trapped concentrations with the platform and the number of processors.
+# Only these five variables ignore values below 1e-6 of their maximum in this frame.
 
 COORDINATES absolute 1.e-6
 
@@ -25,11 +25,11 @@ NODAL VARIABLES relative 5.5e-6 floor 1e-10
 	bounds_dummy
 	deuterium_concentration_W
 	temperature
-	trapped_1
+	trapped_1                  relative 5.5e-6 floor 2e-7
 	trapped_2                  relative 5.5e-6 floor 1e-6
-	trapped_3                  relative 5.5e-6 floor 1e-6
-	trapped_4                  relative 5.5e-6 floor 1e-6
-	trapped_5                  relative 5.5e-6 floor 1e-6
+	trapped_3                  relative 5.5e-6 floor 4e-5
+	trapped_4                  relative 5.5e-6 floor 8e-4
+	trapped_5                  relative 5.5e-6 floor 3e-3
 	trapped_intrinsic
 
 ELEMENT VARIABLES relative 5.5e-6 floor 1e-10
