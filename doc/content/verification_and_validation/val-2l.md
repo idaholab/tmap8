@@ -64,8 +64,8 @@ where the terms in the right-hand side represent trapping and release, respectiv
 C_{T_i}^{empty} = C_{{T_i}0} N - f_{T/M,i} C_{T_i},
 
 where $C_{T_{i,0}}$ is the fraction of host sites of type $i$ that can contribute to trapping.
-The single-trap model accounts for a single trapping population, which is consistent with the TMAP7 fit A model as described in [!cite](Shimada2011), so $N_{trap}=1$. 
-The Fit A extension accounts for two trapping populations, so $N_{trap}=2$. Trap 2 shares the trapping and release prefactors, the trapping energy, and the trap depth of trap 1. 
+The single-trap model accounts for a single trapping population, which is consistent with the TMAP7 fit A model as described in [!cite](Shimada2011), so $N_{trap}=1$.
+The Fit A extension accounts for two trapping populations, so $N_{trap}=2$. Trap 2 shares the trapping and release prefactors, the trapping energy, and the trap depth of trap 1.
 It differs from trap 1 in its detrapping energy, its trap fraction, its initial occupancy, and its scaling factor $f_{T/M,2}$, as listed in [val-2l_parameters].
 
 ### Initial and boundary conditions
@@ -139,6 +139,13 @@ The physical parameters are summarized in [val-2l_parameters].
 !alert note title=Detrapping energy selection
 [!cite](Shimada2011) considered detrapping energies in the range of 1.30 to 1.50 eV for the various TMAP7 fits. The value of 1.35 eV was selected for the TMAP8 implementation to exactly match the TMAP7 fit A parameters, as the objective of this validation case is to benchmark TMAP8 against TMAP7 fit A.
 
+!alert warning title=Clamped trapping is now the default
+The trapping nodal kernels now clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
+The results in this page use the clamped term.
+Earlier versions of this case used the unclamped term (`clamped = false`).
+The TMAP8 RMSPE against the experimental data and the peak desorption flux do not change.
+This also holds for the Fit A extension with two traps.
+
 ## Results
 
 ### Unirradiated desorption validation
@@ -161,7 +168,7 @@ Define the TDS flux root-mean-squared-percentage error (RMSPE) for both TMAP8 an
 #### Fit A extension (multi-trap model)
 
 [val-2l_multi_trap_comparison_flux_vs_time] compares the desorption flux of the Fit A extension with the unirradiated experimental data and TMAP7 Fit A, using the same RMSPE definition and evaluation points as [val-2l_comparison_flux_vs_time].
-The fit between TMAP7 fit A and the TMAP8 model using the Fit A extension model is almost perfect, much more than the single trap model. 
+The fit between TMAP7 fit A and the TMAP8 model using the Fit A extension model is almost perfect, much more than the single trap model.
 This leads us to believe that the TMAP7 modeling results published in [!cite](Shimada2011) actually uses the Fit A extension model with two traps instead of the single trap model.
 
 !media comparison_val-2l.py
