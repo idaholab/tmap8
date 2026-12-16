@@ -6,7 +6,7 @@
 [Mesh]
   type = GeneratedMesh
   dim = 1
-  nx = 4
+  nx = 3
 []
 
 [Variables]
@@ -15,14 +15,14 @@
   [C_trapped]
     initial_condition = 0.1
   []
-  [T]
+  [Temperature]
   []
 []
 
 [ICs]
   [T_initial]
     type = FunctionIC
-    variable = T
+    variable = Temperature
     function = '500 + 200*x'
   []
   [C_mobile_initial]
@@ -48,11 +48,11 @@
   []
   [dT]
     type = TimeDerivative
-    variable = T
+    variable = Temperature
   []
-  [diffT]
+  [diffTemperature]
     type = Diffusion
-    variable = T
+    variable = Temperature
   []
 []
 
@@ -64,7 +64,7 @@
   [trap]
     type = TrappingNodalKernel
     variable = C_trapped
-    temperature = T
+    temperature = Temperature
     alpha_t = 2.0
     N = 1
     Ct0 = 0.5
@@ -74,22 +74,22 @@
   [rel]
     type = ReleasingNodalKernel
     variable = C_trapped
-    temperature = T
+    temperature = Temperature
     alpha_r = 3.0
     detrapping_energy = 1500
   []
 []
 
 [BCs]
-  [l]
+  [left]
     type = DirichletBC
-    variable = T
+    variable = Temperature
     boundary = left
     value = 500
   []
-  [r]
+  [right]
     type = DirichletBC
-    variable = T
+    variable = Temperature
     boundary = right
     value = 700
   []

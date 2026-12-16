@@ -74,11 +74,27 @@
 			detail = 'steady operation'
 			cli_args = 'runner:Mesh/ccmg/rings="1 3 3 3" runner:Mesh/ccmg/num_sectors=4 Outputs/out/file_base=steady_state_sobol runner:Executioner/end_time=250'
 			jsondiff = 'steady_state_sobol.json'
-			skip_keys = 'SECOND_ORDER results_results:Scaled_Tritium_Flux:value matrix_results:F_permeation:value results:F_permeation:value results_results:F_permeation:value'
+			#skip_keys = 'SECOND_ORDER results_results:Scaled_Tritium_Flux:value matrix_results:F_permeation:value results:F_permeation:value results_results:F_permeation:value results_results:total_retention:value results_results:coolant_heat_flux:value'
+			skip_keys = 'sobol F_permeation:value'
 			heavy = true
 			min_parallel = 4
-			rel_err = 1
-			abs_zero = 5e-7
+			rel_err = 1e-4
+			abs_zero = 1e-8
+		[]
+		[steady_run_sobol_indices]
+			type = JSONDiff
+			input = 'steady_state_sobol.i'
+			detail = 'steady operation'
+			prereq = stochastics/steady_run
+			cli_args = 'runner:Mesh/ccmg/rings="1 3 3 3" runner:Mesh/ccmg/num_sectors=4 Outputs/out/file_base=steady_state_sobol runner:Executioner/end_time=250'
+			jsondiff = 'steady_state_sobol.json'
+			skip_keys = ''
+			heavy = true
+			min_parallel = 4
+			should_execute = false
+			delete_output_before_running = false
+			rel_err = 1e-2
+			abs_zero = 5e-5
 		[]
 		[shutdown_run]
 			type = JSONDiff
