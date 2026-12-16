@@ -80,6 +80,6 @@
     type = RunCommand
     command = 'python3 comparison_val-2e.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and experimental data of validation case 2e, modeling the permeation of Deuterium from a membrane.'
-    required_python_packages = 'matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
 []

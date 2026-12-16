@@ -34,6 +34,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1m.py'
     requirement = 'The system shall generate comparison plots between analytic predictions and simulated hydrogen redistribution for all LHR values.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
 []
