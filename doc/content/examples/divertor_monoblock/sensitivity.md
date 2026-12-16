@@ -13,6 +13,10 @@ To accomplish this, sensitivity studies on the [Divertor Monoblock](examples/div
 
 First, the modifications made to the [Divertor Monoblock](examples/divertor_monoblock/index.md) model will be described. Second, the conditions the divertor monoblock was subjected to in the steady and transient scenarios will be described. Finally, the results of the sensitivities, namely the first and second order sensitivity indices, example correlations and state frequencies will be presented.
 
+!alert note title=Statistical Relevance
+The tests in the documentation are not sampling from a statistically significant sample as that would dramatically slow down testing. In order to get reasonable accuracy, `N_samples` in `steady_state_sobol.i` should be set to around 2000 or higher. Small sample sizes may
+result in nonphysical sobol indices.
+
 ### Divertor Monoblock modifications 
 
 The pulsed operation of the divertor monoblock is relatively computationally expensive to accurately model since it requires taking small time steps to capture transients. 
