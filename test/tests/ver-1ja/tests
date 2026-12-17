@@ -12,6 +12,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1ja.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of verification case 1ja, which models decay of tritium and associated growth of helium in a diffusion segment.'
-    required_python_packages = 'matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
 []

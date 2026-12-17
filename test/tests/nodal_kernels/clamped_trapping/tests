@@ -1,0 +1,73 @@
+[Tests]
+  issues = '#516'
+  [clamped_trapping]
+    design = 'TrappingNodalKernel.md'
+    requirement = 'The system shall clamp the trapping term of the trapping nodal kernel by default, and shall provide an option to remove the clamps, such that'
+    [unclamped_unphysical]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'unclamped.csv'
+      cli_args = 'NodalKernels/trapping/clamped=false Outputs/file_base=unclamped'
+      detail = 'without the clamps, a large flux and a large trapping rate give unphysical trapped concentrations above the trap capacity and negative trapped concentrations,'
+    []
+    [clamped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'clamped.csv'
+      cli_args = 'Outputs/file_base=clamped'
+      detail = 'the trapped concentration stays between zero and the trap capacity for the same case with the default clamped term,'
+    []
+    [physical_unclamped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'physical_unclamped.csv'
+      cli_args = 'D=1e-6 alpha_t=1e5 alpha_r=1 flux=7.89e-9 NodalKernels/trapping/clamped=false Outputs/file_base=physical_unclamped'
+      detail = 'the unclamped term gives a solution without negative or over-full values when the trapping rate is small, and'
+    []
+    [physical_clamped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'physical_clamped.csv'
+      cli_args = 'D=1e-6 alpha_t=1e5 alpha_r=1 flux=7.89e-9 Outputs/file_base=physical_clamped'
+      detail = 'the clamped term gives the same solution as the unclamped term, when the solution is physical.'
+    []
+  []
+  [clamped_trapping_dimensionless]
+    design = 'TrappingNodalKernelDimensionless.md'
+    requirement = 'The system shall clamp the trapping term of the dimensionless trapping nodal kernel by default, and shall provide an option to remove the clamps, such that'
+    [unclamped_unphysical]
+      type = CSVDiff
+      input = clamped_trapping_dimensionless.i
+      csvdiff = 'unclamped_dimensionless.csv'
+      cli_args = 'NodalKernels/trapping/clamped=false Outputs/file_base=unclamped_dimensionless'
+      detail = 'without the clamps, a large flux and a large trapping rate give trapped concentrations above the trap capacity and negative trapped concentrations, and'
+    []
+    [clamped]
+      type = CSVDiff
+      input = clamped_trapping_dimensionless.i
+      csvdiff = 'clamped_dimensionless.csv'
+      cli_args = 'Outputs/file_base=clamped_dimensionless'
+      detail = 'the trapped concentration stays between zero and the trap capacity for the same case with the default clamped term.'
+    []
+  []
+  [clamped_trapping_jacobian]
+    type = PetscJacobianTester
+    design = 'TrappingNodalKernel.md'
+    input = clamped_trapping.i
+    cli_args = 'nx=6 end_time=0.2 Variables/mobile/initial_condition=1e-6 Variables/trapped/initial_condition=2e-4'
+    ratio_tol = 1e-6
+    difference_tol = 1e-6
+    run_sim = True
+    requirement = 'The system shall compute a Jacobian that matches the finite-difference Jacobian when the default clamped trapping term is used and the clamps are active.'
+  []
+  [clamped_trapping_dimensionless_jacobian]
+    type = PetscJacobianTester
+    design = 'TrappingNodalKernelDimensionless.md'
+    input = clamped_trapping_dimensionless.i
+    cli_args = 'nx=6 end_time=0.2 Variables/mobile/initial_condition=1e-6 Variables/trapped/initial_condition=2'
+    ratio_tol = 1e-6
+    difference_tol = 1e-5
+    run_sim = True
+    requirement = 'The system shall compute a Jacobian that matches the finite-difference Jacobian when the default clamped dimensionless trapping term is used and the clamps are active.'
+  []
+[]

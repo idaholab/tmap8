@@ -19,6 +19,6 @@
     type = RunCommand
     command = 'python3 comparison_fuel_cycle_benchmark.py'
     requirement = 'The system shall be able to generate comparison plots between the simulated solution from TMAP8 and Meschini et al. (2023), modeling tritium fuel cycle.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
 []

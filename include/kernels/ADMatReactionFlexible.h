@@ -28,7 +28,7 @@ protected:
 
   /// Number of coupled variables in `vs` and their values (the product is the variable factor)
   const unsigned int _num_vs;
-  const std::vector<const VariableValue *> _vs;
+  const std::vector<const ADVariableValue *> _vs;
 
   /// Reaction rate
   const ADMaterialProperty<Real> & _reaction_rate;

@@ -1,11 +1,15 @@
 """
-This is the main comparison script for val-2l, and computes the following plots:
+This is the main comparison script for val-2l. It is run for both the single-trap model (val-2l.i)
+and the Fit A extension with two traps (val-2l_multi_trap.i), using the CASES dictionary below, and
+computes the following plots for each case:
 
 1: plot_temperature_history() shows the prescribed temperature profile against the experimental temperature data, as well as an inlet graph that zooms in on temperature anomolies observed during the experiment
 2: plot_mass_conservation() shows the evolution of the mass conservation residual relative to the initial mass at the start of the TDS experiment
 3: plot_inventory() shows the deuterium present in traps and as a mobile concentration over time
 4: plot_flux_vs_time() plots the desorbed flux vs time for TMAP8, TMAP7 fit A, and experimental data, with the TMAP8 temperature history on a secondary axis, performing RMSPE calculations to measure the goodness of fit
 
+The output file names of the single-trap case start with "val-2l_", and those of the Fit A
+extension start with "val-2l_multi_trap_".
 """
 
 import matplotlib.pyplot as plt
@@ -187,28 +191,35 @@ def plot_inventory(
     """Plot the stacked deuterium inventory (mobile + trapped) with temperature history
 
     Args:
-        simulation_file (str): TMAP8 CSV with "time", "temperature", "trap_per_free",
-            "total_mobile_retention", and one trapped-retention column per trap:
-            "total_trapped_retention" (trap 1), "total_trapped_retention_2", ...
+        simulation_file (str): TMAP8 CSV with "time", "temperature",
+            "total_mobile_retention", and, for each trap, a trapped-retention column and
+            its trapped-to-mobile scaling factor column:
+            "total_trapped_retention" and "trap_per_free" (trap 1),
+            "total_trapped_retention_2" and "trap_per_free_2" (trap 2), ...
         filename (str): output PNG filename
         trap_labels (tuple of str): legend label of each trap, in trap order. The number
             of labels sets the number of traps read from simulation_file.
     """
-    trap_columns = ["total_trapped_retention"] + [
-        f"total_trapped_retention_{i}" for i in range(2, len(trap_labels) + 1)
-    ]
-    time, temperature, mobile_raw, trap_per_free, *trapped_raw = read_csv_from_TMAP8(
+    trap_suffixes = [""] + [f"_{i}" for i in range(2, len(trap_labels) + 1)]
+    trap_columns = [f"total_trapped_retention{suffix}" for suffix in trap_suffixes]
+    scaling_columns = [f"trap_per_free{suffix}" for suffix in trap_suffixes]
+    time, temperature, mobile_raw, *trap_data = read_csv_from_TMAP8(
         simulation_file,
-        ["time", "temperature", "total_mobile_retention", "trap_per_free"]
-        + trap_columns,
+        ["time", "temperature", "total_mobile_retention"]
+        + trap_columns
+        + scaling_columns,
     )
+    trapped_raw = trap_data[: len(trap_labels)]
+    trap_per_free = trap_data[len(trap_labels) :]
     mobile = mobile_raw * disc_area
 
     # Stacked bottom-up: trap 1 first, then the other traps, then the mobile deuterium
     trap_colors = plt.get_cmap("viridis")(np.linspace(0.45, 0.1, len(trap_labels)))
     inventory_series = [
-        (label, raw * trap_per_free[0] * disc_area, color)
-        for label, raw, color in zip(trap_labels, trapped_raw, trap_colors)
+        (label, raw * scaling[0] * disc_area, color)
+        for label, raw, scaling, color in zip(
+            trap_labels, trapped_raw, trap_per_free, trap_colors
+        )
     ]
     inventory_series.append(("Mobile D", mobile, plt.get_cmap("viridis")(0.95)))
 
@@ -431,9 +442,40 @@ def plot_flux_vs_time(
 
 # ========================== Plot calls ========================== #
 
-# Guarded so comparison_val-2l_multi_trap.py can import the functions without re-plotting
+# Each case gives its simulation gold file, output file prefix, and the legend label of each trap
+CASES = {
+    "single_trap": {
+        "simulation_file": "val-2l_out.csv",
+        "prefix": "val-2l",
+        "trap_labels": ("Trapped D (trap 1, 1.35 eV)",),
+    },
+    "multi_trap": {
+        "simulation_file": "val-2l_multi_trap_out.csv",
+        "prefix": "val-2l_multi_trap",
+        "trap_labels": (
+            "Trapped D (trap 1, 1.35 eV)",
+            "Trapped D (trap 2, 1.07 eV)",
+        ),
+    },
+}
+
 if __name__ == "__main__":
-    plot_temperature_history()
-    plot_mass_conservation()
-    plot_inventory()
-    plot_flux_vs_time()
+    for case in CASES.values():
+        prefix = case["prefix"]
+        plot_temperature_history(
+            simulation_file=case["simulation_file"],
+            filename=f"{prefix}_temperature_history.png",
+        )
+        plot_mass_conservation(
+            simulation_file=case["simulation_file"],
+            filename=f"{prefix}_mass_conservation.png",
+        )
+        plot_inventory(
+            simulation_file=case["simulation_file"],
+            filename=f"{prefix}_inventory.png",
+            trap_labels=case["trap_labels"],
+        )
+        plot_flux_vs_time(
+            simulation_file=case["simulation_file"],
+            comparison_plot=f"{prefix}_comparison_flux_vs_time.png",
+        )

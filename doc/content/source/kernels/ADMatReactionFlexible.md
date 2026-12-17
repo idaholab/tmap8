@@ -20,6 +20,8 @@ If `vs` is not set, the product is equal to 1 and the kernel does not use its ow
 The kernel then adds only $\alpha K$, so the material property $K$ must contain the dependence on concentrations.
 To multiply by the kernel variable, list it in `vs`.
 
+The product of the variables listed in `vs` is computed with automatic differentiation, so the Jacobian includes the derivatives with respect to every listed variable, including the kernel's own variable. Variables that are listed in `vs` but are `AuxVariables` are lagged, and their dependence on the nonlinear variables is not included in the Jacobian.
+
 !syntax parameters /Kernels/ADMatReactionFlexible
 
 !syntax inputs /Kernels/ADMatReactionFlexible

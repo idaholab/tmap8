@@ -29,15 +29,17 @@
     type = Exodiff
     input = 'val-2d.i'
     exodiff = val-2d_out.e
-    prereq = val-2d_csvdiff
+    # Only the nodal concentration uses a larger floor (see the comparison file).
+    custom_cmp = 'val-2d_heavy.exodiff'
+    prereq = val-2d_heavy_csvdiff
     heavy = true
-    should_execute = false # this test relies on the output files from val-2d_csvdiff, so it shouldn't be run twice
+    should_execute = false # this test relies on the output files from val-2d_heavy_csvdiff, so it shouldn't be run twice
     requirement = 'The system shall be able to model thermal desorption spectroscopy on Tungsten with fine mesh and time step to include full set of simulation outputs, including tritium concentration, diffusion flux, and trapping properties.'
   []
   [val-2d_comparison]
     type = RunCommand
     command = 'python3 comparison_val-2d.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of validation case 2d, modeling thermal desorption spectroscopy on Tungsten.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
 []

@@ -1,0 +1,20 @@
+# Additional parameters for the Fit A extension (multi-trap variant) of val-2l.
+# Trap 1 parameters (trap_fraction, trap_depth, alpha_t_0, trapping_energy, alpha_r_0,
+# detrapping_energy, trap_per_free) come from val-2l.params.
+# Trap 2 paramaters come from the archived TMAP7 Fit A input file.
+# (1.07 eV detrapping, initially empty), into one trap with twice the trap fraction.
+# Units: length in mum, concentration in at/mum^3, time in s, temperature in K, energy in eV.
+
+!include val-2l.params
+
+# Trap fraction outside the 4 at.% region
+trap_fraction_background = 1.0e-5
+
+# Trap 2: TMAP7 Fit A input file
+trap_fraction_2 = '${fparse 0.08}'
+trap_depth_2 = '${fparse trap_depth}'
+alpha_t_2 = '${fparse alpha_t_0}'
+trapping_energy_2 = '${fparse trapping_energy}'
+alpha_r_2 = '${fparse alpha_r_0}'
+detrapping_energy_2 = '${units ${fparse 1.07 / kb_eV} K}'
+trap_per_free_2 = 1e3 # User-specified convergence factor, sized to the trapped-to-mobile ratio of trap 2

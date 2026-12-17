@@ -1,0 +1,21 @@
+[Tests]
+  issues = '#516'
+  [clamped_trapping_physics]
+    design = 'SpeciesTrappingPhysics.md'
+    requirement = 'The system shall pass the option to clamp the trapping term to the trapping nodal kernels created by the species trapping physics, such that'
+    [clamped_default]
+      type = CSVDiff
+      input = clamped_trapping_physics.i
+      csvdiff = 'clamped.csv'
+      cli_args = 'Outputs/file_base=clamped'
+      detail = 'the trapped concentration stays between zero and the trap capacity by default, and'
+    []
+    [unclamped]
+      type = CSVDiff
+      input = clamped_trapping_physics.i
+      csvdiff = 'unclamped.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/clamped=false Outputs/file_base=unclamped'
+      detail = 'the trapped concentration is not clamped when the option is set to false.'
+    []
+  []
+[]
