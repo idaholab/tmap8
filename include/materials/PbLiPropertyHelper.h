@@ -11,6 +11,7 @@
 #include "MooseEnum.h"
 #include "MooseError.h"
 #include "ModelValidity.h"
+#include "HydrogenIsotope.h"
 #include "TMAP8PhysicalConstants.h"
 
 #include <cmath>
@@ -89,8 +90,13 @@ CreateMooseEnumClass(SolubilityModel,
                      Penalva2024,
                      Fukada2013MixingRule);
 
-/// Hydrogen isotopes, ordered by increasing mass
-CreateMooseEnumClass(Isotope, H, D, T);
+/// Hydrogen isotopes and their helper functions, shared with the other materials in HydrogenIsotope
+using HydrogenIsotope::getIsotopeOptions;
+using HydrogenIsotope::Isotope;
+using HydrogenIsotope::isotopeMassNumber;
+using HydrogenIsotope::isotopeMessage;
+using HydrogenIsotope::isotopeName;
+using HydrogenIsotope::isotopeScalingFactor;
 
 /// Documented validity range and provenance shared by all models
 using ModelValidity::ModelMetadata;
@@ -152,84 +158,6 @@ withoutTemperatureCheck(ModelMetadata metadata)
 /// Temperature bounds used for models without a documented temperature range
 const Real no_min_temperature = 0.0;
 const Real no_max_temperature = std::numeric_limits<Real>::max();
-
-/**
- * Mass number of a hydrogen isotope (-)
- * @param isotope the isotope
- */
-inline Real
-isotopeMassNumber(const Isotope isotope)
-{
-  switch (isotope)
-  {
-    case Isotope::H:
-      return 1.0;
-    case Isotope::D:
-      return 2.0;
-    case Isotope::T:
-      return 3.0;
-  }
-  mooseError("Unsupported hydrogen isotope.");
-}
-
-/**
- * Name of a hydrogen isotope, used in messages
- * @param isotope the isotope
- */
-inline std::string
-isotopeName(const Isotope isotope)
-{
-  switch (isotope)
-  {
-    case Isotope::H:
-      return "H";
-    case Isotope::D:
-      return "D";
-    case Isotope::T:
-      return "T";
-  }
-  mooseError("Unsupported hydrogen isotope.");
-}
-
-/**
- * Classical (mass) isotope scaling factor of a diffusivity prefactor, D_requested / D_measured =
- * sqrt(m_measured / m_requested), the ratio predicted by classical rate theory.
- * @param measured the isotope the correlation was measured for
- * @param requested the isotope the diffusivity is requested for
- */
-inline Real
-isotopeScalingFactor(const Isotope measured, const Isotope requested)
-{
-  return std::sqrt(isotopeMassNumber(measured) / isotopeMassNumber(requested));
-}
-
-/**
- * Build the message describing a model used for another isotope than the one it was measured for
- * without isotope scaling.
- * @param object_name name of the material object
- * @param model_name name of the selected model
- * @param measured the isotope the correlation was measured for
- * @param requested the isotope requested by the user
- * @param metadata the model metadata
- * @return the message, or an empty string if the isotopes are the same
- */
-inline std::string
-isotopeMessage(const std::string & object_name,
-               const std::string & model_name,
-               const Isotope measured,
-               const Isotope requested,
-               const ModelMetadata & metadata)
-{
-  if (measured == requested)
-    return "";
-
-  return "In " + object_name + ": model '" + model_name +
-         "' is being used outside its documented validity range because it was measured for "
-         "isotope " +
-         isotopeName(measured) + " but isotope " + isotopeName(requested) +
-         " is requested without isotope scaling. Source: " + metadata.citation + ". " +
-         metadata.validity_note;
-}
 
 /// Arrhenius diffusivity model: D = prefactor * exp(-activation_energy / (R T))
 struct DiffusivityModelData
