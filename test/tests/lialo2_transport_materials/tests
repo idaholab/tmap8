@@ -1,0 +1,162 @@
+[Tests]
+  design = 'TritiumDiffusivityLiAlO2.md'
+  issues = '#523'
+
+  # The diffusivities are of order 1e-17 to 1e-10 m^2/s, below the default abs_zero of CSVDiff,
+  # so abs_zero is lowered for every CSVDiff test so that the values are actually compared.
+
+  [lialo2_diffusivity_okuno1986_csv]
+    type = CSVDiff
+    input = lialo2_three_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986
+                AuxKernels/temperature_1/value=630
+                AuxKernels/temperature_2/value=780
+                AuxKernels/temperature_3/value=930
+                Outputs/file_base=lialo2_diffusivity_okuno1986_out'
+    csvdiff = lialo2_diffusivity_okuno1986_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Okuno1986 gamma-LiAlO$_2$ tritium diffusivity model across its documented temperature range and expose both regular and AD material properties.'
+  []
+
+  [lialo2_diffusivity_bruning1982_csv]
+    type = CSVDiff
+    input = lialo2_three_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Bruning1982
+                AuxKernels/temperature_1/value=878
+                AuxKernels/temperature_2/value=1028
+                AuxKernels/temperature_3/value=1178
+                Outputs/file_base=lialo2_diffusivity_bruning1982_out'
+    csvdiff = lialo2_diffusivity_bruning1982_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Bruning1982 gamma-LiAlO$_2$ tritium diffusivity model across its documented temperature range and expose both regular and AD material properties.'
+  []
+
+  [lialo2_diffusivity_ad_jacobian]
+    type = PetscJacobianTester
+    input = lialo2_ad_property_base.i
+    ratio_tol = 1e-6
+    cli_args = 'Materials/lialo2_property/model=Okuno1986
+                Variables/temperature/initial_condition=800'
+    requirement = 'The system shall propagate automatic-differentiation derivatives with respect to temperature for the gamma-LiAlO$_2$ tritium diffusivity material property.'
+  []
+
+  [lialo2_diffusivity_low_temperature_error]
+    type = RunException
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986 Materials/lialo2_property/validity_action=error AuxKernels/set_temperature/value=629'
+    expect_err = "In lialo2_property: model 'Okuno1986' is being used outside its documented "
+                 "validity range because temperature 629.00 K is outside \[630.00, 930.00\] K"
+    requirement = 'The system shall return a specific error message when a gamma-LiAlO$_2$ tritium diffusivity model is used below its documented temperature range with the error validity action.'
+  []
+
+  [lialo2_diffusivity_high_temperature_error]
+    type = RunException
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Bruning1982 Materials/lialo2_property/validity_action=error AuxKernels/set_temperature/value=1179'
+    expect_err = "In lialo2_property: model 'Bruning1982' is being used outside its documented "
+                 "validity range because temperature 1179.00 K is outside \[878.00, 1178.00\] K"
+    requirement = 'The system shall return a specific error message when a gamma-LiAlO$_2$ tritium diffusivity model is used above its documented temperature range with the error validity action.'
+  []
+
+  [lialo2_diffusivity_out_of_range_warning]
+    type = RunApp
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986 Materials/lialo2_property/validity_action=warning AuxKernels/set_temperature/value=629'
+    expect_out = "TritiumDiffusivityLiAlO2 : In lialo2_property: model 'Okuno1986' is being used "
+                 "outside its documented validity range"
+    requirement = 'The system shall continue the run and report a solution warning when a gamma-LiAlO$_2$ tritium diffusivity model is used outside its documented temperature range with the warning validity action.'
+  []
+
+  [lialo2_diffusivity_out_of_range_ignore]
+    type = RunApp
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986 Materials/lialo2_property/validity_action=ignore AuxKernels/set_temperature/value=629'
+    absent_out = "outside its documented validity range"
+    requirement = 'The system shall not report any message when a gamma-LiAlO$_2$ tritium diffusivity model is used outside its documented temperature range with the ignore validity action.'
+  []
+
+  [lialo2_diffusivity_default_isotope]
+    type = CSVDiff
+    input = lialo2_single_point_property_base.i
+    allow_warnings = true
+    cli_args = 'Materials/lialo2_property/model=Okuno1986
+                Materials/lialo2_property/isotope=""
+                AuxKernels/set_temperature/value=800
+                Outputs/file_base=lialo2_diffusivity_default_isotope_out'
+    csvdiff = lialo2_diffusivity_default_isotope_out.csv
+    abs_zero = 1e-30
+    expect_out = "The 'isotope' parameter is not set, so the diffusivity is computed for isotope T, "
+                 "the isotope model 'Okuno1986' was measured for"
+    requirement = 'The system shall compute a gamma-LiAlO$_2$ diffusivity for the isotope the selected model was measured for, without isotope scaling, and report a warning saying so, when no hydrogen isotope is requested, and reproduce an independently calculated reference point at 800 K.'
+  []
+
+  [lialo2_diffusivity_default_isotope_warning_error]
+    type = RunException
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986 Materials/lialo2_property/isotope=""'
+    expect_err = "The 'isotope' parameter is not set"
+    requirement = 'The system shall report the warning on the default hydrogen isotope of a gamma-LiAlO$_2$ diffusivity as an error when warnings are treated as errors.'
+  []
+
+  [lialo2_diffusivity_isotope_scaling_reference_point]
+    type = CSVDiff
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986
+                Materials/lialo2_property/isotope=H
+                Materials/lialo2_property/validity_action=error
+                AuxKernels/set_temperature/value=800
+                Outputs/file_base=lialo2_diffusivity_isotope_scaling_out'
+    csvdiff = lialo2_diffusivity_isotope_scaling_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall scale the pre-exponential factor of a gamma-LiAlO$_2$ tritium diffusivity model to a requested hydrogen isotope with the classical mass factor by default, without an isotope mismatch with the error validity action, and reproduce an independently calculated reference point at 800 K.'
+  []
+
+  [lialo2_diffusivity_isotope_mismatch_error]
+    type = RunException
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Okuno1986 Materials/lialo2_property/isotope=D Materials/lialo2_property/isotope_scaling=false Materials/lialo2_property/validity_action=error'
+    expect_err = "In lialo2_property: model 'Okuno1986' is being used outside its documented "
+                 "validity range because it was measured for isotope T but isotope D is requested "
+                 "without isotope scaling"
+    requirement = 'The system shall return a specific error message when a gamma-LiAlO$_2$ diffusivity model is used for a hydrogen isotope other than the one it was measured for without isotope scaling with the error validity action.'
+  []
+
+  [lialo2_diffusivity_isotope_mismatch_warning]
+    type = RunApp
+    input = lialo2_single_point_property_base.i
+    allow_warnings = true
+    cli_args = 'Materials/lialo2_property/model=Okuno1986 Materials/lialo2_property/isotope=D Materials/lialo2_property/isotope_scaling=false Materials/lialo2_property/validity_action=warning'
+    expect_out = "it was measured for isotope T but isotope D is requested without isotope scaling"
+    requirement = 'The system shall continue the run and report a warning when a gamma-LiAlO$_2$ diffusivity model is used for a hydrogen isotope other than the one it was measured for without isotope scaling with the warning validity action.'
+  []
+
+  [lialo2_diffusivity_scaled_reference_point]
+    type = CSVDiff
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/model=Bruning1982
+                Materials/lialo2_property/prefactor_scaling=2.0
+                Materials/lialo2_property/activation_energy_scaling=1.1
+                AuxKernels/set_temperature/value=1000
+                Outputs/file_base=lialo2_diffusivity_scaled_reference_point_out'
+    csvdiff = lialo2_diffusivity_scaled_reference_point_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall scale the pre-exponential factor and the activation energy of a gamma-LiAlO$_2$ tritium diffusivity model with user-provided factors and reproduce an independently calculated scaled reference point at 1000 K.'
+  []
+
+  [lialo2_prefactor_scaling_negative_error]
+    type = RunException
+    input = lialo2_single_point_property_base.i
+    cli_args = 'Materials/lialo2_property/prefactor_scaling=-1.0'
+    expect_err = "prefactor_scaling"
+    requirement = 'The system shall return an error when the pre-exponential factor scaling of a gamma-LiAlO$_2$ material is negative.'
+  []
+  [lialo2_figures]
+    type = RunCommand
+    command = 'python3 plot_lialo2_review_models.py'
+    required_python_packages = 'matplotlib numpy'
+    # The script reads the coefficients from the headers of the repository, which are not
+    # available when the tests are relocated
+    capabilities = 'installation_type=in_tree'
+    requirement = 'The system shall generate the figure comparing the gamma-LiAlO$_2$ diffusivity models of the documentation from the coefficients of the implementation.'
+  []
+[]

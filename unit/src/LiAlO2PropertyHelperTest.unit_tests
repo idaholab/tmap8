@@ -1,0 +1,40 @@
+[Tests]
+  design = 'TritiumDiffusivityLiAlO2.md'
+  issues = '#523'
+
+  [option_strings]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.optionStrings
+    requirement = 'The system shall expose the gamma-LiAlO$_2$ diffusivity model and hydrogen isotope options with the names used in input files.'
+  []
+  [model_metadata]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.modelMetadata
+    requirement = 'The system shall store the documented temperature validity range, the measured hydrogen isotope and the bulk or effective kind of each gamma-LiAlO$_2$ tritium diffusivity model.'
+  []
+  [is_in_range]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.isInRange
+    requirement = 'The system shall accept temperatures at the bounds and inside the documented range of each gamma-LiAlO$_2$ diffusivity model, reject temperatures outside it, and describe a rejected temperature in a message naming the object, model, range and source.'
+  []
+  [diffusivity_paper_form]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.diffusivityMatchesPaperForm
+    requirement = 'The system shall compute gamma-LiAlO$_2$ tritium diffusivities that match the correlations of Okuno and Kudo (1986) and Bruning, Guggi and Ihle (1982) evaluated in their published form and units.'
+  []
+  [models_disagree]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.modelsDisagreeByAboutTwoAndAHalfOrders
+    requirement = 'The system shall compute gamma-LiAlO$_2$ tritium diffusivities from the Bruning1982 and Okuno1986 models that differ by a factor of 300 to 1000, about two and a half orders of magnitude, in their common temperature range, as reported in the literature.'
+  []
+  [isotope_scaling]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.isotopeScaling
+    requirement = 'The system shall scale the pre-exponential factor of a gamma-LiAlO$_2$ diffusivity model with the classical isotope mass factor only when isotope scaling is requested, and describe an isotope mismatch in a message naming the measured and requested isotopes.'
+  []
+  [ad_derivative]
+    type = GoogleTest
+    unit_test = LiAlO2PropertyHelperTest.adDerivativeMatchesAnalytic
+    requirement = 'The system shall compute automatic differentiation derivatives of the gamma-LiAlO$_2$ diffusivity with respect to temperature that match the analytic derivative.'
+  []
+[]
