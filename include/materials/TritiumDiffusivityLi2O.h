@@ -8,28 +8,21 @@
 
 #pragma once
 
-#include "ValidatedModelMaterial.h"
+#include "TritiumDiffusivityCeramicBase.h"
 
 #include "Li2OPropertyHelper.h"
 
 /**
- * Computes the tritium diffusivity in Li$_2$O from literature Arrhenius correlations.
- * The diffusivity is provided as both a regular and an AD material property.
+ * Computes the hydrogen isotope diffusivity in Li$_2$O from literature correlations, with
+ * classical isotope scaling enabled by default. The diffusivity is provided as both a regular and
+ * an AD material property. The isotope handling, scaling and validity checks are shared with the
+ * other ceramics in TritiumDiffusivityCeramicBase.
  */
 class TritiumDiffusivityLi2O
-  : public ValidatedModelMaterial<Li2OPropertyHelper::DiffusivityModel,
-                                  Li2OPropertyHelper::DiffusivityModelData>
+  : public TritiumDiffusivityCeramicBase<Li2OPropertyHelper::DiffusivityModel>
 {
 public:
   static InputParameters validParams();
 
   TritiumDiffusivityLi2O(const InputParameters & parameters);
-
-protected:
-  void computeQpProperties() override;
-
-  /// Regular diffusivity material property
-  MaterialProperty<Real> & _diffusivity;
-  /// AD diffusivity material property
-  ADMaterialProperty<Real> & _ad_diffusivity;
 };

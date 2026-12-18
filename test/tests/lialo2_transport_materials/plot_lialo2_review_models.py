@@ -15,8 +15,8 @@ Output (written next to this script, or next to the symbolic link it is run thro
 
 Each curve is drawn only over the documented temperature range of its model. The coefficients and
 temperature ranges are read from include/materials/LiAlO2PropertyHelper.h (the switch statement in
-diffusivityModelData), the unit conversion factor from the same header and the ideal gas constant
-from MOOSE's PhysicalConstants.h, so the figure cannot drift from the C++. Only the plot labels
+diffusivityModelData), the unit conversion factor from include/materials/CeramicDiffusivityHelper.h
+and the ideal gas constant from MOOSE's PhysicalConstants.h, so the figure cannot drift from the C++. Only the plot labels
 and the functional form are defined here; if the header's struct or switch layout change, update
 parse_model_cases accordingly.
 
@@ -39,6 +39,8 @@ import numpy as np
 FIG_DIR = Path(os.path.abspath(__file__)).parent
 REPO_DIR = Path(__file__).resolve().parents[3]
 HELPER_HEADER = REPO_DIR / "include" / "materials" / "LiAlO2PropertyHelper.h"
+# Header defining the unit conversion factor shared by the ceramic diffusivity materials
+SHARED_HEADER = REPO_DIR / "include" / "materials" / "CeramicDiffusivityHelper.h"
 
 
 def moose_constants_header() -> Path:
@@ -259,7 +261,7 @@ def main():
     ideal_gas_constant = parse_constant(moose_constants_header(), "ideal_gas_constant")
     names = {
         "ideal_gas_constant": ideal_gas_constant,
-        "cm2_to_m2": parse_constant(HELPER_HEADER, "cm2_to_m2"),
+        "cm2_to_m2": parse_constant(SHARED_HEADER, "cm2_to_m2"),
     }
     models = parse_model_cases(names)
     if set(models) != set(LABELS):

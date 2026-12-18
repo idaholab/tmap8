@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 """
-Plot the Li$_2$O tritium diffusivity and hydrogen isotope solubility correlations implemented in
+Plot the Li$_2$O hydrogen isotope diffusivity and solubility correlations implemented in
 TMAP8 (TritiumDiffusivityLi2O and TritiumSolubilityLi2O).
 
 Intended use: regenerate the two documentation figures that are included with `!media` in
@@ -31,7 +31,9 @@ lattice parameter of Farley et al. (1991) (Li2OPropertyHelper::li2oAtomDensity).
 """
 
 import ast
+import math
 import operator
+import os
 import re
 from pathlib import Path
 
@@ -43,30 +45,78 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 FIG_DIR = SCRIPT_DIR
 REPO_DIR = SCRIPT_DIR.parents[4]
 HELPER_HEADER = REPO_DIR / "include" / "materials" / "Li2OPropertyHelper.h"
-# Header defining PhysicalConstants::ideal_gas_constant, which Li2OPropertyHelper.h uses through
-# TMAP8PhysicalConstants.h
-CONSTANTS_HEADER = (
-    REPO_DIR
-    / "moose"
-    / "modules"
-    / "misc"
-    / "include"
-    / "utils"
-    / "PhysicalConstants.h"
-)
+# Header defining the unit conversion factor shared by the ceramic diffusivity materials
+SHARED_HEADER = REPO_DIR / "include" / "materials" / "CeramicDiffusivityHelper.h"
+
+
+def moose_constants_header() -> Path:
+    """
+    Header defining PhysicalConstants::ideal_gas_constant, which Li2OPropertyHelper.h uses through
+    TMAP8PhysicalConstants.h: in the MOOSE submodule if it is checked out, otherwise in the
+    MOOSE_DIR the application is built against.
+    """
+    relative = Path("modules") / "misc" / "include" / "utils" / "PhysicalConstants.h"
+    candidates = [REPO_DIR / "moose" / relative]
+    if "MOOSE_DIR" in os.environ:
+        candidates.append(Path(os.environ["MOOSE_DIR"]) / relative)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(
+        "Could not find PhysicalConstants.h in: " + ", ".join(map(str, candidates))
+    )
+
+
+CONSTANTS_HEADER = moose_constants_header()
 # Header defining PhysicalConstants::atm_to_Pa
 TMAP8_CONSTANTS_HEADER = REPO_DIR / "include" / "utils" / "TMAP8PhysicalConstants.h"
 
 # Plot labels, keyed by the model names used in Li2OPropertyHelper.h
 DIFFUSIVITY_LABELS = {
-    "Ohira1989": "Ohira1989, unirradiated single crystal",
-    "Tanifuji1987": "Tanifuji1987, neutron-irradiated single crystal",
-    "Kurasawa1991": "Kurasawa1991, in-situ single crystal",
-    "Terai1988Grain": "Terai1988Grain, neutron-irradiated polycrystal grain",
-    "Terai1988GrainBoundary": (
-        "Terai1988GrainBoundary, neutron-irradiated polycrystal grain boundary"
-    ),
+    "Ohira1989": "Ohira1989, unirradiated",
+    "Tanifuji1987": "Tanifuji1987, neutron-irradiated",
+    "Kurasawa1991": "Kurasawa1991, in-situ",
+    "Bruning1982": "Bruning1982, neutron-irradiated spheres",
+    "Billone1992": "Billone1992, TIARA fit of single-crystal data",
+    "Kudo1985Fluence5e15": r"Kudo1985Fluence5e15, powder, $5.4 \times 10^{15}$ n/cm$^2$",
+    "Kudo1985Fluence8e16": r"Kudo1985Fluence8e16, powder, $8.1 \times 10^{16}$ n/cm$^2$",
+    "Kudo1985Fluence9e17": r"Kudo1985Fluence9e17, powder, $8.9 \times 10^{17}$ n/cm$^2$",
+    "Kudo1985Pellet": r"Kudo1985Pellet, sintered pellet, $5.4 \times 10^{15}$ n/cm$^2$",
+    "Terai1988Grain": "Terai1988Grain, irradiated polycrystal grain",
+    "Terai1988GrainBoundary": "Terai1988GrainBoundary, irradiated polycrystal",
+    "Katsuta1983Hydrogen": "Katsuta1983Hydrogen, protium, sintered pellet",
+    "Katsuta1983Deuterium": "Katsuta1983Deuterium, deuterium, sintered pellet",
 }
+
+# The diffusivity figure has one panel per kind of specimen, so that each panel has few curves:
+# (title, models in the order of their colors).
+DIFFUSIVITY_PANELS = [
+    (
+        "Single crystals",
+        ["Ohira1989", "Tanifuji1987", "Kurasawa1991", "Bruning1982", "Billone1992"],
+    ),
+    (
+        "Irradiated crystal powder and sintered pellet (Kudo and Okuno, 1985)",
+        [
+            "Kudo1985Fluence5e15",
+            "Kudo1985Fluence8e16",
+            "Kudo1985Fluence9e17",
+            "Kudo1985Pellet",
+        ],
+    ),
+    (
+        "Sintered polycrystals",
+        [
+            "Terai1988Grain",
+            "Terai1988GrainBoundary",
+            "Katsuta1983Hydrogen",
+            "Katsuta1983Deuterium",
+        ],
+    ),
+]
+
+# Line style per kind of diffusivity (CeramicDiffusivity::DiffusivityKind)
+KIND_LINE_STYLES = {"bulk": "-", "effective": "--", "grain_boundary": ":"}
 
 SOLUBILITY_LABELS = {
     "Ohira1989Tritium": "Ohira1989Tritium, tritium in unirradiated single crystal",
@@ -74,23 +124,36 @@ SOLUBILITY_LABELS = {
 }
 
 
-def evaluate_number(expression: str) -> float:
-    """Evaluate a C++ numeric literal or simple arithmetic such as `450.0 + 273.15`."""
+def evaluate_number(expression: str, names: dict | None = None) -> float:
+    """
+    Evaluate a C++ numeric expression such as `450.0 + 273.15`, `std::exp(-5.93) * cm2_to_m2` or
+    `std::pow(10.0, -4.4) * cm2_to_m2`, with optional named constants.
+    """
+    names = names or {}
 
     def visit(node):
         if isinstance(node, ast.Expression):
             return visit(node.body)
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return float(node.value)
+        if isinstance(node, ast.Name) and node.id in names:
+            return float(names[node.id])
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
             value = visit(node.operand)
             return -value if isinstance(node.op, ast.USub) else value
         if isinstance(node, ast.BinOp) and type(node.op) in _OPERATORS:
             return _OPERATORS[type(node.op)](visit(node.left), visit(node.right))
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in _FUNCTIONS
+        ):
+            return _FUNCTIONS[node.func.id](*[visit(arg) for arg in node.args])
         raise ValueError(
             f"Unsupported expression in {HELPER_HEADER.name}: {expression!r}"
         )
 
+    expression = expression.replace("std::", "").replace("PhysicalConstants::", "")
     return visit(ast.parse(expression.strip(), mode="eval"))
 
 
@@ -100,6 +163,7 @@ _OPERATORS = {
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
 }
+_FUNCTIONS = {"exp": math.exp, "pow": math.pow}
 
 
 def parse_constant(header: Path, name: str) -> float:
@@ -110,42 +174,108 @@ def parse_constant(header: Path, name: str) -> float:
     return evaluate_number(match.group(1))
 
 
-def parse_helper_header(header: Path):
-    """
-    Read the model coefficients and temperature ranges from Li2OPropertyHelper.h.
+def split_top_level(text: str) -> list:
+    """Split on commas that are outside parentheses, braces and string literals."""
+    parts, depth, current, in_string, escaped = [], 0, [], False, False
+    for char in text:
+        if in_string:
+            current.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "({":
+            depth += 1
+        elif char in ")}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            parts.append("".join(current).strip())
+            current = []
+            continue
+        current.append(char)
+    if "".join(current).strip():
+        parts.append("".join(current).strip())
+    return parts
 
-    Each model is a `case <Enum>::<Name>: return {{citation, min_T, max_T, note}, c1, c2};` entry
-    in diffusivityModelData / publishedSolubilityFit. The string literals are dropped and the
-    remaining numbers are, in order: min_T, max_T, then the two model coefficients.
+
+def match_bracket(text: str, start: int) -> int:
     """
-    text = header.read_text()
-    models = {"Diffusivity": {}, "Solubility": {}}
-    pattern = re.compile(
-        r"case\s+(Diffusivity|Solubility)Model::(\w+)\s*:\s*return\s*\{(.*?)\};",
-        re.DOTALL,
-    )
-    for kind, name, body in pattern.findall(text):
-        body = re.sub(
-            r'"(?:[^"\\]|\\.)*"', "", body
-        )  # drop (concatenated) string literals
-        numbers = [
-            evaluate_number(item)
-            for item in body.replace("{", "").replace("}", "").split(",")
-            if item.strip()
-        ]
-        if len(numbers) != 4:
-            raise ValueError(
-                f"Expected 4 numbers for {kind}Model::{name} in {header.name}, got {numbers}"
-            )
-        models[kind][name] = numbers
-    return models["Diffusivity"], models["Solubility"]
+    Return the index of the bracket closing the parenthesis or brace at `start`, ignoring string
+    literals.
+    """
+    depth, in_string, escaped = 0, False, False
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "({":
+            depth += 1
+        elif char in ")}":
+            depth -= 1
+            if depth == 0:
+                return index
+    raise ValueError(f"Unbalanced brackets in {HELPER_HEADER.name}")
+
+
+def parse_model_cases(header: Path, function: str, enum: str, names: dict) -> dict:
+    """
+    Read the `case <enum>::<Name>: return {{citation, min_T, max_T, note}, field, ...};` entries of
+    the switch statement of `function` in a C++ header. Returns {model name: (min_T, max_T, [other
+    fields as strings])}.
+    """
+    text = re.sub(r"/\*.*?\*/", "", header.read_text(), flags=re.S)
+    text = re.sub(r"//[^\n]*", "", text)
+    start = text.index(f"{function}(")
+    body = text[start : text.index("mooseError(", start)]
+
+    models = {}
+    for chunk in re.split(rf"\bcase\s+{enum}::", body)[1:]:
+        name = chunk.split(":", 1)[0].strip()
+        open_brace = re.search(r"\breturn\s*\{", chunk).end() - 1
+        close_brace = match_bracket(chunk, open_brace)
+        fields = split_top_level(chunk[open_brace + 1 : close_brace])
+        metadata = split_top_level(fields[0].strip()[1:-1])
+        models[name] = (
+            evaluate_number(metadata[1], names),
+            evaluate_number(metadata[2], names),
+            fields[1:],
+        )
+    return models
 
 
 def build_models():
-    """Combine the numbers parsed from the C++ header with the plot labels defined here."""
-    diffusivity, solubility = parse_helper_header(HELPER_HEADER)
-    if set(diffusivity) != set(DIFFUSIVITY_LABELS) or set(solubility) != set(
-        SOLUBILITY_LABELS
+    """
+    Combine the coefficients parsed from the C++ header with the plot labels defined here.
+
+    Each diffusivity model returns `{metadata, prefactor, activation_energy, Isotope::X,
+    DiffusivityKind::Y}` in diffusivityModelData, and each solubility model `{metadata, a, b}` in
+    publishedSolubilityFit.
+    """
+    names = {"ideal_gas_constant": R, "cm2_to_m2": CM2_TO_M2}
+    diffusivity = parse_model_cases(
+        HELPER_HEADER, "diffusivityModelData", "DiffusivityModel", names
+    )
+    solubility = parse_model_cases(
+        HELPER_HEADER, "publishedSolubilityFit", "SolubilityModel", names
+    )
+    panel_models = [name for _, models in DIFFUSIVITY_PANELS for name in models]
+    if (
+        set(diffusivity) != set(DIFFUSIVITY_LABELS)
+        or sorted(panel_models) != sorted(DIFFUSIVITY_LABELS)
+        or set(solubility) != set(SOLUBILITY_LABELS)
     ):
         raise ValueError(
             f"Models in {HELPER_HEADER.name} do not match the labels in this script: "
@@ -154,26 +284,29 @@ def build_models():
     diffusivity_models = {
         name: {
             "temp_range_k": (t_min, t_max),
-            "prefactor_m2_s": prefactor,
-            "activation_j_mol": activation,
+            "prefactor_m2_s": evaluate_number(fields[0], names),
+            "activation_j_mol": evaluate_number(fields[1], names),
+            "isotope": fields[2].split("::")[-1],
+            "kind": fields[3].split("::")[-1],
             "label": DIFFUSIVITY_LABELS[name],
         }
-        for name, (t_min, t_max, prefactor, activation) in diffusivity.items()
+        for name, (t_min, t_max, fields) in diffusivity.items()
     }
     solubility_models = {
         name: {
             "temp_range_k": (t_min, t_max),
-            "a": a,
-            "b": b,
+            "a": evaluate_number(fields[0], names),
+            "b": evaluate_number(fields[1], names),
             "label": SOLUBILITY_LABELS[name],
         }
-        for name, (t_min, t_max, a, b) in solubility.items()
+        for name, (t_min, t_max, fields) in solubility.items()
     }
     return diffusivity_models, solubility_models
 
 
 R = parse_constant(CONSTANTS_HEADER, "ideal_gas_constant")  # J/mol/K
 ATM_TO_PA = parse_constant(TMAP8_CONSTANTS_HEADER, "atm_to_Pa")  # Pa/atm
+CM2_TO_M2 = parse_constant(SHARED_HEADER, "cm2_to_m2")  # m^2/cm^2
 # Temperature-dependent lattice parameter a_0(T) = intercept + slope * T (m) of anti-fluorite Li2O
 LI2O_LATTICE_INTERCEPT = parse_constant(
     HELPER_HEADER, "li2o_lattice_parameter_intercept"
@@ -272,46 +405,46 @@ def order_legend_by_reference_y(line_info, reference_temperature_k: float):
 
 
 def plot_diffusivity():
-    fig = plt.figure(figsize=[6.5, 7.0])
-    gs = gridspec.GridSpec(1, 1)
-    ax = fig.add_subplot(gs[0])
-    line_info = []
-
-    for model in DIFFUSIVITY_MODELS.values():
-        t_min, t_max = model["temp_range_k"]
-        temperature = np.linspace(t_min, t_max, 250)
-        inverse_temperature = inverse_temperature_axis(temperature)
-        diffusivity = diffusivity_m2_s(
-            model["prefactor_m2_s"], model["activation_j_mol"], temperature
-        )
-        (line,) = ax.plot(
-            inverse_temperature, diffusivity, linewidth=2.0, label=model["label"]
-        )
-        line_info.append(
-            {
-                "handle": line,
-                "label": model["label"],
-                "temperature_k": temperature,
-                "y_values": diffusivity,
-            }
-        )
-
-    ax.set_yscale("log")
-    apply_axes_style(
-        ax,
-        r"1000 / Temperature (K$^{-1}$)",
-        r"$D$ (m$^2$/s)",
+    """One panel per kind of specimen, sharing the axes; line style by kind of diffusivity."""
+    fig, axes = plt.subplots(
+        len(DIFFUSIVITY_PANELS), 1, figsize=[6.5, 16.0], sharex=True, sharey=True
     )
-    add_temperature_top_axis(ax, [600.0, 700.0, 800.0, 900.0, 1000.0])
-    handles, labels = order_legend_by_reference_y(line_info, 700.0)
-    ax.legend(
-        handles,
-        labels,
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.15),
-        borderaxespad=0.0,
-        ncol=1,
-    )
+    colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
+
+    for index, (ax, (title, names)) in enumerate(zip(axes, DIFFUSIVITY_PANELS)):
+        for color, name in zip(colors, names):
+            model = DIFFUSIVITY_MODELS[name]
+            t_min, t_max = model["temp_range_k"]
+            temperature = np.linspace(t_min, t_max, 250)
+            diffusivity = diffusivity_m2_s(
+                model["prefactor_m2_s"], model["activation_j_mol"], temperature
+            )
+            ax.plot(
+                inverse_temperature_axis(temperature),
+                diffusivity,
+                KIND_LINE_STYLES[model["kind"]],
+                color=color,
+                linewidth=2.0,
+                label=f"{model['label']} ({model['kind'].replace('_', ' ')}, "
+                f"{model['isotope']})",
+            )
+        ax.set_yscale("log")
+        apply_axes_style(ax, "", r"$D$ (m$^2$/s)")
+        # Legend below the panel, clear of the curves and, for the last panel, of the x axis label
+        last_panel = index == len(DIFFUSIVITY_PANELS) - 1
+        legend = ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.14 if last_panel else -0.03),
+            fontsize=8,
+            title=title,
+            title_fontsize=9,
+            alignment="left",
+            ncol=1,
+        )
+        legend.get_title().set_fontweight("bold")
+
+    axes[-1].set_xlabel(r"1000 / Temperature (K$^{-1}$)")
+    add_temperature_top_axis(axes[0], [600.0, 700.0, 800.0, 900.0, 1000.0, 1150.0])
     fig.tight_layout()
     fig.savefig(FIG_DIR / "li2o_diffusivity_models.png", dpi=300, bbox_inches="tight")
     plt.close(fig)

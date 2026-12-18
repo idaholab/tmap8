@@ -14,6 +14,7 @@
 #include "ADReal.h"
 
 #include <cmath>
+#include <functional>
 #include <utility>
 #include <vector>
 
@@ -28,7 +29,15 @@ const std::vector<DiffusivityModel> all_diffusivity_models = {
     DiffusivityModel::Tanifuji1987,
     DiffusivityModel::Kurasawa1991,
     DiffusivityModel::Terai1988Grain,
-    DiffusivityModel::Terai1988GrainBoundary};
+    DiffusivityModel::Terai1988GrainBoundary,
+    DiffusivityModel::Bruning1982,
+    DiffusivityModel::Billone1992,
+    DiffusivityModel::Kudo1985Fluence5e15,
+    DiffusivityModel::Kudo1985Fluence8e16,
+    DiffusivityModel::Kudo1985Fluence9e17,
+    DiffusivityModel::Kudo1985Pellet,
+    DiffusivityModel::Katsuta1983Hydrogen,
+    DiffusivityModel::Katsuta1983Deuterium};
 
 /// All solubility models, so that tests loop over every model
 const std::vector<SolubilityModel> all_solubility_models = {SolubilityModel::Ohira1989Tritium,
@@ -46,7 +55,9 @@ relativeError(const Real value, const Real reference)
 TEST(Li2OPropertyHelperTest, optionStrings)
 {
   EXPECT_EQ(getDiffusivityModelOptions(),
-            "Ohira1989 Tanifuji1987 Kurasawa1991 Terai1988Grain Terai1988GrainBoundary");
+            "Ohira1989 Tanifuji1987 Kurasawa1991 Terai1988Grain Terai1988GrainBoundary Bruning1982 "
+            "Billone1992 Kudo1985Fluence5e15 Kudo1985Fluence8e16 Kudo1985Fluence9e17 "
+            "Kudo1985Pellet Katsuta1983Hydrogen Katsuta1983Deuterium");
   EXPECT_EQ(getSolubilityModelOptions(), "Ohira1989Tritium Ohira1989Hydrogen");
   EXPECT_EQ(ModelValidity::getValidityActionOptions(), "ignore warning error");
 }
@@ -65,6 +76,109 @@ TEST(Li2OPropertyHelperTest, diffusivityRanges)
   check(DiffusivityModel::Kurasawa1991, 723.15, 1093.15);
   check(DiffusivityModel::Terai1988Grain, 633.15, 873.15);
   check(DiffusivityModel::Terai1988GrainBoundary, 633.15, 873.15);
+  check(DiffusivityModel::Bruning1982, 850.0, 1150.0);
+  check(DiffusivityModel::Billone1992, 573.15, 1173.15);
+  check(DiffusivityModel::Kudo1985Fluence5e15, 580.0, 670.0);
+  check(DiffusivityModel::Kudo1985Fluence8e16, 590.0, 680.0);
+  check(DiffusivityModel::Kudo1985Fluence9e17, 570.0, 680.0);
+  check(DiffusivityModel::Kudo1985Pellet, 570.0, 690.0);
+  check(DiffusivityModel::Katsuta1983Hydrogen, 850.0, 1060.0);
+  check(DiffusivityModel::Katsuta1983Deuterium, 850.0, 1030.0);
+}
+
+/// The isotope each diffusivity model was measured for and what kind of diffusivity it is
+TEST(Li2OPropertyHelperTest, diffusivityIsotopeAndKind)
+{
+  const auto check =
+      [](const DiffusivityModel model, const Isotope isotope, const DiffusivityKind kind)
+  {
+    const auto data = diffusivityModelData(model);
+    EXPECT_EQ(data.isotope, isotope) << data.metadata.validity_note;
+    EXPECT_EQ(diffusivityKindName(data.kind), diffusivityKindName(kind))
+        << data.metadata.validity_note;
+  };
+  check(DiffusivityModel::Ohira1989, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Tanifuji1987, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Kurasawa1991, Isotope::T, DiffusivityKind::effective);
+  check(DiffusivityModel::Terai1988Grain, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Terai1988GrainBoundary, Isotope::T, DiffusivityKind::grain_boundary);
+  check(DiffusivityModel::Bruning1982, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Billone1992, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Kudo1985Fluence5e15, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Kudo1985Fluence8e16, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Kudo1985Fluence9e17, Isotope::T, DiffusivityKind::bulk);
+  check(DiffusivityModel::Kudo1985Pellet, Isotope::T, DiffusivityKind::effective);
+  check(DiffusivityModel::Katsuta1983Hydrogen, Isotope::H, DiffusivityKind::bulk);
+  check(DiffusivityModel::Katsuta1983Deuterium, Isotope::D, DiffusivityKind::bulk);
+}
+
+/// The new diffusivities must equal the correlations written out below in the units and form of
+/// each paper, independently of the coefficients and unit conversions of the helper
+TEST(Li2OPropertyHelperTest, diffusivityMatchesPaperForm)
+{
+  const Real r = 8.31446261815324; // J/mol/K
+  struct Published
+  {
+    DiffusivityModel model;
+    std::function<Real(Real)> diffusivity; // m^2/s as a function of T in K
+  };
+  const std::vector<Published> published = {
+      // Bruning et al. (1982), eq. (4): ln(D [cm^2/s]) = -5.93 - 9.83e3 / T
+      {DiffusivityModel::Bruning1982,
+       [](const Real t) { return std::exp(-5.93 - 9.83e3 / t) * 1e-4; }},
+      // Billone et al. (1992), eq. (1): D = 4.03e-2 exp(-95.1 kJ/mol / (R T)) cm^2/s
+      {DiffusivityModel::Billone1992,
+       [r](const Real t) { return 4.03e-2 * std::exp(-95.1e3 / (r * t)) * 1e-4; }},
+      // Kudo and Okuno (1985), table 3: log10(D_0 [cm^2/s]) and Q (kJ/mol)
+      {DiffusivityModel::Kudo1985Fluence5e15,
+       [r](const Real t)
+       { return std::pow(10.0, -4.4 - 71.6e3 / (r * t * std::log(10.0))) * 1e-4; }},
+      {DiffusivityModel::Kudo1985Fluence8e16,
+       [r](const Real t)
+       { return std::pow(10.0, -4.1 - 77.4e3 / (r * t * std::log(10.0))) * 1e-4; }},
+      {DiffusivityModel::Kudo1985Fluence9e17,
+       [r](const Real t)
+       { return std::pow(10.0, -3.9 - 81.1e3 / (r * t * std::log(10.0))) * 1e-4; }},
+      {DiffusivityModel::Kudo1985Pellet,
+       [r](const Real t)
+       { return std::pow(10.0, 1.6 - 154.1e3 / (r * t * std::log(10.0))) * 1e-4; }},
+      // Katsuta et al. (1983), fig. 5, in m^2/s: 34 kJ/mol (H) and 40 kJ/mol (D)
+      {DiffusivityModel::Katsuta1983Hydrogen,
+       [r](const Real t) { return 6.6e-14 * std::exp(-34.0e3 / (r * t)); }},
+      {DiffusivityModel::Katsuta1983Deuterium,
+       [r](const Real t) { return 1.08e-13 * std::exp(-40.0e3 / (r * t)); }}};
+
+  for (const auto & fit : published)
+  {
+    const auto data = diffusivityModelData(fit.model);
+    for (int i = 0; i <= 10; ++i)
+    {
+      const Real t = data.metadata.min_temperature +
+                     (data.metadata.max_temperature - data.metadata.min_temperature) * i / 10.0;
+      EXPECT_LT(relativeError(computeDiffusivity(data, t), fit.diffusivity(t)), 1e-12)
+          << data.metadata.validity_note << " T = " << t;
+    }
+  }
+}
+
+/// Classical isotope scaling of a Li2O diffusivity: protium from a tritium model is sqrt(3) times
+/// faster, tritium from a protium model sqrt(3) times slower, and without scaling the data is the
+/// published one
+TEST(Li2OPropertyHelperTest, isotopeScaling)
+{
+  const auto ohira = diffusivityModelData(DiffusivityModel::Ohira1989);
+  const auto ohira_h = CeramicDiffusivity::dataForIsotope(ohira, Isotope::H, true);
+  EXPECT_LT(relativeError(ohira_h.prefactor, 1.2e-11 * std::sqrt(3.0)), 1e-14);
+  EXPECT_EQ(ohira_h.isotope, Isotope::H);
+  EXPECT_DOUBLE_EQ(ohira_h.activation_energy, ohira.activation_energy);
+
+  const auto katsuta = diffusivityModelData(DiffusivityModel::Katsuta1983Hydrogen);
+  const auto katsuta_t = CeramicDiffusivity::dataForIsotope(katsuta, Isotope::T, true);
+  EXPECT_LT(relativeError(katsuta_t.prefactor, 6.6e-14 / std::sqrt(3.0)), 1e-14);
+
+  const auto unscaled = CeramicDiffusivity::dataForIsotope(katsuta, Isotope::T, false);
+  EXPECT_DOUBLE_EQ(unscaled.prefactor, katsuta.prefactor);
+  EXPECT_EQ(unscaled.isotope, Isotope::H);
 }
 
 /// The documented validity ranges (K) of the solubility models

@@ -1,11 +1,12 @@
 [Tests]
   design = 'TritiumDiffusivityLi2O.md TritiumSolubilityLi2O.md'
-  issues = '#419 #455'
+  issues = '#419 #455 #523'
 
   [li2o_diffusivity_ohira1989_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Ohira1989
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/model=Ohira1989
                 AuxKernels/temperature_1/value=600
                 AuxKernels/temperature_2/value=650
                 AuxKernels/temperature_3/value=711
@@ -18,7 +19,8 @@
   [li2o_diffusivity_tanifuji1987_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Tanifuji1987
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/model=Tanifuji1987
                 AuxKernels/temperature_1/value=573
                 AuxKernels/temperature_2/value=750
                 AuxKernels/temperature_3/value=950
@@ -31,7 +33,8 @@
   [li2o_diffusivity_kurasawa1991_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Kurasawa1991
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/model=Kurasawa1991
                 AuxKernels/temperature_1/value=723.15
                 AuxKernels/temperature_2/value=900
                 AuxKernels/temperature_3/value=1093.15
@@ -44,7 +47,8 @@
   [li2o_diffusivity_terai1988grain_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Terai1988Grain
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/model=Terai1988Grain
                 AuxKernels/temperature_1/value=633.15
                 AuxKernels/temperature_2/value=753.15
                 AuxKernels/temperature_3/value=873.15
@@ -57,7 +61,8 @@
   [li2o_diffusivity_terai1988grainboundary_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Terai1988GrainBoundary
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/model=Terai1988GrainBoundary
                 AuxKernels/temperature_1/value=633.15
                 AuxKernels/temperature_2/value=753.15
                 AuxKernels/temperature_3/value=873.15
@@ -96,7 +101,8 @@
     type = PetscJacobianTester
     input = li2o_ad_property_base.i
     ratio_tol = 1e-6
-    cli_args = 'Materials/li2o_property/type=TritiumDiffusivityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumDiffusivityLi2O
                 Materials/li2o_property/model=Ohira1989
                 Variables/temperature/initial_condition=650'
     requirement = 'The system shall propagate automatic-differentiation derivatives for the Ohira1989 Li$_2$O tritium diffusivity material property.'
@@ -115,23 +121,25 @@
   [li2o_diffusivity_ohira_low_error]
     type = RunException
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Ohira1989 Materials/li2o_property/validity_action=error AuxKernels/set_temperature/value=599'
-    expect_err = "In li2o_property: model 'Ohira1989' is being used outside its documented validity range because temperature 599"
+    cli_args = 'Materials/li2o_property/isotope=T Materials/li2o_property/model=Ohira1989 Materials/li2o_property/validity_action=error AuxKernels/set_temperature/value=599'
+    expect_err = "In li2o_property: model 'Ohira1989' is being used outside its documented validity "
+                 "range because temperature 599"
     requirement = 'The system shall return a specific error message when the Ohira1989 Li$_2$O tritium diffusivity model is used below its documented temperature range.'
   []
 
   [li2o_diffusivity_out_of_range_warning]
     type = RunApp
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Ohira1989 Materials/li2o_property/validity_action=warning AuxKernels/set_temperature/value=599'
-    expect_out = "TritiumDiffusivityLi2O : In li2o_property: model 'Ohira1989' is being used outside its documented validity range"
+    cli_args = 'Materials/li2o_property/isotope=T Materials/li2o_property/model=Ohira1989 Materials/li2o_property/validity_action=warning AuxKernels/set_temperature/value=599'
+    expect_out = "TritiumDiffusivityLi2O : In li2o_property: model 'Ohira1989' is being used outside "
+                 "its documented validity range"
     requirement = 'The system shall continue the run and report a solution warning when the Ohira1989 Li$_2$O tritium diffusivity model is used outside its documented temperature range with the warning validity action.'
   []
 
   [li2o_diffusivity_out_of_range_ignore]
     type = RunApp
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/model=Ohira1989 Materials/li2o_property/validity_action=ignore AuxKernels/set_temperature/value=599'
+    cli_args = 'Materials/li2o_property/isotope=T Materials/li2o_property/model=Ohira1989 Materials/li2o_property/validity_action=ignore AuxKernels/set_temperature/value=599'
     absent_out = "outside its documented validity range"
     requirement = 'The system shall not report any message when the Ohira1989 Li$_2$O tritium diffusivity model is used outside its documented temperature range with the ignore validity action.'
   []
@@ -140,7 +148,8 @@
     type = RunApp
     input = li2o_single_point_property_base.i
     cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Ohira1989Tritium Materials/li2o_property/validity_action=warning AuxKernels/set_temperature/value=500'
-    expect_out = "TritiumSolubilityLi2O : In li2o_property: model 'Ohira1989Tritium' is being used outside its documented validity range"
+    expect_out = "TritiumSolubilityLi2O : In li2o_property: model 'Ohira1989Tritium' is being used "
+                 "outside its documented validity range"
     requirement = 'The system shall continue the run and report a solution warning when the Ohira1989Tritium Li$_2$O tritium solubility model is used outside its documented temperature range with the warning validity action.'
   []
 
@@ -155,7 +164,8 @@
   [li2o_diffusivity_scaled_reference_point]
     type = CSVDiff
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumDiffusivityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumDiffusivityLi2O
                 Materials/li2o_property/model=Ohira1989
                 Materials/li2o_property/prefactor_scaling=2.0
                 Materials/li2o_property/activation_energy_scaling=1.1
@@ -190,7 +200,8 @@
   [li2o_diffusivity_negative_activation_energy_scaling]
     type = CSVDiff
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumDiffusivityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumDiffusivityLi2O
                 Materials/li2o_property/model=Ohira1989
                 Materials/li2o_property/activation_energy_scaling=-0.5
                 AuxKernels/set_temperature/value=650
@@ -209,5 +220,183 @@
                 Outputs/file_base=li2o_solubility_zero_prefactor_scaling_out'
     csvdiff = li2o_solubility_zero_prefactor_scaling_out.csv
     requirement = 'The system shall accept a pre-exponential factor scaling of zero for a Li$_2$O material, which sets the property to zero.'
+  []
+
+  [li2o_diffusivity_bruning1982_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Bruning1982
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=850
+                AuxKernels/temperature_2/value=1000
+                AuxKernels/temperature_3/value=1150
+                Outputs/file_base=li2o_diffusivity_bruning1982_out'
+    csvdiff = li2o_diffusivity_bruning1982_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Bruning1982 Li$_2$O single-crystal sphere diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_billone1992_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Billone1992
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=573.15
+                AuxKernels/temperature_2/value=873.15
+                AuxKernels/temperature_3/value=1173.15
+                Outputs/file_base=li2o_diffusivity_billone1992_out'
+    csvdiff = li2o_diffusivity_billone1992_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Billone1992 Li$_2$O TIARA single-crystal best-fit diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_kudo1985fluence5e15_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Kudo1985Fluence5e15
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=580
+                AuxKernels/temperature_2/value=625
+                AuxKernels/temperature_3/value=670
+                Outputs/file_base=li2o_diffusivity_kudo1985fluence5e15_out'
+    csvdiff = li2o_diffusivity_kudo1985fluence5e15_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Kudo1985Fluence5e15 Li$_2$O 5.4e15 neutrons/cm$^2$ powder diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_kudo1985fluence8e16_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Kudo1985Fluence8e16
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=590
+                AuxKernels/temperature_2/value=635
+                AuxKernels/temperature_3/value=680
+                Outputs/file_base=li2o_diffusivity_kudo1985fluence8e16_out'
+    csvdiff = li2o_diffusivity_kudo1985fluence8e16_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Kudo1985Fluence8e16 Li$_2$O 8.1e16 neutrons/cm$^2$ powder diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_kudo1985fluence9e17_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Kudo1985Fluence9e17
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=570
+                AuxKernels/temperature_2/value=625
+                AuxKernels/temperature_3/value=680
+                Outputs/file_base=li2o_diffusivity_kudo1985fluence9e17_out'
+    csvdiff = li2o_diffusivity_kudo1985fluence9e17_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Kudo1985Fluence9e17 Li$_2$O 8.9e17 neutrons/cm$^2$ powder diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_kudo1985pellet_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Kudo1985Pellet
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=570
+                AuxKernels/temperature_2/value=630
+                AuxKernels/temperature_3/value=690
+                Outputs/file_base=li2o_diffusivity_kudo1985pellet_out'
+    csvdiff = li2o_diffusivity_kudo1985pellet_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Kudo1985Pellet Li$_2$O sintered pellet effective diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_katsuta1983hydrogen_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Katsuta1983Hydrogen
+                Materials/li2o_property/isotope=H
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=850
+                AuxKernels/temperature_2/value=955
+                AuxKernels/temperature_3/value=1060
+                Outputs/file_base=li2o_diffusivity_katsuta1983hydrogen_out'
+    csvdiff = li2o_diffusivity_katsuta1983hydrogen_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Katsuta1983Hydrogen Li$_2$O sintered pellet protium diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_katsuta1983deuterium_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Katsuta1983Deuterium
+                Materials/li2o_property/isotope=D
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=850
+                AuxKernels/temperature_2/value=940
+                AuxKernels/temperature_3/value=1030
+                Outputs/file_base=li2o_diffusivity_katsuta1983deuterium_out'
+    csvdiff = li2o_diffusivity_katsuta1983deuterium_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the Katsuta1983Deuterium Li$_2$O sintered pellet deuterium diffusivity model for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_diffusivity_hydrogen_scaling_reference_point]
+    type = CSVDiff
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Ohira1989
+                Materials/li2o_property/isotope=H
+                Materials/li2o_property/validity_action=error
+                AuxKernels/set_temperature/value=650
+                Outputs/file_base=li2o_diffusivity_hydrogen_scaling_out'
+    csvdiff = li2o_diffusivity_hydrogen_scaling_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the protium diffusivity in Li$_2$O from a tritium diffusivity model by scaling its pre-exponential factor with the classical mass factor by default, without an isotope mismatch with the error validity action, and reproduce an independently calculated reference point at 650 K.'
+  []
+
+  [li2o_diffusivity_katsuta_tritium_scaling_reference_point]
+    type = CSVDiff
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Katsuta1983Hydrogen
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/set_temperature/value=950
+                Outputs/file_base=li2o_diffusivity_katsuta_tritium_scaling_out'
+    csvdiff = li2o_diffusivity_katsuta_tritium_scaling_out.csv
+    abs_zero = 1e-30
+    requirement = 'The system shall compute the tritium diffusivity in Li$_2$O from a protium diffusivity model by scaling its pre-exponential factor with the classical mass factor, and reproduce an independently calculated reference point at 950 K.'
+  []
+
+  [li2o_diffusivity_default_isotope]
+    type = CSVDiff
+    input = li2o_single_point_property_base.i
+    allow_warnings = true
+    cli_args = 'Materials/li2o_property/model=Katsuta1983Hydrogen
+                AuxKernels/set_temperature/value=950
+                Outputs/file_base=li2o_diffusivity_default_isotope_out'
+    csvdiff = li2o_diffusivity_default_isotope_out.csv
+    abs_zero = 1e-30
+    expect_out = "The 'isotope' parameter is not set, so the diffusivity is computed for isotope H, "
+                 "the isotope model 'Katsuta1983Hydrogen' was measured for"
+    requirement = 'The system shall compute a Li$_2$O diffusivity for the isotope the selected model was measured for, without isotope scaling, and report a warning saying so, when no hydrogen isotope is requested, and reproduce an independently calculated reference point at 950 K.'
+  []
+
+  [li2o_diffusivity_default_isotope_warning_error]
+    type = RunException
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Ohira1989'
+    expect_err = "The 'isotope' parameter is not set, so the diffusivity is computed for isotope T"
+    requirement = 'The system shall report the warning on the default hydrogen isotope of a Li$_2$O diffusivity as an error when warnings are treated as errors.'
+  []
+
+  [li2o_diffusivity_isotope_mismatch_error]
+    type = RunException
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/model=Katsuta1983Deuterium Materials/li2o_property/isotope=H Materials/li2o_property/isotope_scaling=false Materials/li2o_property/validity_action=error AuxKernels/set_temperature/value=950'
+    expect_err = "In li2o_property: model 'Katsuta1983Deuterium' is being used outside its "
+                 "documented validity range because it was measured for isotope D but isotope H is "
+                 "requested without isotope scaling"
+    requirement = 'The system shall return a specific error message when a Li$_2$O diffusivity model is used for a hydrogen isotope other than the one it was measured for without isotope scaling with the error validity action.'
   []
 []
