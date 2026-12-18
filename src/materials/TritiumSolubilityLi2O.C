@@ -25,6 +25,13 @@ TritiumSolubilityLi2O::validParams()
       "model",
       MooseEnum(Li2OPropertyHelper::getSolubilityModelOptions(), "Ohira1989Tritium"),
       "The Li$_2$O hydrogen isotope solubility correlation.");
+  params.addParam<MooseEnum>(
+      "isotope",
+      MooseEnum(HydrogenIsotope::getIsotopeOptions()),
+      "The hydrogen isotope the solubility is requested for. If it is not provided, the isotope "
+      "the selected model was measured for is used, and a warning says so. If it differs from "
+      "that isotope, the solubility of the model is used unchanged (isotope factor of 1) and the "
+      "'validity_action' applies.");
   return params;
 }
 
@@ -33,6 +40,26 @@ TritiumSolubilityLi2O::TritiumSolubilityLi2O(const InputParameters & parameters)
     _solubility(declareProperty<Real>(getParam<MaterialPropertyName>("property_name"))),
     _ad_solubility(declareADProperty<Real>(getParam<MaterialPropertyName>("ad_property_name")))
 {
+  // Isotope requested in the input, or the isotope the selected model was measured for if unset
+  const auto requested = isParamValid("isotope")
+                             ? getParam<MooseEnum>("isotope").getEnum<HydrogenIsotope::Isotope>()
+                             : _model_data.isotope;
+  if (!isParamValid("isotope"))
+    mooseWarning("The 'isotope' parameter is not set, so the solubility is computed for isotope ",
+                 HydrogenIsotope::isotopeName(requested),
+                 ", the isotope model '",
+                 _model_name,
+                 "' was measured for. Set 'isotope' to silence this warning.");
+
+  applyParamValidityAction(
+      HydrogenIsotope::isotopeMessage(name(),
+                                      _model_name,
+                                      _model_data.isotope,
+                                      requested,
+                                      _model_data.metadata,
+                                      "with the solubility of the measured isotope (isotope "
+                                      "factor of 1)"),
+      "isotope");
 }
 
 void

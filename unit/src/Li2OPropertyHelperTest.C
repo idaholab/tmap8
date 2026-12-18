@@ -41,7 +41,10 @@ const std::vector<DiffusivityModel> all_diffusivity_models = {
 
 /// All solubility models, so that tests loop over every model
 const std::vector<SolubilityModel> all_solubility_models = {SolubilityModel::Ohira1989Tritium,
-                                                            SolubilityModel::Ohira1989Hydrogen};
+                                                            SolubilityModel::Ohira1989Hydrogen,
+                                                            SolubilityModel::Katsuta1983Hydrogen,
+                                                            SolubilityModel::Katsuta1983Deuterium,
+                                                            SolubilityModel::Billone1992};
 
 /// Relative difference between two values
 Real
@@ -58,7 +61,9 @@ TEST(Li2OPropertyHelperTest, optionStrings)
             "Ohira1989 Tanifuji1987 Kurasawa1991 Terai1988Grain Terai1988GrainBoundary Bruning1982 "
             "Billone1992 Kudo1985Fluence5e15 Kudo1985Fluence8e16 Kudo1985Fluence9e17 "
             "Kudo1985Pellet Katsuta1983Hydrogen Katsuta1983Deuterium");
-  EXPECT_EQ(getSolubilityModelOptions(), "Ohira1989Tritium Ohira1989Hydrogen");
+  EXPECT_EQ(getSolubilityModelOptions(),
+            "Ohira1989Tritium Ohira1989Hydrogen Katsuta1983Hydrogen Katsuta1983Deuterium "
+            "Billone1992");
   EXPECT_EQ(ModelValidity::getValidityActionOptions(), "ignore warning error");
 }
 
@@ -191,6 +196,78 @@ TEST(Li2OPropertyHelperTest, solubilityRanges)
   const auto hydrogen = solubilityModelData(SolubilityModel::Ohira1989Hydrogen);
   EXPECT_DOUBLE_EQ(hydrogen.metadata.min_temperature, 476.0);
   EXPECT_DOUBLE_EQ(hydrogen.metadata.max_temperature, 963.0);
+
+  const auto check = [](const SolubilityModel model, const Real min_t, const Real max_t)
+  {
+    const auto data = solubilityModelData(model);
+    EXPECT_DOUBLE_EQ(data.metadata.min_temperature, min_t);
+    EXPECT_DOUBLE_EQ(data.metadata.max_temperature, max_t);
+  };
+  check(SolubilityModel::Katsuta1983Hydrogen, 780.0, 930.0);
+  check(SolubilityModel::Katsuta1983Deuterium, 820.0, 960.0);
+  check(SolubilityModel::Billone1992, 473.0, 973.0);
+}
+
+/// The isotope each solubility model was measured for and what its dissolved amount is counted per
+TEST(Li2OPropertyHelperTest, solubilityIsotopeAndBasis)
+{
+  const auto check =
+      [](const SolubilityModel model, const Isotope isotope, const SolubilityBasis basis)
+  {
+    const auto data = solubilityModelData(model);
+    EXPECT_EQ(data.isotope, isotope) << data.metadata.validity_note;
+    EXPECT_EQ(solubilityBasisName(data.basis), solubilityBasisName(basis))
+        << data.metadata.validity_note;
+  };
+  check(SolubilityModel::Ohira1989Tritium, Isotope::T, SolubilityBasis::lattice_atom);
+  check(SolubilityModel::Ohira1989Hydrogen, Isotope::H, SolubilityBasis::lattice_atom);
+  check(SolubilityModel::Katsuta1983Hydrogen, Isotope::H, SolubilityBasis::formula_unit);
+  check(SolubilityModel::Katsuta1983Deuterium, Isotope::D, SolubilityBasis::formula_unit);
+  check(SolubilityModel::Billone1992, Isotope::T, SolubilityBasis::formula_unit);
+}
+
+/// The solubilities counted per Li2O formula unit must equal the correlations written out below in
+/// the units and form of each paper, independently of the coefficients and unit conversions of the
+/// helper: C = n_Li2O X sqrt(P), with n_Li2O = N_at / 3
+TEST(Li2OPropertyHelperTest, formulaUnitSolubilityMatchesPaperForm)
+{
+  const Real r = 8.31446261815324; // J/mol/K
+  const Real pa_per_atm = 101325.0;
+  struct Published
+  {
+    SolubilityModel model;
+    std::function<Real(Real, Real)> per_li2o; // H per Li2O molecule as a function of T (K), P (Pa)
+  };
+  const std::vector<Published> published = {
+      // Katsuta et al. (1983), fig. 3 times sqrt(760 / 270): S = S_0 exp(-Q / (R T)) sqrt(P_atm)
+      {SolubilityModel::Katsuta1983Hydrogen,
+       [&](const Real t, const Real p)
+       { return 8.2e-4 * std::exp(-16.0e3 / (r * t)) * std::sqrt(p / pa_per_atm); }},
+      {SolubilityModel::Katsuta1983Deuterium,
+       [&](const Real t, const Real p)
+       { return 1.06e-3 * std::exp(-19.0e3 / (r * t)) * std::sqrt(p / pa_per_atm); }},
+      // Billone et al. (1992), eq. (9): S_H = 7.1 P_H2^1/2 exp(-2000 / T) mppm, P in Pa
+      {SolubilityModel::Billone1992,
+       [](const Real t, const Real p) { return 7.1e-6 * std::sqrt(p) * std::exp(-2000.0 / t); }}};
+
+  for (const auto & fit : published)
+  {
+    const auto data = solubilityModelData(fit.model);
+    for (int i = 0; i <= 10; ++i)
+    {
+      const Real t = data.metadata.min_temperature +
+                     (data.metadata.max_temperature - data.metadata.min_temperature) * i / 10.0;
+      const Real lattice = 4.55224e-10 + 1.69514e-14 * t;
+      const Real n_li2o = 4.0 / std::pow(lattice, 3); // 4 formula units per unit cell
+      for (const Real pressure : {1.0, 100.0, 3.6e4})
+      {
+        const Real paper_concentration = n_li2o * fit.per_li2o(t, pressure);
+        const Real implemented_concentration = computeSolubility(data, t) * std::sqrt(pressure);
+        EXPECT_LT(relativeError(implemented_concentration, paper_concentration), 1e-12)
+            << data.metadata.validity_note << " T = " << t << " K, P = " << pressure << " Pa";
+      }
+    }
+  }
 }
 
 /// Every model must accept its bounds and midpoint, and reject values just outside
@@ -312,11 +389,13 @@ TEST(Li2OPropertyHelperTest, convertedSolubilityConstants)
   EXPECT_LT(relativeError(tritium.prefactor, 2.275840e-4), 1e-6);
   EXPECT_LT(relativeError(tritium.activation_energy, 24696.74), 1e-6);
 
-  // The published coefficients are kept alongside the converted ones
-  EXPECT_DOUBLE_EQ(hydrogen.a, 1271.0);
-  EXPECT_DOUBLE_EQ(hydrogen.b, 2.33);
-  EXPECT_DOUBLE_EQ(tritium.a, 1290.0);
-  EXPECT_DOUBLE_EQ(tritium.b, 1.14);
+  // The published coefficients
+  const auto hydrogen_fit = publishedSolubilityFit(SolubilityModel::Ohira1989Hydrogen);
+  const auto tritium_fit = publishedSolubilityFit(SolubilityModel::Ohira1989Tritium);
+  EXPECT_DOUBLE_EQ(hydrogen_fit.a, 1271.0);
+  EXPECT_DOUBLE_EQ(hydrogen_fit.b, 2.33);
+  EXPECT_DOUBLE_EQ(tritium_fit.a, 1290.0);
+  EXPECT_DOUBLE_EQ(tritium_fit.b, 1.14);
 }
 
 /// The implemented N_at(T) X_0 exp(-E_a / (R T)) sqrt(P) must equal the concentration obtained directly

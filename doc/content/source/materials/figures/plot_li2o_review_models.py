@@ -22,7 +22,7 @@ functional forms are defined here; if the header's structs or switch layout chan
 parse_helper_header accordingly.
 
 The diffusivity is D = D0 exp(-Ea / (R T)), with temperatures in K, activation energies in J/mol and
-D in m^2/s. The solubility is computed from the published O'Hira et al. (1989) fit,
+D in m^2/s. The O'Hira et al. (1989) solubilities are computed from the published fit,
 log10(K) = a / T + b with K = sqrt(P_atm) / X (X the atom fraction), converted as in
 Li2OPropertyHelper::convertSolubilityFit and computeSolubility to
 K_s = N_at(T) 10^-(a / T + b) / sqrt(atm_to_Pa), such that C = K_s sqrt(P) with C in atoms/m^3 and
@@ -118,9 +118,15 @@ DIFFUSIVITY_PANELS = [
 # Line style per kind of diffusivity (CeramicDiffusivity::DiffusivityKind)
 KIND_LINE_STYLES = {"bulk": "-", "effective": "--", "grain_boundary": ":"}
 
+# Line style per measured isotope of the solubility models
+ISOTOPE_LINE_STYLES = {"H": "-", "D": "--", "T": "-."}
+
 SOLUBILITY_LABELS = {
-    "Ohira1989Tritium": "Ohira1989Tritium, tritium in unirradiated single crystal",
-    "Ohira1989Hydrogen": "Ohira1989Hydrogen, hydrogen in unirradiated single crystal",
+    "Ohira1989Tritium": "Ohira1989Tritium, unirradiated single crystal",
+    "Ohira1989Hydrogen": "Ohira1989Hydrogen, unirradiated single crystal",
+    "Katsuta1983Hydrogen": "Katsuta1983Hydrogen, sintered pellet",
+    "Katsuta1983Deuterium": "Katsuta1983Deuterium, sintered pellet",
+    "Billone1992": "Billone1992, TIARA, single crystal, $P_{H_2} < 200$ Pa",
 }
 
 
@@ -163,7 +169,7 @@ _OPERATORS = {
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
 }
-_FUNCTIONS = {"exp": math.exp, "pow": math.pow}
+_FUNCTIONS = {"exp": math.exp, "pow": math.pow, "sqrt": math.sqrt}
 
 
 def parse_constant(header: Path, name: str) -> float:
@@ -244,7 +250,11 @@ def parse_model_cases(header: Path, function: str, enum: str, names: dict) -> di
     models = {}
     for chunk in re.split(rf"\bcase\s+{enum}::", body)[1:]:
         name = chunk.split(":", 1)[0].strip()
-        open_brace = re.search(r"\breturn\s*\{", chunk).end() - 1
+        returned = re.search(r"\breturn\s*\{", chunk)
+        if returned is None:
+            # A case that shares the return statement of the next case or converts another fit
+            continue
+        open_brace = returned.end() - 1
         close_brace = match_bracket(chunk, open_brace)
         fields = split_top_level(chunk[open_brace + 1 : close_brace])
         metadata = split_top_level(fields[0].strip()[1:-1])
@@ -261,16 +271,39 @@ def build_models():
     Combine the coefficients parsed from the C++ header with the plot labels defined here.
 
     Each diffusivity model returns `{metadata, prefactor, activation_energy, Isotope::X,
-    DiffusivityKind::Y}` in diffusivityModelData, and each solubility model `{metadata, a, b}` in
-    publishedSolubilityFit.
+    DiffusivityKind::Y}` in diffusivityModelData. The O'Hira et al. (1989) solubility models
+    return `{metadata, a, b, Isotope::X}` in publishedSolubilityFit, converted as in
+    convertSolubilityFit, and the others `{metadata, prefactor, activation_energy, Isotope::X,
+    SolubilityBasis::Y}` in solubilityModelData.
     """
-    names = {"ideal_gas_constant": R, "cm2_to_m2": CM2_TO_M2}
+    names = {"ideal_gas_constant": R, "cm2_to_m2": CM2_TO_M2, "atm_to_Pa": ATM_TO_PA}
     diffusivity = parse_model_cases(
         HELPER_HEADER, "diffusivityModelData", "DiffusivityModel", names
     )
-    solubility = parse_model_cases(
+    solubility = {}
+    for name, (t_min, t_max, fields) in parse_model_cases(
         HELPER_HEADER, "publishedSolubilityFit", "SolubilityModel", names
-    )
+    ).items():
+        a, b = (evaluate_number(field, names) for field in fields[:2])
+        solubility[name] = (
+            t_min,
+            t_max,
+            10.0 ** (-b) / math.sqrt(ATM_TO_PA),
+            a * R * math.log(10.0),
+            fields[2].split("::")[-1],
+            "lattice_atom",
+        )
+    for name, (t_min, t_max, fields) in parse_model_cases(
+        HELPER_HEADER, "solubilityModelData", "SolubilityModel", names
+    ).items():
+        solubility[name] = (
+            t_min,
+            t_max,
+            evaluate_number(fields[0], names),
+            evaluate_number(fields[1], names),
+            fields[2].split("::")[-1],
+            fields[3].split("::")[-1],
+        )
     panel_models = [name for _, models in DIFFUSIVITY_PANELS for name in models]
     if (
         set(diffusivity) != set(DIFFUSIVITY_LABELS)
@@ -295,11 +328,20 @@ def build_models():
     solubility_models = {
         name: {
             "temp_range_k": (t_min, t_max),
-            "a": evaluate_number(fields[0], names),
-            "b": evaluate_number(fields[1], names),
+            "prefactor_pa": prefactor,
+            "activation_j_mol": activation,
+            "isotope": isotope,
+            "basis": basis,
             "label": SOLUBILITY_LABELS[name],
         }
-        for name, (t_min, t_max, fields) in solubility.items()
+        for name, (
+            t_min,
+            t_max,
+            prefactor,
+            activation,
+            isotope,
+            basis,
+        ) in solubility.items()
     }
     return diffusivity_models, solubility_models
 
@@ -315,6 +357,9 @@ LI2O_LATTICE_SLOPE = parse_constant(
     HELPER_HEADER, "li2o_lattice_parameter_slope"
 )  # m/K
 LI2O_ATOMS_PER_UNIT_CELL = parse_constant(HELPER_HEADER, "li2o_atoms_per_unit_cell")
+LI2O_ATOMS_PER_FORMULA_UNIT = parse_constant(
+    HELPER_HEADER, "li2o_atoms_per_formula_unit"
+)
 DIFFUSIVITY_MODELS, SOLUBILITY_MODELS = build_models()
 
 
@@ -342,15 +387,19 @@ def li2o_atom_density(temperature_k: np.ndarray):
     return LI2O_ATOMS_PER_UNIT_CELL / lattice_parameter**3
 
 
-def solubility_atoms_m3_pa0_5(a: float, b: float, temperature_k: np.ndarray):
+def solubility_atoms_m3_pa0_5(model: dict, temperature_k: np.ndarray):
     """
-    Sieverts solubility K_s (atoms m^-3 Pa^-1/2) from the published fit log10(K) = a / T + b, where
-    K = sqrt(P_atm) / X is the inverse of the atom-fraction solubility: C = N_at(T) X = K_s sqrt(P).
+    Sieverts solubility K_s = N(T) X_0 exp(-E_a / (R T)) (atoms m^-3 Pa^-1/2), such that
+    C = K_s sqrt(P), where N(T) is the number density of lattice atoms or of Li2O formula units,
+    as Li2OPropertyHelper::computeSolubility.
     """
+    density = li2o_atom_density(temperature_k)
+    if model["basis"] == "formula_unit":
+        density = density / LI2O_ATOMS_PER_FORMULA_UNIT
     return (
-        li2o_atom_density(temperature_k)
-        / np.sqrt(ATM_TO_PA)
-        * 10.0 ** (-(a / temperature_k + b))
+        density
+        * model["prefactor_pa"]
+        * np.exp(-model["activation_j_mol"] / (R * temperature_k))
     )
 
 
@@ -460,14 +509,19 @@ def plot_solubility():
         t_min, t_max = model["temp_range_k"]
         temperature = np.linspace(t_min, t_max, 250)
         inverse_temperature = inverse_temperature_axis(temperature)
-        solubility = solubility_atoms_m3_pa0_5(model["a"], model["b"], temperature)
+        solubility = solubility_atoms_m3_pa0_5(model, temperature)
+        label = f"{model['label']} ({model['isotope']})"
         (line,) = ax.plot(
-            inverse_temperature, solubility, linewidth=2.0, label=model["label"]
+            inverse_temperature,
+            solubility,
+            ISOTOPE_LINE_STYLES[model["isotope"]],
+            linewidth=2.0,
+            label=label,
         )
         line_info.append(
             {
                 "handle": line,
-                "label": model["label"],
+                "label": label,
                 "temperature_k": temperature,
                 "y_values": solubility,
             }
@@ -482,12 +536,12 @@ def plot_solubility():
     add_temperature_top_axis(
         ax, [400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0, 1100.0]
     )
-    handles, labels = order_legend_by_reference_y(line_info, 700.0)
+    handles, labels = order_legend_by_reference_y(line_info, 900.0)
     ax.legend(
         handles,
         labels,
         loc="upper center",
-        bbox_to_anchor=(0.5, -0.15),
+        bbox_to_anchor=(0.5, -0.2),
         borderaxespad=0.0,
         ncol=1,
     )

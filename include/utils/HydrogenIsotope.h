@@ -83,6 +83,8 @@ isotopeScalingFactor(const Isotope measured, const Isotope requested)
  * @param measured the isotope the correlation was measured for
  * @param requested the isotope requested by the user
  * @param metadata the model metadata
+ * @param treatment how the model is applied to the requested isotope, completing "isotope Y is
+ *                  requested ..."
  * @return the message, or an empty string if the isotopes are the same
  */
 inline std::string
@@ -90,7 +92,8 @@ isotopeMessage(const std::string & object_name,
                const std::string & model_name,
                const Isotope measured,
                const Isotope requested,
-               const ModelValidity::ModelMetadata & metadata)
+               const ModelValidity::ModelMetadata & metadata,
+               const std::string & treatment = "without isotope scaling")
 {
   if (measured == requested)
     return "";
@@ -98,8 +101,7 @@ isotopeMessage(const std::string & object_name,
   return "In " + object_name + ": model '" + model_name +
          "' is being used outside its documented validity range because it was measured for "
          "isotope " +
-         isotopeName(measured) + " but isotope " + isotopeName(requested) +
-         " is requested without isotope scaling. Source: " + metadata.citation + ". " +
-         metadata.validity_note;
+         isotopeName(measured) + " but isotope " + isotopeName(requested) + " is requested " +
+         treatment + ". Source: " + metadata.citation + ". " + metadata.validity_note;
 }
 }

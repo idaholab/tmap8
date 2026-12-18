@@ -74,7 +74,8 @@
   [li2o_solubility_ohira1989tritium_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumSolubilityLi2O
                 Materials/li2o_property/model=Ohira1989Tritium
                 AuxKernels/temperature_1/value=600
                 AuxKernels/temperature_2/value=800
@@ -87,7 +88,8 @@
   [li2o_solubility_ohira1989hydrogen_csv]
     type = CSVDiff
     input = li2o_three_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+    cli_args = 'Materials/li2o_property/isotope=H
+                Materials/li2o_property/type=TritiumSolubilityLi2O
                 Materials/li2o_property/model=Ohira1989Hydrogen
                 AuxKernels/temperature_1/value=500
                 AuxKernels/temperature_2/value=800
@@ -112,7 +114,8 @@
     type = PetscJacobianTester
     input = li2o_ad_property_base.i
     ratio_tol = 1e-6
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumSolubilityLi2O
                 Materials/li2o_property/model=Ohira1989Tritium
                 Variables/temperature/initial_condition=650'
     requirement = 'The system shall propagate automatic-differentiation derivatives for the Ohira1989Tritium Li$_2$O tritium solubility material property.'
@@ -147,7 +150,7 @@
   [li2o_solubility_out_of_range_warning]
     type = RunApp
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Ohira1989Tritium Materials/li2o_property/validity_action=warning AuxKernels/set_temperature/value=500'
+    cli_args = 'Materials/li2o_property/isotope=T Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Ohira1989Tritium Materials/li2o_property/validity_action=warning AuxKernels/set_temperature/value=500'
     expect_out = "TritiumSolubilityLi2O : In li2o_property: model 'Ohira1989Tritium' is being used "
                  "outside its documented validity range"
     requirement = 'The system shall continue the run and report a solution warning when the Ohira1989Tritium Li$_2$O tritium solubility model is used outside its documented temperature range with the warning validity action.'
@@ -156,7 +159,7 @@
   [li2o_solubility_out_of_range_ignore]
     type = RunApp
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Ohira1989Tritium Materials/li2o_property/validity_action=ignore AuxKernels/set_temperature/value=500'
+    cli_args = 'Materials/li2o_property/isotope=T Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Ohira1989Tritium Materials/li2o_property/validity_action=ignore AuxKernels/set_temperature/value=500'
     absent_out = "outside its documented validity range"
     requirement = 'The system shall not report any message when the Ohira1989Tritium Li$_2$O tritium solubility model is used outside its documented temperature range with the ignore validity action.'
   []
@@ -179,7 +182,8 @@
   [li2o_solubility_scaled_reference_point]
     type = CSVDiff
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumSolubilityLi2O
                 Materials/li2o_property/model=Ohira1989Tritium
                 Materials/li2o_property/prefactor_scaling=0.5
                 Materials/li2o_property/activation_energy_scaling=0.9
@@ -213,7 +217,8 @@
   [li2o_solubility_zero_prefactor_scaling]
     type = CSVDiff
     input = li2o_single_point_property_base.i
-    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+    cli_args = 'Materials/li2o_property/isotope=T
+                Materials/li2o_property/type=TritiumSolubilityLi2O
                 Materials/li2o_property/model=Ohira1989Tritium
                 Materials/li2o_property/prefactor_scaling=0
                 AuxKernels/set_temperature/value=650
@@ -398,5 +403,93 @@
                  "documented validity range because it was measured for isotope D but isotope H is "
                  "requested without isotope scaling"
     requirement = 'The system shall return a specific error message when a Li$_2$O diffusivity model is used for a hydrogen isotope other than the one it was measured for without isotope scaling with the error validity action.'
+  []
+
+  [li2o_solubility_katsuta1983hydrogen_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+                Materials/li2o_property/model=Katsuta1983Hydrogen
+                Materials/li2o_property/isotope=H
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=780
+                AuxKernels/temperature_2/value=855
+                AuxKernels/temperature_3/value=930
+                Outputs/file_base=li2o_solubility_katsuta1983hydrogen_out'
+    csvdiff = li2o_solubility_katsuta1983hydrogen_out.csv
+    requirement = 'The system shall compute the Katsuta1983Hydrogen Li$_2$O hydrogen isotope solubility model, counted per Li$_2$O formula unit, for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_solubility_katsuta1983deuterium_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+                Materials/li2o_property/model=Katsuta1983Deuterium
+                Materials/li2o_property/isotope=D
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=820
+                AuxKernels/temperature_2/value=890
+                AuxKernels/temperature_3/value=960
+                Outputs/file_base=li2o_solubility_katsuta1983deuterium_out'
+    csvdiff = li2o_solubility_katsuta1983deuterium_out.csv
+    requirement = 'The system shall compute the Katsuta1983Deuterium Li$_2$O hydrogen isotope solubility model, counted per Li$_2$O formula unit, for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_solubility_billone1992_csv]
+    type = CSVDiff
+    input = li2o_three_point_property_base.i
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+                Materials/li2o_property/model=Billone1992
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=error
+                AuxKernels/temperature_1/value=473
+                AuxKernels/temperature_2/value=723
+                AuxKernels/temperature_3/value=973
+                Outputs/file_base=li2o_solubility_billone1992_out'
+    csvdiff = li2o_solubility_billone1992_out.csv
+    requirement = 'The system shall compute the Billone1992 Li$_2$O hydrogen isotope solubility model, counted per Li$_2$O formula unit, for the isotope it was measured for at the bounds and midpoint of its documented temperature range, reproduce independently calculated values, and expose both regular and AD material properties.'
+  []
+
+  [li2o_solubility_isotope_mismatch_warning]
+    type = CSVDiff
+    input = li2o_single_point_property_base.i
+    allow_warnings = true
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O
+                Materials/li2o_property/model=Katsuta1983Deuterium
+                Materials/li2o_property/isotope=T
+                Materials/li2o_property/validity_action=warning
+                AuxKernels/set_temperature/value=900
+                Outputs/file_base=li2o_solubility_isotope_mismatch_warning_out'
+    csvdiff = li2o_solubility_isotope_mismatch_warning_out.csv
+    expect_out = "it was measured for isotope D but isotope T is requested with the solubility of "
+                 "the measured isotope"
+    requirement = 'The system shall use the solubility of the measured hydrogen isotope unchanged when a Li$_2$O solubility model is requested for another isotope, report a warning saying so with the warning validity action, and reproduce an independently calculated reference point at 900 K.'
+  []
+
+  [li2o_solubility_isotope_mismatch_error]
+    type = RunException
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Ohira1989Hydrogen Materials/li2o_property/isotope=T Materials/li2o_property/validity_action=error'
+    expect_err = "In li2o_property: model 'Ohira1989Hydrogen' is being used outside its documented "
+                 "validity range because it was measured for isotope H but isotope T is requested "
+                 "with the solubility of the measured isotope"
+    requirement = 'The system shall return a specific error message when a Li$_2$O solubility model is used for a hydrogen isotope other than the one it was measured for with the error validity action.'
+  []
+
+  [li2o_solubility_default_isotope_warning_error]
+    type = RunException
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Billone1992'
+    expect_err = "The 'isotope' parameter is not set, so the solubility is computed for isotope T, "
+                 "the isotope model 'Billone1992' was measured for"
+    requirement = 'The system shall report a warning, treated as an error when warnings are errors, when no hydrogen isotope is requested for a Li$_2$O solubility model.'
+  []
+
+  [li2o_solubility_isotope_mismatch_ignore]
+    type = RunApp
+    input = li2o_single_point_property_base.i
+    cli_args = 'Materials/li2o_property/type=TritiumSolubilityLi2O Materials/li2o_property/model=Katsuta1983Deuterium Materials/li2o_property/isotope=T Materials/li2o_property/validity_action=ignore AuxKernels/set_temperature/value=900'
+    absent_out = "is requested with the solubility of the measured isotope"
+    requirement = 'The system shall not report any message when a Li$_2$O solubility model is used for a hydrogen isotope other than the one it was measured for with the ignore validity action.'
   []
 []
