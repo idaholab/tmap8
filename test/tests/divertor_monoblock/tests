@@ -84,7 +84,7 @@
 		[steady_run_sobol_indices]
 			type = JSONDiff
 			input = 'steady_state_sobol.i'
-			detail = 'steady operation'
+			detail = 'steady operation including sobol indices general values above a certain threshold'
 			prereq = stochastics/steady_run
 			cli_args = 'runner:Mesh/ccmg/rings="1 3 3 3" runner:Mesh/ccmg/num_sectors=4 Outputs/out/file_base=steady_state_sobol runner:Executioner/end_time=250'
 			jsondiff = 'steady_state_sobol.json'
