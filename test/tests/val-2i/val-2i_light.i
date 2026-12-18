@@ -32,3 +32,16 @@
     function = time_step_function
   []
 []
+
+[Outputs]
+  # The output times are prescribed so that they do not depend on the time steps the solve
+  # actually takes. If the solve takes a cutback, for example after a recovery from a checkpoint,
+  # it still reports at these times and at no others, so the recovered run and the direct run
+  # produce the same rows. The times match the step size prescribed above over the 20 s that the
+  # regression test simulates, and must be updated together with it.
+  [synced]
+    type = CSV
+    sync_times = '0 0.25 0.5 0.75 1 3 5 7 9 11 13 15 17 19 20'
+    sync_only = true
+  []
+[]

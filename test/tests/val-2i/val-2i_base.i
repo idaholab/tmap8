@@ -302,39 +302,45 @@ temperature_ambient = '${units 293 K}'
 []
 
 [Postprocessors]
-  [temperature] # (K)
+  [temperature]
+    # (K)
     type = FunctionValuePostprocessor
     function = temperature_function
     execute_on = 'initial timestep_end'
   []
-  [flux_surface_left] # (D / mum^2 / s)
+  [flux_surface_left]
+    # (D / mum^2 / s)
     type = SideDiffusiveFluxIntegral
     variable = mobile
     diffusivity = 'diffusivity_nonAD'
     boundary = 'left'
     outputs = none
   []
-  [scaled_flux_surface_left] # (D / m^2 / s)
+  [scaled_flux_surface_left]
+    # (D / m^2 / s)
     type = ScalePostprocessor
     scaling_factor = '${units 1 m^2 -> mum^2}'
     value = flux_surface_left
     execute_on = 'initial nonlinear linear timestep_end'
   []
-  [flux_surface_right] # (D / mum^2 / s)
+  [flux_surface_right]
+    # (D / mum^2 / s)
     type = SideDiffusiveFluxIntegral
     variable = mobile
     diffusivity = 'diffusivity_nonAD'
     boundary = 'right'
     outputs = none
   []
-  [scaled_flux_surface_right] # (D / m^2 / s)
+  [scaled_flux_surface_right]
+    # (D / m^2 / s)
     type = ScalePostprocessor
     scaling_factor = '${units 1 m^2 -> mum^2}'
     value = flux_surface_right
     execute_on = 'initial nonlinear linear timestep_end'
     outputs = none
   []
-  [max_time_step_size] # (s)
+  [max_time_step_size]
+    # (s)
     type = FunctionValuePostprocessor
     function = max_dt_size_function
     execute_on = 'initial nonlinear linear timestep_end'
@@ -364,6 +370,7 @@ temperature_ambient = '${units 293 K}'
 
 [Outputs]
   file_base = 'val-2i_${temperature_exposure}_out'
-  csv = true
   exodus = true
+  # The CSV output is declared by the including input file, because val-2i.i writes every time
+  # step while val-2i_light.i writes a prescribed set of times.
 []

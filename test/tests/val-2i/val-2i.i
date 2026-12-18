@@ -22,3 +22,7 @@
     timestep_limiting_postprocessor = max_time_step_size
   []
 []
+
+[Outputs]
+  csv = true
+[]

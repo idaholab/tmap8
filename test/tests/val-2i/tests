@@ -7,7 +7,11 @@
     input = 'val-2i_light.i'
     cli_args = "simulation_time='${units 20 s}' Outputs/file_base=val-2i_673_light Outputs/exodus=false"
     csvdiff = val-2i_673_light.csv
-    rel_err = 6e-2
+    # The recovered run reaches 17 s through a cutback, so its time integration history differs
+    # from the direct run over the last three reported times. The difference decays from 1.7e-3
+    # at 17 s to 4.8e-5 at 20 s. The output times themselves are prescribed in val-2i_light.i and
+    # are compared at the default tolerance.
+    rel_err = 2e-3
     requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 673 K plasma exposure, using a short simulated time and a prescribed time step to limit the computational cost of the test.'
   []
   [val-2i_673K]
