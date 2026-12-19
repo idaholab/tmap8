@@ -1,0 +1,76 @@
+[Tests]
+  design = 'TrappingNodalKernel.md ReleasingNodalKernel.md'
+  issues = "#393"
+  validation = 'val-2i.md'
+  [val-2i_673K_light]
+    type = CSVDiff
+    input = 'val-2i_light.i'
+    cli_args = "simulation_time='${units 20 s}' Outputs/file_base=val-2i_673_light Outputs/exodus=false"
+    csvdiff = val-2i_673_light.csv
+    # The recovered run reaches 17 s through a cutback, so its time integration history differs
+    # from the direct run over the last three reported times. The difference decays from 1.7e-3
+    # at 17 s to 4.8e-5 at 20 s. The output times themselves are prescribed in val-2i_light.i and
+    # are compared at the default tolerance.
+    rel_err = 2e-3
+    requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 673 K plasma exposure, using a short simulated time and a prescribed time step to limit the computational cost of the test.'
+  []
+  # The three heavy tests below compare the desorption flux, which spans from about 5e5 to 6e20
+  # D/m^2/s. Below about 1e11 D/m^2/s the near-surface mobile concentration is within the
+  # variational-inequality solver's zero tolerance of its lower bound, so the solver holds that
+  # node at the bound for several steps. The flux in that range moves by up to a few percent
+  # between platforms, between serial and parallel runs, and between a direct run and a recovered
+  # run, while the solution itself is unchanged. Above 1e11 D/m^2/s the same comparisons agree to
+  # better than 1e-7. An absolute zero of 1e12 D/m^2/s excludes the affected range from the
+  # comparison. It is about five to six orders of magnitude below the peak desorption flux, which
+  # is 1.1e18 D/m^2/s at 673 K, 9.8e16 D/m^2/s at 873 K and 8.3e16 D/m^2/s at 973 K, and more than
+  # three orders of magnitude below the lowest flux drawn in the comparison figure. Every sample
+  # visible in that figure therefore keeps the default relative tolerance, and the RMSPE against
+  # the experimental data is identical to four decimal places for a direct run, a recovered run
+  # and a two-rank run.
+  [val-2i_673K]
+    type = CSVDiff
+    input = 'val-2i.i'
+    cli_args = "Outputs/exodus=false"
+    csvdiff = val-2i_673_out.csv
+    override_columns = 'scaled_flux_surface_left'
+    override_rel_err = '5.5e-6'
+    override_abs_zero = '1e12'
+    heavy = true
+    requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 673 K plasma exposure to generate CSV data for use in comparisons with the experimental data.'
+  []
+  [val-2i_873K]
+    type = CSVDiff
+    input = 'val-2i.i'
+    cli_args = "reflection_coefficient=0.99 binding_energy='${fparse ${units 1.91 eV -> J} / ${kB}}' trapping_site_fraction=0.0002 temperature_exposure='${units 873 K}' flux_high='${units 8.2e21 at/m^2/s -> at/mum^2/s}' TPE_hold_time='${units 6300 s}' Outputs/exodus=false"
+    csvdiff = val-2i_873_out.csv
+    override_columns = 'scaled_flux_surface_left'
+    override_rel_err = '5.5e-6'
+    override_abs_zero = '1e12'
+    heavy = true
+    requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 873 K plasma exposure to generate CSV data for use in comparisons with the experimental data.'
+  []
+  [val-2i_973K]
+    type = CSVDiff
+    input = 'val-2i.i'
+    cli_args = "reflection_coefficient=0.99 binding_energy='${fparse ${units 2.21 eV -> J} / ${kB}}' trapping_site_fraction=0.0002 temperature_exposure='${units 973 K}' flux_high='${units 8.4e21 at/m^2/s -> at/mum^2/s}' TPE_hold_time='${units 6000 s}' Outputs/exodus=false"
+    csvdiff = val-2i_973_out.csv
+    override_columns = 'scaled_flux_surface_left'
+    override_rel_err = '5.5e-6'
+    override_abs_zero = '1e12'
+    heavy = true
+    requirement = 'The system shall be able to model deuterium transport in neutron-irradiated single-crystal tungsten at 973 K plasma exposure to generate CSV data for use in comparisons with the experimental data.'
+  []
+  # Comparison script test
+  [val-2i_comparison]
+    type = RunCommand
+    command = 'python3 comparison_val-2i.py'
+    requirement = 'The system shall be able to generate comparison plots between simulated solutions and experimental data of validation case val-2i, modeling deuterium transport in neutron-irradiated single-crystal tungsten.'
+    required_python_packages = 'matplotlib numpy pandas'
+  []
+  [val-2i_temperature_history]
+    type = RunCommand
+    command = 'python3 val-2i_temperature_history.py'
+    requirement = 'The system shall be able to generate the temperature history plot of validation case val-2i, covering the plasma exposure, cool-down, and thermal desorption phases.'
+    required_python_packages = 'matplotlib numpy pandas'
+  []
+[]
