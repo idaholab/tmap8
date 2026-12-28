@@ -186,7 +186,7 @@ temperature_rate = '${units ${fparse 50 / 60} K/s}'
     extra_vector_tags = ref
   []
   [time_diffusion_implantation]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = concentration
     extra_vector_tags = ref
   []
@@ -198,25 +198,28 @@ temperature_rate = '${units ${fparse 50 / 60} K/s}'
 
   # trapping kernel
   [coupled_time_trap_1]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = concentration
     v = trapped_1
-    coef = ${trap_per_free_1}
+    factor = ${trap_per_free_1}
     block = 0
     extra_vector_tags = ref
   []
   [coupled_time_trap_2_implantation]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = concentration
     v = trapped_2
-    coef = ${trap_per_free_2}
+    factor = ${trap_per_free_2}
     extra_vector_tags = ref
   []
   [coupled_time_trap_3_implantation]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = concentration
     v = trapped_3
-    coef = ${trap_per_free_3}
+    factor = ${trap_per_free_3}
     extra_vector_tags = ref
   []
 []

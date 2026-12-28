@@ -46,24 +46,27 @@ diffusivity = ${units 1 m^2/s}
     extra_vector_tags = ref
   []
   [time]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = mobile
     extra_vector_tags = ref
   []
   [coupled_time_1]
-    type = CoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped_1
     extra_vector_tags = ref
   []
   [coupled_time_2]
-    type = CoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped_2
     extra_vector_tags = ref
   []
   [coupled_time_3]
-    type = CoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped_3
     extra_vector_tags = ref

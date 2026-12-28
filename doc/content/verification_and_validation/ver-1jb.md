@@ -139,6 +139,10 @@ tritium after 45 years, and the distribution of $^3$He at the end of that time p
 
 ### Input file
 
+The input file lumps the mass matrix of the mobile tritium equation, which is an update since publication of the first version of the case in [!cite](Simon2027). However, the results are not significantly affected.
+It uses [MassLumpedTimeDerivative.md], [ScaledCoupledTimeDerivative.md] with `lumping = true`, and [LumpedMatReaction.md] for the two decay terms.
+All terms of this equation then use the same mass treatment.
+
 The input file for this case can be found at [!file](/ver-1jb.i), which is also used as test in TMAP8 at [!file](/ver-1jb/tests). The case with equivalent mobile and trapped tritium initial concentrations was based on [!file](/ver-1jb.i) with slight modifications made in [!file](/ver-1jb/tests) to adjust the initial mobile tritium concentration.
 
 !bibtex bibliography

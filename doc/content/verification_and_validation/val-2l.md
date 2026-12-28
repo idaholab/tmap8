@@ -143,8 +143,15 @@ The physical parameters are summarized in [val-2l_parameters].
 The trapping nodal kernels now clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
 The results in this page use the clamped term.
 Earlier versions of this case used the unclamped term (`clamped = false`).
-The TMAP8 RMSPE against the experimental data and the peak desorption flux do not change.
+The clamped term does not change the TMAP8 RMSPE against the experimental data or the peak desorption flux.
 This also holds for the Fit A extension with two traps.
+
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equation.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivatives of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix.
+Lumping reduces unphysical negative mobile concentrations.
+The TMAP8 RMSPE against the experimental data changes only slightly on all the cases.
 
 ## Results
 

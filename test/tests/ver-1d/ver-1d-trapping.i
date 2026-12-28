@@ -87,12 +87,13 @@ trap_per_free = 1e3
     extra_vector_tags = ref
   []
   [time]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = mobile
     extra_vector_tags = ref
   []
   [coupled_time]
     type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped
     factor = ${trap_per_free}

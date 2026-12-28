@@ -20,10 +20,11 @@
 
 [Kernels]
   [coupled_time]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped_1
-    coef = ${trap_per_free}
+    factor = ${trap_per_free}
   []
 []
 

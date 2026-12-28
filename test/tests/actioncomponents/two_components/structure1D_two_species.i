@@ -53,6 +53,7 @@ N = ${fparse 3.1622e22/cl}
 [Physics]
   [Diffusion]
     [mobile_diff]
+      lump_time_derivative = true
       variable_name = 'mobile'
       diffusivity_matprop = 'diff'
 
@@ -63,11 +64,13 @@ N = ${fparse 3.1622e22/cl}
   [SpeciesTrapping]
     [trapped]
       species = 'trapped'
+      lump_coupled_time_derivative = true
       mobile = 'mobile'
       verbose = true
     []
     [trapped_other]
       species = 'trapped_other'
+      lump_coupled_time_derivative = true
       mobile = 'mobile'
       verbose = true
     []

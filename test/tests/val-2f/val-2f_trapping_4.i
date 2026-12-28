@@ -26,6 +26,7 @@
   [SpeciesTrapping]
     [trapping_4]
       species = 'trapped_4'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = '0'
       mobile = 'deuterium_concentration_W'

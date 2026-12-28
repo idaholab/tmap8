@@ -48,13 +48,14 @@ trapping_fraction = 0.1 # -
     extra_vector_tags = ref
   []
   [time]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = mobile
     extra_vector_tags = ref
   []
   # kernel for trapped tritium
   [coupled_time]
-    type = CoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped
     extra_vector_tags = ref

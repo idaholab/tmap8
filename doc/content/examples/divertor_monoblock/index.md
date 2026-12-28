@@ -136,11 +136,11 @@ Note the usage of `initial_condition` and `block` parameters in order to set ini
 ### Kernels
 
 !style halign=left
-For the mass conservation equation, we use [ADTimeDerivative.md] and [MatDiffusion.md] to represent the 1$^{\text{st}}$ and 3$^{\text{rd}}$ terms of [eq:concentration_weak].
+For the mass conservation equation, we use [MassLumpedTimeDerivative.md] and [MatDiffusion.md] to represent the 1$^{\text{st}}$ and 3$^{\text{rd}}$ terms of [eq:concentration_weak].
 The TMAP8 kernels [TrappingNodalKernel.md] and [ReleasingNodalKernel.md] represent the 4$^{\text{th}}$ and 5$^{\text{th}}$ terms of [eq:concentration_weak],
 respectively, and simulate the trapping/release behavior of hydrogen isotopes in/from trap sites.
 For the conservation of energy equation, [SpecificHeatConductionTimeDerivative.md] and [HeatConduction.md] solve the 1$^{\text{st}}$ and 3$^{\text{rd}}$ terms of [eq:temperature_weak].
-`ADTimeDerivative` and `ADMatDiffusion` are kernels from the core MOOSE framework, and `SpecificHeatConductionTimeDerivative` and `HeatConduction` are kernels from the [MOOSE Heat Transfer Module](modules/heat_transfer/index.md). These pre-made kernels are commonly
+`MassLumpedTimeDerivative` and `ADMatDiffusion` are kernels from the core MOOSE framework, and `SpecificHeatConductionTimeDerivative` and `HeatConduction` are kernels from the [MOOSE Heat Transfer Module](modules/heat_transfer/index.md). These pre-made kernels are commonly
 re-used to represent time derivative, diffusion, and heat conduction terms in a given material within a variety of MOOSE-based simulations.
 
 !listing test/tests/divertor_monoblock/divertor_monoblock.i link=false block=Kernels
@@ -304,6 +304,13 @@ Note that the current model has been utilized in a follow up study to perform a 
 The trapping nodal kernels clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
 This case sets `clamped = false` and uses the unclamped term, as in [!cite](Shimada2024114438).
 With the clamped term, the test version of this case needs about 310 time steps instead of 61.
+
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equations.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivatives of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix, including the results published in [!cite](Shimada2024114438).
+This change was checked on the test version of the case (one pulse cycle, coarser mesh).
+In this shortened test version (one pulse cycle, coarser mesh), the trapped and mobile tritium inventories in tungsten change by less than 0.8 %.
 
 ## Postprocessors
 

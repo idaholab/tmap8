@@ -28,7 +28,7 @@
 
 [Kernels]
   [mobile_time_derivative]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = mobile
   []
   [mobile_diffusion]
