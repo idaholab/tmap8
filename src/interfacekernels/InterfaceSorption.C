@@ -92,7 +92,7 @@ InterfaceSorptionTempl<is_ad>::InterfaceSorptionTempl(const InputParameters & pa
                      "The flux penalty should be specified only when use_flux_penalty = true");
   if (_use_inverted_sorption && _n_sorption > 1.0)
     this->paramError("use_inverted_sorption",
-                     "The inverted sorption form requires n_sorption <= 1, but n_sorption = ",
+                     "The inverted sorption form requires n_sorption <= 1, and cannot accept n_sorption = ",
                      _n_sorption);
 }
 
@@ -130,8 +130,7 @@ InterfaceSorptionTempl<is_ad>::computeQpResidual(Moose::DGResidualType type)
         // slope falls as c_eff grows: it stays bounded whether C_s starts far above or far below
         // equilibrium, whereas evaluating it at either value alone diverges in one of the two
         // regimes. The floor on c_eff changes only the weighting, not where the residual vanishes.
-        const Real zero = 0.0;
-        const GenericReal<is_ad> u_solid = max(zero, _unit_scale * _u[_qp]);
+        const GenericReal<is_ad> u_solid = max(0.0, _unit_scale * _u[_qp]);
         const GenericReal<is_ad> K = _K0 * exp(-_Ea / R / temperature_limited);
         const GenericReal<is_ad> RT = R * temperature_limited;
         const GenericReal<is_ad> g = pow(u_solid / K, 1.0 / _n_sorption) / RT;
@@ -186,19 +185,18 @@ InterfaceSorptionTempl<false>::computeQpJacobian(Moose::DGJacobianType type)
         // computeQpResidual. u_s is clamped at 0 in g.
         const Real v = _unit_scale * _u[_qp];
         const Real u_solid = std::max(0.0, v);
-        const Real n = _n_sorption;
         const Real K = _K0 * std::exp(-_Ea / R / temperature_limited);
         const Real RT = R * temperature_limited;
-        const Real g = std::pow(u_solid / K, 1.0 / n) / RT;
+        const Real g = std::pow(u_solid / K, 1.0 / _n_sorption) / RT;
         const Real c = _unit_scale_neighbor * _neighbor_value[_qp];
         const Real c_eff_raw = 0.5 * (c + g);
         const Real c_eff = std::max(small, c_eff_raw);
-        const Real a = n * K * std::pow(RT, n);
-        const Real scale = a * std::pow(c_eff, n - 1.0);
+        const Real a = _n_sorption * K * std::pow(RT, _n_sorption);
+        const Real scale = a * std::pow(c_eff, _n_sorption - 1.0);
         // dg/du_s is zero where u_s is clamped; ds/dc_eff is zero where c_eff is floored
-        const Real dg = v > 0.0 ? std::pow(u_solid / K, 1.0 / n - 1.0) / (n * K * RT) : 0.0;
+        const Real dg = v > 0.0 ? std::pow(u_solid / K, 1.0 / _n_sorption - 1.0) / (_n_sorption * K * RT) : 0.0;
         const Real dscale_dg =
-            c_eff_raw > small ? 0.5 * a * (n - 1.0) * std::pow(c_eff, n - 2.0) : 0.0;
+            c_eff_raw > small ? 0.5 * a * (_n_sorption - 1.0) * std::pow(c_eff, _n_sorption - 2.0) : 0.0;
         jacobian = _test[_i][_qp] * _sorption_penalty * _phi[_j][_qp] * _unit_scale * dg *
                    (dscale_dg * (g - c) + scale);
       }
@@ -209,18 +207,17 @@ InterfaceSorptionTempl<false>::computeQpJacobian(Moose::DGJacobianType type)
     case Moose::ElementNeighbor:
       if (_use_inverted_sorption)
       {
-        const Real n = _n_sorption;
         const Real K = _K0 * std::exp(-_Ea / R / temperature_limited);
         const Real RT = R * temperature_limited;
         const Real c = _unit_scale_neighbor * _neighbor_value[_qp];
-        const Real g = std::pow(std::max(0.0, _unit_scale * _u[_qp]) / K, 1.0 / n) / RT;
+        const Real g = std::pow(std::max(0.0, _unit_scale * _u[_qp]) / K, 1.0 / _n_sorption) / RT;
         const Real c_eff_raw = 0.5 * (c + g);
         const Real c_eff = std::max(small, c_eff_raw);
-        const Real a = n * K * std::pow(RT, n);
-        const Real scale = a * std::pow(c_eff, n - 1.0);
+        const Real a = _n_sorption * K * std::pow(RT, _n_sorption);
+        const Real scale = a * std::pow(c_eff, _n_sorption - 1.0);
         // ds/dc_eff is zero where c_eff is floored; dc_eff/dc = 1/2
         const Real dscale_dc =
-            c_eff_raw > small ? 0.5 * a * (n - 1.0) * std::pow(c_eff, n - 2.0) : 0.0;
+            c_eff_raw > small ? 0.5 * a * (_n_sorption - 1.0) * std::pow(c_eff, _n_sorption - 2.0) : 0.0;
         jacobian = _test[_i][_qp] * _sorption_penalty * _unit_scale_neighbor *
                    _phi_neighbor[_j][_qp] * (dscale_dc * (g - c) - scale);
       }

@@ -55,7 +55,7 @@ A more robust approach consists of enforcing the same law in its inverted form, 
 C_g = \frac{1}{R T} \left(\frac{C_s}{K}\right)^{1/n}.
 \end{equation}
 
-For $n \leq 1$, the exponent $1/n$ is at least one, so this function is smooth at $C_s = 0$ and the gas concentration needs no lower limit.
+For $n \leq 1$, the exponent $1/n \geq 1$, so this function is smooth at $C_s = 0$ and the gas concentration needs no lower limit.
 The solid concentration is limited to non-negative values.
 The two forms describe the same constraint, so the converged solutions agree.
 In the tests, the differences are on the order of $10^{-6}$ in relative terms, which is consistent with the solver tolerance.
@@ -76,7 +76,7 @@ The weighting changes only the relative importance of the residual, not the loca
 The inverted formulation requires $n \leq 1$, and an error is reported otherwise.
 It does not change the flux balance, so it is compatible with both the default and penalty-enforced flux balance methods, and with the unit conversion factors.
 For $n = 1$ (Henry's law), the scaling factor is constant and both formulations are equivalent, so there is no benefit in using the inverted formulation.
-The inverted formulation is not the default, so existing inputs are not affected.
+The inverted formulation is not the default, it needs to be selected.
 
 The results of the two formulations are compared in the tests of this object (for example with unit conversion factors and a penalty-enforced flux balance) and in the verification case [ver-1kd](ver-1kd.md), which has a species with an initial concentration many orders of magnitude lower on one side of the interface.
 An additional test based on a solid-liquid interface with a very small concentration in the liquid, which does not converge with the default formulation, verifies that the inverted formulation conserves mass and satisfies the sorption law.

@@ -93,7 +93,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
 []
 
 [AuxVariables]
-  [T_abs]
+  [temperature]
     initial_condition = ${temperature}
   []
 []
@@ -130,7 +130,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
 []
 
 [InterfaceKernels]
-  [sl_InterfaceSorption]
+  [solid_liquid_InterfaceSorption]
     type = ADInterfaceSorption
     variable = C_Qsol
     neighbor_var = C_Q2liq
@@ -138,7 +138,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
     K0 = ${solubility}
     Ea = 0
     n_sorption = ${n_sorption}
-    temperature = T_abs
+    temperature = temperature
     diffusivity = diff
     use_flux_penalty = true
     flux_penalty = 1
@@ -210,7 +210,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
   [C_solid_interface]
     type = NodalExtremeValue
     variable = C_Qsol
-    boundary = sl_interface
+    boundary = solid_liquid_interface
     value_type = max
     execute_on = 'INITIAL TIMESTEP_END'
     outputs = none
@@ -218,7 +218,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
   [C_liquid_interface]
     type = NodalExtremeValue
     variable = C_Q2liq
-    boundary = sl_interface
+    boundary = solid_liquid_interface
     value_type = max
     execute_on = 'INITIAL TIMESTEP_END'
     outputs = none
