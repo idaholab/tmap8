@@ -90,11 +90,12 @@ InterfaceSorptionTempl<is_ad>::InterfaceSorptionTempl(const InputParameters & pa
   if (!_use_flux_penalty && parameters.isParamSetByUser("flux_penalty"))
     this->paramError("flux_penalty",
                      "The flux penalty should be specified only when use_flux_penalty = true");
-  if (_use_inverted_sorption && _n_sorption <= 0.0)
+  if (_n_sorption <= 0.0)
     this->paramError(
-        "use_inverted_sorption",
-        "The inverted sorption form requires n_sorption > 0, and cannot accept n_sorption = ",
-        _n_sorption);
+        "n_sorption", "The sorption exponent must be positive, and cannot be ", _n_sorption);
+  if (_use_inverted_sorption && _K0 == 0.0)
+    this->paramError("use_inverted_sorption",
+                     "The inverted sorption form divides by the solubility, so K0 cannot be zero");
   if (_use_inverted_sorption && _n_sorption > 1.0)
     this->paramError(
         "use_inverted_sorption",

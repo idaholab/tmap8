@@ -545,14 +545,23 @@
     rel_err = 1e-4
     mesh_mode = REPLICATED
   []
-  [Sievert_inverted_invalid_exponent_zero]
-    requirement = 'The system shall report an error if the inverted formulation of the sorption law is requested with a non-positive exponent.'
+  [invalid_exponent_zero]
+    requirement = 'The system shall report an error if the sorption law is requested with a non-positive exponent.'
     type = 'RunException'
     input = 'interface_sorption_transient.i'
     issues = '#494'
-    cli_args = 'n_sorption=0
+    cli_args = 'n_sorption=0'
+    expect_err = 'The sorption exponent must be positive'
+    mesh_mode = REPLICATED
+  []
+  [Sievert_inverted_zero_solubility]
+    requirement = 'The system shall report an error if the inverted formulation of the sorption law is requested with a zero solubility.'
+    type = 'RunException'
+    input = 'interface_sorption_transient.i'
+    issues = '#494'
+    cli_args = 'InterfaceKernels/interface/K0=0
                 InterfaceKernels/interface/use_inverted_sorption=true'
-    expect_err = 'The inverted sorption form requires n_sorption > 0'
+    expect_err = 'K0 cannot be zero'
     mesh_mode = REPLICATED
   []
   [Sievert_inverted_invalid_exponent]
