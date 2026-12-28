@@ -49,7 +49,7 @@ Typical signs are negative concentrations at the interface before the failure, a
 Changing the value of the limit does not remove the problem, because it only shifts which side of the limit is affected.
 Bounding the variables, adjusting the initial conditions, and using the unit conversion factors do not solve it either.
 
-Setting [!param](/InterfaceKernels/InterfaceSorption/use_inverted_sorption) to `true` enforces the same law in its inverted form:
+A more robust approach consists of enforcing the same law in its inverted form, which can be done by setting [!param](/InterfaceKernels/InterfaceSorption/use_inverted_sorption) to `true`:
 
 \begin{equation}
 C_g = \frac{1}{R T} \left(\frac{C_s}{K}\right)^{1/n}.
