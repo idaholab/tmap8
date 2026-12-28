@@ -15,14 +15,11 @@
 # - mass_balance_ratio: the atoms inventory over the atoms injected by the liquid source (= 1)
 # - sorption_ratio: the interface concentration in the solid over the value from Sieverts' law
 #   evaluated with the interface concentration in the liquid (= 1)
-#
-# Units: SI (m, s, K, mol, Pa), handled with the MOOSE ${units} system. Concentrations are in
-# mol/m^3.
 
 temperature = '${units 773 K}'
-solubility = '${units 10 mol/m^3/Pa^(1/2)}' # mol(Q) m^-3 Pa^-0.5
+solubility = '${units 10 mol/m^3/Pa^(1/2)}'
 n_sorption = 0.5
-source = '${units 1e-11 mol/m^3/s}' # mol(Q2) m^-3 s^-1 in the liquid
+source = '${units 1e-11 mol/m^3/s}'
 solid_length = '${units 0.01 m}'
 liquid_length = '${units 0.09 m}'
 domain_length = '${units ${fparse solid_length + liquid_length} m}'

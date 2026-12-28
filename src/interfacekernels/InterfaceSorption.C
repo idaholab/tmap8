@@ -35,8 +35,8 @@ InterfaceSorptionTempl<is_ad>::validParams()
                         0.,
                         "The activation energy for the Arrhenius law for the solubility $K$ for "
                         "the relationship $C_i = KP_i^n$");
-  params.addRequiredParam<Real>("n_sorption",
-                                "The exponent $n$ for the relationship $C_i = KP_i^n$");
+  params.addRequiredRangeCheckedParam<Real>(
+      "n_sorption", "n_sorption>0", "The exponent $n$ for the relationship $C_i = KP_i^n$");
   params.addParam<Real>(
       "unit_scale", 1.0, "Unit conversion factor used to scale the concentration");
   params.addParam<Real>("unit_scale_neighbor",
@@ -90,9 +90,6 @@ InterfaceSorptionTempl<is_ad>::InterfaceSorptionTempl(const InputParameters & pa
   if (!_use_flux_penalty && parameters.isParamSetByUser("flux_penalty"))
     this->paramError("flux_penalty",
                      "The flux penalty should be specified only when use_flux_penalty = true");
-  if (_n_sorption <= 0.0)
-    this->paramError(
-        "n_sorption", "The sorption exponent must be positive, and cannot be ", _n_sorption);
   if (_use_inverted_sorption && _K0 == 0.0)
     this->paramError("use_inverted_sorption",
                      "The inverted sorption form divides by the solubility, so K0 cannot be zero");

@@ -551,7 +551,7 @@
     input = 'interface_sorption_transient.i'
     issues = '#494'
     cli_args = 'n_sorption=0'
-    expect_err = 'The sorption exponent must be positive'
+    expect_err = 'Range check failed for parameter InterfaceKernels/interface/n_sorption'
     mesh_mode = REPLICATED
   []
   [Sievert_inverted_zero_solubility]
