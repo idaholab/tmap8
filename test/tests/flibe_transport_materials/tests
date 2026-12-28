@@ -1,0 +1,144 @@
+[Tests]
+  design = 'TritiumDiffusivityFLiBe.md TritiumSolubilityFLiBe.md'
+  issues = '#513'
+
+  [values]
+    requirement = 'The system shall reproduce independently calculated values at two temperatures, for both the regular and AD material properties, of the FLiBe'
+    [diffusivity_calderoni2008]
+      type = CSVDiff
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumDiffusivityFLiBe
+                  Materials/flibe_property/model=Calderoni2008
+                  Materials/flibe_property/validity_action=error
+                  AuxKernels/temperature_1/value=850
+                  AuxKernels/temperature_2/value=950
+                  Outputs/file_base=flibe_diffusivity_calderoni2008_out'
+      csvdiff = flibe_diffusivity_calderoni2008_out.csv
+      # The diffusivities are about 1e-9 m^2/s, below the default abs_zero
+      abs_zero = 1e-16
+      detail = 'diffusivity in m$^2$/s of the Calderoni2008 model.'
+    []
+    [diffusivity_nakamura2015]
+      type = CSVDiff
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumDiffusivityFLiBe
+                  Materials/flibe_property/model=Nakamura2015
+                  Materials/flibe_property/validity_action=error
+                  AuxKernels/temperature_1/value=800
+                  AuxKernels/temperature_2/value=850
+                  Outputs/file_base=flibe_diffusivity_nakamura2015_out'
+      csvdiff = flibe_diffusivity_nakamura2015_out.csv
+      # The diffusivities are about 1e-9 m^2/s, below the default abs_zero
+      abs_zero = 1e-16
+      detail = 'diffusivity in m$^2$/s of the Nakamura2015 model.'
+    []
+    [solubility_malinauskas1974]
+      type = CSVDiff
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumSolubilityFLiBe
+                  Materials/flibe_property/model=Malinauskas1974
+                  Materials/flibe_property/validity_action=error
+                  AuxKernels/temperature_1/value=850
+                  AuxKernels/temperature_2/value=973
+                  Outputs/file_base=flibe_solubility_malinauskas1974_out'
+      csvdiff = flibe_solubility_malinauskas1974_out.csv
+      detail = 'Henry\'s law solubility in molecules/m$^3$/Pa of the Malinauskas1974 model.'
+    []
+    [solubility_nakamura2015]
+      type = CSVDiff
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumSolubilityFLiBe
+                  Materials/flibe_property/model=Nakamura2015
+                  Materials/flibe_property/validity_action=error
+                  AuxKernels/temperature_1/value=800
+                  AuxKernels/temperature_2/value=850
+                  Outputs/file_base=flibe_solubility_nakamura2015_out'
+      csvdiff = flibe_solubility_nakamura2015_out.csv
+      detail = 'Henry\'s law solubility in molecules/m$^3$/Pa of the Nakamura2015 model.'
+    []
+  []
+
+  [errors]
+    requirement = 'The system shall return an error when'
+    [diffusivity_missing_model]
+      type = RunException
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumDiffusivityFLiBe'
+      expect_err = "missing required parameter 'Materials/flibe_property/model'"
+      detail = 'no FLiBe diffusivity model is selected.'
+    []
+    [solubility_missing_model]
+      type = RunException
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumSolubilityFLiBe'
+      expect_err = "missing required parameter 'Materials/flibe_property/model'"
+      detail = 'no FLiBe solubility model is selected.'
+    []
+    [diffusivity_below_range]
+      type = RunException
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumDiffusivityFLiBe
+                  Materials/flibe_property/model=Calderoni2008
+                  Materials/flibe_property/validity_action=error
+                  AuxKernels/temperature_1/value=800'
+      expect_err = "model 'Calderoni2008' is being used outside its documented validity range "
+                   "because temperature 800.00 K is outside \[823.15, 973.15\] K"
+      detail = 'a FLiBe diffusivity model is used below its documented temperature range with the error validity action.'
+    []
+    [solubility_above_range]
+      type = RunException
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumSolubilityFLiBe
+                  Materials/flibe_property/model=Malinauskas1974
+                  Materials/flibe_property/validity_action=error
+                  AuxKernels/temperature_1/value=1000'
+      expect_err = "model 'Malinauskas1974' is being used outside its documented validity range "
+                   "because temperature 1000.00 K is outside \[773.00, 973.00\] K"
+      detail = 'a FLiBe solubility model is used above its documented temperature range with the error validity action.'
+    []
+  []
+
+  [out_of_range]
+    requirement = 'The system shall complete the run when a FLiBe'
+    [diffusivity_warning]
+      type = RunApp
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumDiffusivityFLiBe
+                  Materials/flibe_property/model=Nakamura2015
+                  AuxKernels/temperature_1/value=900'
+      expect_out = "TritiumDiffusivityFLiBe : In flibe_property: model 'Nakamura2015' is being used "
+                   "outside its documented validity range"
+      detail = 'diffusivity model is used outside its documented temperature range, and report a warning by default.'
+    []
+    [diffusivity_ignore]
+      type = RunApp
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumDiffusivityFLiBe
+                  Materials/flibe_property/model=Nakamura2015
+                  Materials/flibe_property/validity_action=ignore
+                  AuxKernels/temperature_1/value=900'
+      absent_out = "outside its documented validity range"
+      detail = 'diffusivity model is used outside its documented temperature range, and report nothing with the ignore validity action.'
+    []
+    [solubility_warning]
+      type = RunApp
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumSolubilityFLiBe
+                  Materials/flibe_property/model=Nakamura2015
+                  AuxKernels/temperature_1/value=900'
+      expect_out = "TritiumSolubilityFLiBe : In flibe_property: model 'Nakamura2015' is being used "
+                   "outside its documented validity range"
+      detail = 'solubility model is used outside its documented temperature range, and report a warning by default.'
+    []
+    [solubility_ignore]
+      type = RunApp
+      input = flibe_two_point_property_base.i
+      cli_args = 'Materials/flibe_property/type=TritiumSolubilityFLiBe
+                  Materials/flibe_property/model=Nakamura2015
+                  Materials/flibe_property/validity_action=ignore
+                  AuxKernels/temperature_1/value=900'
+      absent_out = "outside its documented validity range"
+      detail = 'solubility model is used outside its documented temperature range, and report nothing with the ignore validity action.'
+    []
+  []
+[]
