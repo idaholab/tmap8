@@ -50,6 +50,56 @@
       detail = 'the trapped concentration stays between zero and the trap capacity for the same case with the default clamped term.'
     []
   []
+  [clamped_trapping_lumped]
+    design = 'TrappingNodalKernel.md'
+    requirement = 'The system shall give the same bounded trapped concentration with the clamped trapping term when the mass matrices of the mobile and trapped species are lumped, such that'
+    [unclamped_unphysical_lumped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'unclamped_lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true NodalKernels/trapping/clamped=false Outputs/file_base=unclamped_lumped'
+      detail = 'without the clamps, the lumped formulation still gives trapped concentrations above the trap capacity,'
+    []
+    [clamped_lumped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'clamped_lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true Outputs/file_base=clamped_lumped'
+      detail = 'the trapped concentration stays between zero and the trap capacity, and the mobile concentration stays non-negative, for the same case with the default clamped term,'
+    []
+    [physical_unclamped_lumped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'physical_unclamped_lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true D=1e-6 alpha_t=1e5 alpha_r=1 flux=7.89e-9 NodalKernels/trapping/clamped=false Outputs/file_base=physical_unclamped_lumped'
+      detail = 'the unclamped term gives a physical solution when the trapping rate is small, and'
+    []
+    [physical_clamped_lumped]
+      type = CSVDiff
+      input = clamped_trapping.i
+      csvdiff = 'physical_clamped_lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true D=1e-6 alpha_t=1e5 alpha_r=1 flux=7.89e-9 Outputs/file_base=physical_clamped_lumped'
+      detail = 'the clamped term gives the same solution as the unclamped term, when the solution is physical.'
+    []
+  []
+  [clamped_trapping_dimensionless_lumped]
+    design = 'TrappingNodalKernelDimensionless.md'
+    requirement = 'The system shall give the same bounded trapped concentration with the clamped dimensionless trapping term when the mass matrices of the mobile and trapped species are lumped, such that'
+    [unclamped_unphysical_lumped]
+      type = CSVDiff
+      input = clamped_trapping_dimensionless.i
+      csvdiff = 'unclamped_dimensionless_lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true NodalKernels/trapping/clamped=false Outputs/file_base=unclamped_dimensionless_lumped'
+      detail = 'without the clamps, the lumped formulation still gives trapped concentrations above the trap capacity, and'
+    []
+    [clamped_lumped]
+      type = CSVDiff
+      input = clamped_trapping_dimensionless.i
+      csvdiff = 'clamped_dimensionless_lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true Outputs/file_base=clamped_dimensionless_lumped'
+      detail = 'the trapped concentration stays between zero and the trap capacity for the same case with the default clamped term.'
+    []
+  []
   [clamped_trapping_jacobian]
     type = PetscJacobianTester
     design = 'TrappingNodalKernel.md'

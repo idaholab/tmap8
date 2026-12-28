@@ -1,7 +1,7 @@
 # Test of the option `lump_coupled_time_derivative` of the SpeciesTrapping physics.
 # The physics passes the option to the `lumping` parameter of the ScaledCoupledTimeDerivative kernels that couple the trapped species into the mobile species equation.
-# The Diffusion physics adds the time derivative of the mobile species, and it cannot lump this term.
-# For a fully lumped formulation, the test turns the transient term of the Diffusion physics off and adds a MassLumpedTimeDerivative kernel.
+# The Diffusion physics adds the time derivative of the mobile species. It lumps this term only if its option `lump_time_derivative` is true.
+# The fully lumped formulation sets `lump_time_derivative = true` in the Diffusion physics.
 # The full Jacobian is needed, as the trapped species couples to the mobile species through nodal kernels.
 # Parameters:
 #   D        diffusivity (m^2/s)

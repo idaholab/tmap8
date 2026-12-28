@@ -18,4 +18,22 @@
       detail = 'the trapped concentration is not clamped when the option is set to false.'
     []
   []
+  [clamped_trapping_physics_lumped]
+    design = 'SpeciesTrappingPhysics.md'
+    requirement = 'The system shall pass the option to clamp the trapping term to the trapping nodal kernels created by the species trapping physics when the mass matrices of the mobile and trapped species are lumped, such that'
+    [clamped_default]
+      type = CSVDiff
+      input = clamped_trapping_physics.i
+      csvdiff = 'clamped_lumped.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/lump_coupled_time_derivative=true Physics/Diffusion/mobile_diffusion/lump_time_derivative=true Outputs/file_base=clamped_lumped'
+      detail = 'the trapped concentration stays between zero and the trap capacity by default, and'
+    []
+    [unclamped]
+      type = CSVDiff
+      input = clamped_trapping_physics.i
+      csvdiff = 'unclamped_lumped.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/lump_coupled_time_derivative=true Physics/Diffusion/mobile_diffusion/lump_time_derivative=true Physics/SpeciesTrapping/trapped_species/clamped=false Outputs/file_base=unclamped_lumped'
+      detail = 'the trapped concentration is not clamped when the option is set to false.'
+    []
+  []
 []
