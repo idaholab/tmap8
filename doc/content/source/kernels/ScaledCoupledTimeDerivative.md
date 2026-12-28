@@ -15,26 +15,26 @@ By default, this kernel uses the consistent mass matrix.
 The residual of the primary variable $u$ at node $i$ is then
 
 \begin{equation}
-R_i = f \, \left(\psi_i, \frac{\partial v_h}{\partial t}\right) = f \sum_j \left(\psi_i, \psi_j\right) \dot{v}_j ,
+R_i = f \, \left(\psi_i, \frac{\partial v_h}{\partial t}\right) = f \sum_j \left(\psi_i, \psi_j\right) \left.\frac{\partial v}{\partial t}\right|_j ,
 \end{equation}
 
-where $f$ is [!param](/Kernels/ScaledCoupledTimeDerivative/factor), $\psi_i$ is the test function of node $i$, $v_h$ is the finite element approximation of the coupled variable $v$, and $\dot{v}_j$ is the time derivative of the nodal value of $v$.
+where $f$ is [!param](/Kernels/ScaledCoupledTimeDerivative/factor), $\psi_i$ is the test function of node $i$, $v_h$ is the finite element approximation of the coupled variable $v$, and $\left.\partial v/\partial t\right|_j$ is the time derivative of the nodal value of $v$ at node $j$.
 Each node is then coupled to its neighbors through $\left(\psi_i, \psi_j\right)$.
 
 Set [!param](/Kernels/ScaledCoupledTimeDerivative/lumping) to `true` to lump the mass matrix.
 The residual at node $i$ is then
 
 \begin{equation}
-R_i = f \, \left(\psi_i, 1\right) \dot{v}_i .
+R_i = f \, \left(\psi_i, 1\right) \left.\frac{\partial v}{\partial t}\right|_i .
 \end{equation}
 
 Each node depends only on its own time derivative.
 The Jacobian is lumped in the same way, so the block that couples $u$ to $v$ is diagonal.
 Both mass matrices conserve the total inventory, because the sum of the test functions $\psi_i$ is 1 everywhere.
-The lumped mass matrix has positive entries only on the diagonal.
-For a sharp front, it keeps the mobile concentration non-negative, where the consistent mass matrix can give negative values.
+The lumped mass matrix is diagonal, and its diagonal entries are positive.
+For a sharp front, it can keep the mobile concentration non-negative (as in [ver-1d.md]), where the consistent mass matrix can give negative values.
 This is the reason to lump.
-Lumping also moves the error to the point values: the value at a boundary node can be less accurate.
+However, it is important to note that lumping also moves the error to the point values: the value at a boundary node can be less accurate.
 
 For a consistent lumped formulation, lump the time derivative of the primary variable too.
 Use [MassLumpedTimeDerivative.md] for this.
