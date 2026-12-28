@@ -43,14 +43,18 @@
                 Executioner/nl_rel_tol=1e-6
                 Outputs/exodus=false
                 Outputs/execute_on=FINAL
+                Outputs/checkpoint/type=Checkpoint
+                Outputs/checkpoint/execute_on=TIMESTEP_END
                 InterfaceKernels/interface_sorption_H2/use_inverted_sorption=true
                 InterfaceKernels/interface_sorption_T2/use_inverted_sorption=true
                 InterfaceKernels/interface_sorption_HT/use_inverted_sorption=true
                 Outputs/file_base=ver-1kd_out_k10_light_inverted"
     csvdiff = ver-1kd_out_k10_light_inverted.csv
     # The gold file is the final time step of the default formulation. Only the final time step is compared
-    # because the two formulations take different numbers of time steps. The tolerance is increased since the
-    # two formulations solve different (but equivalent) residuals.
+    # because the two formulations take different numbers of time steps, so the outputs are limited
+    # to the final time step. The checkpoint is set explicitly to TIMESTEP_END, otherwise the global
+    # execute_on = FINAL would prevent the recover test from writing the checkpoint of its first half.
+    # The tolerance is increased since the two formulations solve different (but equivalent) residuals.
     rel_err = 1e-5
     requirement = 'The system shall be able to model the diffusion of T2, H2 and HT across a membrane separating two enclosures in accordance with Sieverts’ law with a concentration jump at the interface and a T2 volumetric source term using the inverted formulation of the sorption law, with initial concentrations in one enclosure many orders of magnitude lower than in the other.'
   []
