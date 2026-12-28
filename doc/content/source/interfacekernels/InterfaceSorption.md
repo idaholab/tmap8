@@ -58,7 +58,7 @@ C_g = \frac{1}{R T} \left(\frac{C_s}{K}\right)^{1/n}.
 For $n \leq 1$, the exponent $1/n \geq 1$, so this function is smooth at $C_s = 0$ and the gas concentration needs no lower limit.
 The solid concentration is limited to non-negative values.
 The two forms describe the same constraint, so the converged solutions agree.
-In the tests, the differences are on the order of $10^{-6}$ in relative terms, which is consistent with the solver tolerance.
+In the tests, the relative differences are below $10^{-7}$, which is consistent with the solver tolerance.
 
 To make [!param](/InterfaceKernels/InterfaceSorption/sorption_penalty) have the same meaning as in the default formulation, the residual of the inverted form is multiplied by the slope of the original law, $s = n K \left(R T\right)^n C_\mathrm{eff}^{n-1}$:
 
@@ -76,7 +76,8 @@ The weighting changes only the relative importance of the residual, not the loca
 The inverted formulation requires $n \leq 1$, and an error is reported otherwise.
 It does not change the flux balance, so it is compatible with both the default and penalty-enforced flux balance methods, and with the unit conversion factors.
 For $n = 1$ (Henry's law), the scaling factor is constant and both formulations are equivalent, so there is no benefit in using the inverted formulation.
-The inverted formulation is not the default, it needs to be selected.
+The default is the standard formulation.
+Set the parameter to `true` to use the inverted formulation.
 
 The results of the two formulations are compared in the tests of this object (for example with unit conversion factors and a penalty-enforced flux balance) and in the verification case [ver-1kd](ver-1kd.md), which has a species with an initial concentration many orders of magnitude lower on one side of the interface.
 An additional test based on a solid-liquid interface with a very small concentration in the liquid, which does not converge with the default formulation, verifies that the inverted formulation conserves mass and satisfies the sorption law.

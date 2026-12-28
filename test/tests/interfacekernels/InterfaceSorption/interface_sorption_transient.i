@@ -248,9 +248,37 @@ unit_scale_neighbor = 1
   []
 []
 
+[VectorPostprocessors]
+  # Concentration profiles at the end of the simulation, sorted along x. They are not output by
+  # default; tests that compare the profiles enable them with
+  # VectorPostprocessors/<name>/outputs=profile_csv
+  [u1_profile]
+    type = NodalValueSampler
+    variable = u1
+    block = 1
+    sort_by = x
+    execute_on = FINAL
+    outputs = none
+  []
+  [u2_profile]
+    type = NodalValueSampler
+    variable = u2
+    block = 2
+    sort_by = x
+    execute_on = FINAL
+    outputs = none
+  []
+[]
+
 [Outputs]
   exodus = true
   csv = true
+  [profile_csv] # only used by the tests that compare the concentration profiles
+    type = CSV
+    execute_on = FINAL
+    execute_postprocessors_on = NONE
+    append_object_name = true
+  []
 []
 
 [Debug]

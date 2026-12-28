@@ -90,10 +90,16 @@ InterfaceSorptionTempl<is_ad>::InterfaceSorptionTempl(const InputParameters & pa
   if (!_use_flux_penalty && parameters.isParamSetByUser("flux_penalty"))
     this->paramError("flux_penalty",
                      "The flux penalty should be specified only when use_flux_penalty = true");
+  if (_use_inverted_sorption && _n_sorption <= 0.0)
+    this->paramError(
+        "use_inverted_sorption",
+        "The inverted sorption form requires n_sorption > 0, and cannot accept n_sorption = ",
+        _n_sorption);
   if (_use_inverted_sorption && _n_sorption > 1.0)
-    this->paramError("use_inverted_sorption",
-                     "The inverted sorption form requires n_sorption <= 1, and cannot accept n_sorption = ",
-                     _n_sorption);
+    this->paramError(
+        "use_inverted_sorption",
+        "The inverted sorption form requires n_sorption <= 1, and cannot accept n_sorption = ",
+        _n_sorption);
 }
 
 template <bool is_ad>
@@ -194,9 +200,11 @@ InterfaceSorptionTempl<false>::computeQpJacobian(Moose::DGJacobianType type)
         const Real a = _n_sorption * K * std::pow(RT, _n_sorption);
         const Real scale = a * std::pow(c_eff, _n_sorption - 1.0);
         // dg/du_s is zero where u_s is clamped; ds/dc_eff is zero where c_eff is floored
-        const Real dg = v > 0.0 ? std::pow(u_solid / K, 1.0 / _n_sorption - 1.0) / (_n_sorption * K * RT) : 0.0;
+        const Real dg =
+            v > 0.0 ? std::pow(u_solid / K, 1.0 / _n_sorption - 1.0) / (_n_sorption * K * RT) : 0.0;
         const Real dscale_dg =
-            c_eff_raw > small ? 0.5 * a * (_n_sorption - 1.0) * std::pow(c_eff, _n_sorption - 2.0) : 0.0;
+            c_eff_raw > small ? 0.5 * a * (_n_sorption - 1.0) * std::pow(c_eff, _n_sorption - 2.0)
+                              : 0.0;
         jacobian = _test[_i][_qp] * _sorption_penalty * _phi[_j][_qp] * _unit_scale * dg *
                    (dscale_dg * (g - c) + scale);
       }
@@ -217,7 +225,8 @@ InterfaceSorptionTempl<false>::computeQpJacobian(Moose::DGJacobianType type)
         const Real scale = a * std::pow(c_eff, _n_sorption - 1.0);
         // ds/dc_eff is zero where c_eff is floored; dc_eff/dc = 1/2
         const Real dscale_dc =
-            c_eff_raw > small ? 0.5 * a * (_n_sorption - 1.0) * std::pow(c_eff, _n_sorption - 2.0) : 0.0;
+            c_eff_raw > small ? 0.5 * a * (_n_sorption - 1.0) * std::pow(c_eff, _n_sorption - 2.0)
+                              : 0.0;
         jacobian = _test[_i][_qp] * _sorption_penalty * _unit_scale_neighbor *
                    _phi_neighbor[_j][_qp] * (dscale_dc * (g - c) - scale);
       }

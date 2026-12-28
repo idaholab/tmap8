@@ -2,13 +2,13 @@
 # for a Sieverts' law (n = 1/2) interface between a solid and a liquid when the concentration of
 # the dissolved species in the liquid is very small.
 #
-# A solid (x < 0.01 m) is in contact with a liquid (x > 0.01 m). The liquid is a source of
+# A solid (0 < x < 0.01 m) is in contact with a liquid (0.01 m < x < 0.1 m). The liquid is a source of
 # molecular species Q2, which is absorbed in the solid as atoms Q. The solid is a strong sink
 # (large solubility), so the concentration of Q2 at the interface is orders of magnitude below 1.
 # With the default formulation, the square root of the interface concentration in the liquid
 # makes the interface condition flat (because of the small floor applied to concentrations) when
-# the concentration is negative or tiny, and singular otherwise. The solve then stalls with
-# vanishing time steps once the liquid concentration at the interface becomes positive.
+# the concentration is negative or tiny, and singular otherwise. The solve then takes
+# vanishing time steps (it nearly stalls) once the liquid concentration at the interface becomes positive.
 # This case is based on a discussion forum report (UKAEA, solid-liquid interface).
 #
 # Two checks are reported at the end of the simulation:
@@ -16,14 +16,20 @@
 # - sorption_ratio: the interface concentration in the solid over the value from Sieverts' law
 #   evaluated with the interface concentration in the liquid (= 1)
 #
-# Units: SI (m, s, K, mol). Concentrations are in mol/m^3 and pressures in Pa.
+# Units: SI (m, s, K, mol, Pa), handled with the MOOSE ${units} system. Concentrations are in
+# mol/m^3.
 
-temperature = 773 # K
-solubility = 10 # mol(Q) m^-3 Pa^-0.5
+temperature = '${units 773 K}'
+solubility = '${units 10 mol/m^3/Pa^(1/2)}' # mol(Q) m^-3 Pa^-0.5
 n_sorption = 0.5
-source = 1e-11 # mol(Q2) m^-3 s^-1 in the liquid
-liquid_length = 0.09 # m
-R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalConstants.h
+source = '${units 1e-11 mol/m^3/s}' # mol(Q2) m^-3 s^-1 in the liquid
+solid_length = '${units 0.01 m}'
+liquid_length = '${units 0.09 m}'
+domain_length = '${units ${fparse solid_length + liquid_length} m}'
+liquid_refined_length = '${units 0.01 m}' # liquid region next to the interface, with a refined mesh
+diffusivity_solid = '${units 1e-10 m^2/s}'
+diffusivity_liquid = '${units 1e-9 m^2/s}'
+R = '${units 8.31446261815324 J/mol/K}' # based on number used in include/utils/PhysicalConstants.h
 
 [Mesh]
   # The mesh is refined toward the interface, where the concentration gradients are the largest
@@ -32,23 +38,23 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
     dim = 1
     nx = 50
     xmin = 0
-    xmax = 0.01
+    xmax = ${solid_length}
     bias_x = 0.8
   []
   [liquid_mesh_1]
     type = GeneratedMeshGenerator
     dim = 1
     nx = 50
-    xmin = 0.01
-    xmax = 0.02
+    xmin = ${solid_length}
+    xmax = ${fparse solid_length + liquid_refined_length}
     bias_x = 1.25
   []
   [liquid_mesh_2]
     type = GeneratedMeshGenerator
     dim = 1
     nx = 20
-    xmin = 0.02
-    xmax = 0.1
+    xmin = ${fparse solid_length + liquid_refined_length}
+    xmax = ${domain_length}
   []
   [stitched]
     type = StitchMeshGenerator
@@ -60,22 +66,22 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
     type = SubdomainBoundingBoxGenerator
     input = stitched
     bottom_left = '0 0 0'
-    top_right = '0.01 1 1'
+    top_right = '${solid_length} 1 1'
     block_id = 1
     block_name = solid
   []
   [liquid_block]
     type = SubdomainBoundingBoxGenerator
     input = solid_block
-    bottom_left = '0.01 0 0'
-    top_right = '0.1 1 1'
+    bottom_left = '${solid_length} 0 0'
+    top_right = '${domain_length} 1 1'
     block_id = 2
     block_name = liquid
   []
   [interface]
     type = SideSetsBetweenSubdomainsGenerator
     input = liquid_block
-    new_boundary = sl_interface
+    new_boundary = solid_liquid_interface
     primary_block = solid
     paired_block = liquid
   []
@@ -108,7 +114,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
     type = ADMatDiffusion
     variable = C_Qsol
     block = solid
-    diffusivity = diff
+    diffusivity = diffusivity
   []
   [C_Q2liq_dt]
     type = ADTimeDerivative
@@ -119,7 +125,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
     type = ADMatDiffusion
     variable = C_Q2liq
     block = liquid
-    diffusivity = diff
+    diffusivity = diffusivity
   []
   [C_Q2liq_source]
     type = ADBodyForce
@@ -134,12 +140,12 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
     type = ADInterfaceSorption
     variable = C_Qsol
     neighbor_var = C_Q2liq
-    boundary = sl_interface
+    boundary = solid_liquid_interface
     K0 = ${solubility}
     Ea = 0
     n_sorption = ${n_sorption}
     temperature = temperature
-    diffusivity = diff
+    diffusivity = diffusivity
     use_flux_penalty = true
     flux_penalty = 1
     sorption_penalty = 1
@@ -151,14 +157,14 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
   [solid_diffusivity]
     type = ADConstantMaterial
     block = solid
-    property_name = diff
-    value = 1e-10 # m^2/s
+    property_name = diffusivity
+    value = ${diffusivity_solid}
   []
   [liquid_diffusivity]
     type = ADConstantMaterial
     block = liquid
-    property_name = diff
-    value = 1e-9 # m^2/s
+    property_name = diffusivity
+    value = ${diffusivity_liquid}
   []
 []
 
@@ -179,7 +185,7 @@ R = 8.31446261815324 # J/mol/K, based on number used in include/utils/PhysicalCo
   automatic_scaling = true
   compute_scaling_once = false
   line_search = none
-  end_time = 3000 # s, the stall in the default formulation occurs at about 1200 s
+  end_time = 3000 # s, the default formulation struggles from about 1200 s
   dtmax = 100
   [TimeStepper]
     type = IterationAdaptiveDT
