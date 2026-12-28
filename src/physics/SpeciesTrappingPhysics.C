@@ -65,6 +65,12 @@ SpeciesTrappingPhysics::validParams()
   params.addParam<bool>("different_traps_for_each_species",
                         false,
                         "Wheter the traps are shared by each species or not");
+  params.addParam<bool>("clamped",
+                        true,
+                        "Whether to clamp the trapping term of the trapping nodal kernels: use "
+                        "max(mobile concentration, 0) and clamp the concentration of empty "
+                        "trapping sites to [0, Ct0 * N]. This is the 'clamped' parameter of the "
+                        "trapping nodal kernels.");
   params.addParam<bool>("dimensionless_species",
                         false,
                         "Whether to use dimensionless mobile and trapped species. When true, "
@@ -548,6 +554,7 @@ SpeciesTrappingPhysics::addFEKernels()
         params.set<Real>("trapping_energy") = _trapping_energies[c_i][s_j];
         params.set<Real>("N") = _Ns[c_i];
         params.set<FunctionName>("Ct0") = _Ct0s[c_i][s_j];
+        params.set<bool>("clamped") = getParam<bool>("clamped");
 
         if (_use_dimensionless_species)
         {

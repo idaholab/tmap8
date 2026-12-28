@@ -13,6 +13,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1if.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of a equilibration on a reactive surface in lawdep condition with unequal starting pressures.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
 []

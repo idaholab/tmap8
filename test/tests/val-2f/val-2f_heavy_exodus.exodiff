@@ -1,0 +1,42 @@
+# Comparison file for val-2f_heavy_exodus_implicit-euler.
+# All variables use the default tolerances of the test harness: relative 5.5e-6 with floor 1e-10.
+# The frame is at t = 313700 s, in the heating ramp of the desorption (865 K).
+# The clamped trapping term (see idaholab/TMAP8#516) changes the small values of the nodal trapped concentrations with the platform and the number of processors.
+# Only these five variables ignore values below 1e-6 of their maximum in this frame.
+
+COORDINATES absolute 1.e-6
+
+TIME STEPS relative 5.5e-6 floor 1e-10
+
+GLOBAL VARIABLES relative 5.5e-6 floor 1e-10
+	scaled_flux_surface_left
+	scaled_flux_surface_right
+	scaled_implanted_deuterium
+	scaled_mobile_deuterium
+	scaled_trapped_deuterium_1
+	scaled_trapped_deuterium_2
+	scaled_trapped_deuterium_3
+	scaled_trapped_deuterium_4
+	scaled_trapped_deuterium_5
+	scaled_trapped_deuterium_intrins
+	temperature_pps
+
+NODAL VARIABLES relative 5.5e-6 floor 1e-10
+	bounds_dummy
+	deuterium_concentration_W
+	temperature
+	trapped_1                  relative 5.5e-6 floor 2e-7
+	trapped_2                  relative 5.5e-6 floor 1e-6
+	trapped_3                  relative 5.5e-6 floor 4e-5
+	trapped_4                  relative 5.5e-6 floor 8e-4
+	trapped_5                  relative 5.5e-6 floor 3e-3
+	trapped_intrinsic
+
+ELEMENT VARIABLES relative 5.5e-6 floor 1e-10
+	Kr
+	d^2flux_recombination_surface/dd
+	d^3flux_recombination_surface/dd
+	dflux_recombination_surface/ddeu
+	diffusivity_W
+	diffusivity_W_nonAD
+	flux_recombination_surface

@@ -53,6 +53,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1c.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of verification case 1c, modeling species permeation into an unloaded portion of a slab from a pre-loaded portion for both the TMAP4 and TMAP7 verification cases.'
-    required_python_packages = 'matplotlib numpy pandas scipy os'
+    required_python_packages = 'matplotlib numpy pandas scipy'
   []
 []

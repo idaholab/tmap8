@@ -1,0 +1,22 @@
+# Comparison file for val-2d_heavy_exodiff.
+# All variables use the default tolerances of the test harness: relative 5.5e-6 with floor 1e-10.
+# The nodal concentration has a maximum of 4e5.
+# At the end of the desorption, the concentration of the nodes near the surface is below 1e-9.
+# The lower limit of the Bounds system is -1e-10, so the value changes from 7e-13 to -1e-10 on some platforms.
+# Only the nodal concentration uses a floor of 1e-8.
+
+COORDINATES absolute 1.e-6
+
+TIME STEPS relative 5.5e-6 floor 1e-10
+
+GLOBAL VARIABLES relative 5.5e-6 floor 1e-10
+	scaled_flux_surface_left
+
+NODAL VARIABLES relative 5.5e-6 floor 1e-10
+	bounds_dummy
+	concentration              relative 5.5e-6 floor 1e-8
+	temperature
+
+ELEMENT VARIABLES relative 5.5e-6 floor 1e-10
+	Diffusivity
+	Diffusivity_nonAD

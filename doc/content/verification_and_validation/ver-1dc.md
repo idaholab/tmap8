@@ -78,7 +78,13 @@ where $\zeta_i$ is the trapping parameter of trap $i$.
 The trapping parameters, $\zeta_i$, calculated from [eqn:zeta] for the three traps are 91.47930 $c/\rho$, 61.65009 $c/\rho$, 45.93069 $c/\rho$.
 
 !alert warning title=Typo in [!cite](ambrosek2008verification)
-The $\zeta_i$ values of the three traps from [!cite](ambrosek2008verification) have a typographical error; they are three orders of magnitude lower than the correct values. However, it does not impact the final analytical solution.
+The $\zeta_i$ values of the three traps from [!cite](ambrosek2008verification) have a typographical error; they are three orders of magnitude lower than the correct values. However, it does not impact the final analytical solution since the error is only in the documentation and the values in the input files are correct.
+
+!alert warning title=Clamped trapping is now the default
+The trapping nodal kernels now clamp the trapping term by default, see [TrappingNodalKernel.md#clamped-trapping].
+The results in this page use the clamped term.
+Earlier versions of this case used the unclamped term (`clamped = false`).
+The RMSPE and the breakthrough time do not change.
 
 ## Results and comparison against analytical solution
 

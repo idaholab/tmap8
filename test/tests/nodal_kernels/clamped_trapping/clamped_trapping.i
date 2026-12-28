@@ -1,0 +1,27 @@
+# Test of the option `clamped` of the trapping nodal kernels.
+
+!include clamped_trapping_base.i
+
+[NodalKernels]
+  [time]
+    type = TimeDerivativeNodalKernel
+    variable = trapped
+  []
+  [trapping]
+    type = TrappingNodalKernel
+    variable = trapped
+    temperature = temperature
+    alpha_t = ${alpha_t}
+    N = 1
+    Ct0 = ${Ct0}
+    trapping_energy = 0
+    mobile_concentration = mobile
+  []
+  [release]
+    type = ReleasingNodalKernel
+    variable = trapped
+    temperature = temperature
+    alpha_r = ${alpha_r}
+    detrapping_energy = 0
+  []
+[]

@@ -44,7 +44,7 @@
     type = RunCommand
     command = 'python3 comparison_ver-1fb.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of verification case 1fb, modeling thermal transient in a slab with fixed temperatures at both the ends.'
-    required_python_packages = 'matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
   [thermal_transient_physics]
     type = Exodiff

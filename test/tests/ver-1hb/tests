@@ -13,6 +13,6 @@
       command = 'python3 comparison_ver-1hb.py'
       requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of a convective outflow problem involving two enclosures and two different gases and calculate the pressure and concentration of the gases in the enclosures.'
       prereq = 'ver-1hb_csv'
-      required_python_packages = 'csv matplotlib numpy pandas scipy os math'
+      required_python_packages = 'matplotlib numpy pandas scipy'
     []
   []

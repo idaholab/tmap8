@@ -53,6 +53,6 @@
     command = 'python3 comparison_ver-1jb.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution
                    when modeling decay of tritium and associated growth of He in a diffusion segment with distributed traps.'
-    required_python_packages = 'csv matplotlib numpy pandas os'
+    required_python_packages = 'matplotlib numpy pandas'
   []
 []

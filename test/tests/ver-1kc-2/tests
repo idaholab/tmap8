@@ -31,6 +31,6 @@
     type = RunCommand
     command = 'python3 comparison_ver-1kc-2.py'
     requirement = 'The system shall be able to generate comparison plots between the analytical solution and simulated solution of verification case 1kc-2, modeling a diffusion across a membrane separating two enclosures in accordance with Sieverts’ law.'
-    required_python_packages = 'matplotlib numpy pandas os git'
+    required_python_packages = 'matplotlib numpy pandas git'
   []
 []

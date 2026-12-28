@@ -19,9 +19,9 @@
   [mesh_fine]
     type = CartesianMeshGenerator
     dim = 1
-    dx = '${oxide_thickness_hat} ${left_refined_tungsten_depth_hat} ${damage_remainder_depth_hat} ${oxide_buffer_fine_depth_hat} ${oxide_buffer_coarse_depth_hat} ${oxide_bulk_depth_hat}'
-    ix = '${ix_oxide_fine} ${ix_left_refined_tungsten_fine} ${ix_damage_remainder_fine} ${ix_buffer_fine} ${ix_buffer_coarse_fine} ${ix_bulk_fine}'
-    subdomain_id = '0 0 0 0 0 0'
+    dx = '${oxide_thickness_hat} ${interface_band_depth_hat} ${left_refined_tungsten_remainder_depth_hat} ${damage_remainder_depth_hat} ${oxide_buffer_fine_depth_hat} ${oxide_buffer_coarse_depth_hat} ${oxide_bulk_depth_hat}'
+    ix = '${ix_oxide_fine} ${ix_interface_band_fine} ${ix_left_refined_tungsten_fine} ${ix_damage_remainder_fine} ${ix_buffer_fine} ${ix_buffer_coarse_fine} ${ix_bulk_fine}'
+    subdomain_id = '0 0 0 0 0 0 0'
   []
   [mesh_coarse]
     type = CartesianMeshGenerator
@@ -90,13 +90,6 @@
 []
 
 [Bounds]
-  [deuterium_mobile_lower_bound]
-    type = ConstantBounds
-    variable = bounds_dummy
-    bounded_variable = deuterium_mobile
-    bound_type = lower
-    bound_value = 0
-  []
   [oxygen_lower_bound]
     type = ConstantBounds
     variable = bounds_dummy
@@ -485,7 +478,7 @@
   nl_abs_tol = 1e-10
   nl_max_its = 30
   l_tol = 1e-8
-  dtmax = 20
+  dtmax = 40
   abort_on_solve_fail = true
   [TimeStepper]
     type = IterationAdaptiveDT
