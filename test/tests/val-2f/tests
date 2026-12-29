@@ -19,8 +19,11 @@
     requirement = 'The system shall be able to model self-damaged tungsten effects on deuterium transport and generate CSV data output with a short runtime and coarse mesh testing.'
     rel_err = 1e-3
     override_columns = 'scaled_flux_surface_right scaled_flux_surface_left scaled_mobile_deuterium'
-    override_abs_zero = '1e4                      1e6                      1e7'
+    override_abs_zero = '1e7                      1e6                      1e7'
     override_rel_err = '1e-3                      1e-3                     1e-3'
+    # The floor of scaled_flux_surface_right is 1e7 (2e-5 of its maximum, 5e11) because the onset of the front depends on the platform:
+    # 8.6e6 in the gold against 8.4e6 on CIVET at t = 9182 s, where the flux rises from 1e-17 to 3e9 in two time steps.
+    #
     # Some relevant scales when considering diffs
     #
     # scaled_flux_surface_right          O(1e12)
@@ -212,9 +215,10 @@
     abs_zero = 1e4
     # The tolerances of scaled_trapped_deuterium_5 and scaled_trapped_deuterium_intrinsic are relaxed because of the clamped trapping term (see idaholab/TMAP8#516).
     # The trapped concentrations are compared only above 1e-10 of their maximum, because the clamp changes their late desorption tail.
-    override_columns = 'scaled_flux_surface_right_sieverts scaled_flux_surface_left_sieverts scaled_mobile_deuterium scaled_trapped_deuterium_1 scaled_trapped_deuterium_2 scaled_trapped_deuterium_3 scaled_trapped_deuterium_4 scaled_trapped_deuterium_5 scaled_trapped_deuterium_intrinsic'
-    override_abs_zero = '1e6                               1e9                               1e6                     1e10                       1e10                       1e10                       1e10                       1e10                        1e4'
-    override_rel_err = '1e-3                               3e-3                              5e-3                    1e-3                       1e-3                       3e-3                       1e-3                       1e-3                       1e-4'
+    override_columns = 'scaled_flux_surface_right_sieverts scaled_flux_surface_left_sieverts scaled_mobile_deuterium scaled_trapped_deuterium_1 scaled_trapped_deuterium_2 scaled_trapped_deuterium_3 scaled_trapped_deuterium_4 scaled_trapped_deuterium_5 scaled_trapped_deuterium_intrinsic max_scaled_flux_surface_right_sieverts'
+    override_abs_zero = '1e6                               1e9                               1e6                     1e10                       1e10                       1e10                       1e10                       1e10                        1e4                                1e4'
+    override_rel_err = '1e-3                               3e-3                              5e-3                    1e-3                       1e-3                       3e-3                       1e-3                       1e-3                       1e-4                               5e-2'
+    # max_scaled_flux_surface_right_sieverts is a running maximum of at most 8e4. A step of this maximum happens one time step earlier on CIVET (7.7e4 against 7.6e4, 2 % difference), so its relative tolerance is 5e-2.
   []
   [val-2f_comparison]
     type = RunCommand

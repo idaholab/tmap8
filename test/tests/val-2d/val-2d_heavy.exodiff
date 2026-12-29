@@ -3,7 +3,8 @@
 # The nodal concentration has a maximum of 4e5.
 # At the end of the desorption, the concentration of the nodes near the surface is below 1e-9.
 # The lower limit of the Bounds system is -1e-10, so the value changes from 7e-13 to -1e-10 on some platforms.
-# Only the nodal concentration uses a floor of 1e-8.
+# Only the nodal concentration uses a floor of 5e-6.
+# The lumped formulation gives values of 4e-8 and 1e-6 that differ by up to 4e-5 (relative) between platforms.
 
 COORDINATES absolute 1.e-6
 
@@ -14,7 +15,7 @@ GLOBAL VARIABLES relative 5.5e-6 floor 1e-10
 
 NODAL VARIABLES relative 5.5e-6 floor 1e-10
 	bounds_dummy
-	concentration              relative 5.5e-6 floor 1e-8
+	concentration              relative 5.5e-6 floor 5e-6
 	temperature
 
 ELEMENT VARIABLES relative 5.5e-6 floor 1e-10

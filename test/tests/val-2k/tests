@@ -33,11 +33,13 @@
     # fluxes are roundoff noise (1e-14 to 1e-12 of the left-surface flux) that
     # varies across platforms and solver builds (up to 1e6 observed on CIVET, from 0 to 3e5
     # locally); treat values below 1e8 (about 1e-9 of the peak left-surface flux) as zero.
+    # deuterium_mass_conservation_residual is 1.5e12 at t = 14946 s, and it varies by 1e-5 (relative) between platforms.
     override_columns = 'oxygen_mass_conservation_residual
                         flux_surface_right_d2o_physical flux_surface_right_oxygen_physical
-                        scaled_flux_surface_right_d2o scaled_flux_surface_right_oxygen'
-    override_abs_zero = '1e12 1e8 1e8 1e8 1e8'
-    override_rel_err = '1e-3 5.5e-6 5.5e-6 5.5e-6 5.5e-6'
+                        scaled_flux_surface_right_d2o scaled_flux_surface_right_oxygen
+                        deuterium_mass_conservation_residual'
+    override_abs_zero = '1e12 1e8 1e8 1e8 1e8 1e-10'
+    override_rel_err = '1e-3 5.5e-6 5.5e-6 5.5e-6 5.5e-6 5e-5'
     heavy = true
     requirement = 'The system shall be able to model deuterium transport in self-irradiated tungsten with a 1 nm natural-oxide oxygen-field representation during a TDS experiment using deuterium diffusion, trapping, oxygen transport, and phenomenological D2 and D2O surface release, using the backwards differencing formula of second order (BDF-2) time integration scheme.'
   []
