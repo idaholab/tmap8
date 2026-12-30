@@ -1,0 +1,45 @@
+[Tests]
+  design = 'TritiumDiffusivityFLiBe.md TritiumSolubilityFLiBe.md'
+  issues = '#513'
+
+  [option_strings]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.optionStrings
+    requirement = 'The system shall expose the FLiBe diffusivity and solubility model options with the names used in input files.'
+  []
+  [ranges]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.ranges
+    requirement = 'The system shall store the documented temperature validity range of each FLiBe model and identify whether a temperature is inside it, including at its bounds and just outside them.'
+  []
+  [isotope_and_basis]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.isotopeAndBasisInMessage
+    requirement = 'The system shall state the source, the hydrogen isotope and the measurement basis of each FLiBe model in its out-of-range message.'
+  []
+  [diffusivity_values]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.diffusivityValues
+    requirement = 'The system shall reproduce independently calculated values of each FLiBe diffusivity model at two temperatures.'
+  []
+  [solubility_values]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.solubilityValues
+    requirement = 'The system shall reproduce independently calculated values of each FLiBe Henry\'s law solubility model at two temperatures, in molecules/m$^3$/Pa.'
+  []
+  [malinauskas_ostwald]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.malinauskasOstwaldCoefficients
+    requirement = 'The system shall compute a FLiBe solubility that is consistent with the tabulated Ostwald coefficients of the Malinauskas and Richardson (1974) correlation.'
+  []
+  [nakamura_permeability]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.nakamuraPermeability
+    requirement = 'The system shall compute a FLiBe diffusivity and solubility whose product agrees with the permeability reported by Nakamura et al. (2015).'
+  []
+  [ad_derivative]
+    type = GoogleTest
+    unit_test = FLiBePropertyHelperTest.adDerivativeMatchesAnalytic
+    requirement = 'The system shall compute automatic differentiation derivatives of the FLiBe diffusivity and solubility with respect to temperature that match the analytic derivatives.'
+  []
+[]
