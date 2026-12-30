@@ -160,7 +160,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21800675214948823
+                    -0.21800540189588238
                 ]
             },
             "constant": {
@@ -168,7 +168,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.21800675214948823
+                    -0.21800540189588238
                 ]
             },
             "time": 1.0,
@@ -233,7 +233,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.22605951307813443
+                    -0.226055371312449
                 ]
             },
             "constant": {
@@ -241,7 +241,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.22605951307813443
+                    -0.226055371312449
                 ]
             },
             "time": 2.0,
@@ -306,7 +306,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2815515242949639
+                    -0.28154838942208815
                 ]
             },
             "constant": {
@@ -314,7 +314,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2815515242949639
+                    -0.28154838942208815
                 ]
             },
             "time": 3.0,
@@ -379,7 +379,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.23346234563245702
+                    -0.23345650840109983
                 ]
             },
             "constant": {
@@ -387,7 +387,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.23346234563245702
+                    -0.23345650840109983
                 ]
             },
             "time": 4.0,
@@ -452,7 +452,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2537549008913905
+                    -0.2537503492301336
                 ]
             },
             "constant": {
@@ -460,7 +460,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2537549008913905
+                    -0.2537503492301336
                 ]
             },
             "time": 5.0,
@@ -525,7 +525,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2299642073196684
+                    -0.22996034490581446
                 ]
             },
             "constant": {
@@ -533,7 +533,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2299642073196684
+                    -0.22996034490581446
                 ]
             },
             "time": 6.0,
@@ -598,7 +598,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2179475062627163
+                    -0.2179458340518113
                 ]
             },
             "constant": {
@@ -606,7 +606,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2179475062627163
+                    -0.2179458340518113
                 ]
             },
             "time": 7.0,
@@ -671,7 +671,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2219443974435462
+                    -0.22194092395612638
                 ]
             },
             "constant": {
@@ -679,7 +679,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2219443974435462
+                    -0.22194092395612638
                 ]
             },
             "time": 8.0,
@@ -744,7 +744,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.23580145740350206
+                    -0.23579640899753024
                 ]
             },
             "constant": {
@@ -752,7 +752,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.23580145740350206
+                    -0.23579640899753024
                 ]
             },
             "time": 9.0,
@@ -817,7 +817,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2703886304885115
+                    -0.270384963359813
                 ]
             },
             "constant": {
@@ -825,7 +825,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2703886304885115
+                    -0.270384963359813
                 ]
             },
             "time": 10.0,
@@ -890,7 +890,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2179475062627301
+                    -0.2179458340518113
                 ]
             },
             "constant": {
@@ -898,7 +898,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.24197917104918423
+                    -0.2419763639772531
                 ]
             },
             "time": 11.0,
@@ -963,7 +963,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2179475062627301
+                    -0.2179458340518113
                 ]
             },
             "constant": {
@@ -971,7 +971,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.25927887814026684
+                    -0.2592746308096222
                 ]
             },
             "time": 12.0,
@@ -1036,7 +1036,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.2179475062627301
+                    -0.2179458340518113
                 ]
             },
             "constant": {
@@ -1044,7 +1044,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.21809142759181463
+                    -0.21808978229766715
                 ]
             },
             "time": 13.0,
@@ -1109,7 +1109,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21478567437693089
+                    -0.2147843573273655
                 ]
             },
             "constant": {
@@ -1117,7 +1117,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.21478567437693089
+                    -0.2147843573273655
                 ]
             },
             "time": 14.0,
@@ -1182,7 +1182,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21478567437693089
+                    -0.2147843573273655
                 ]
             },
             "constant": {
@@ -1190,7 +1190,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2211637425325006
+                    -0.2211610099952202
                 ]
             },
             "time": 15.0,
@@ -1255,7 +1255,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21478567437693089
+                    -0.2147843573273655
                 ]
             },
             "constant": {
@@ -1263,7 +1263,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.22835902981052877
+                    -0.22835619154038633
                 ]
             },
             "time": 16.0,
@@ -1328,7 +1328,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21478567437693089
+                    -0.2147843573273655
                 ]
             },
             "constant": {
@@ -1336,7 +1336,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.2214196302070335
+                    -0.2214161409851911
                 ]
             },
             "time": 17.0,
@@ -1401,7 +1401,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21310463382878336
+                    -0.21310543263695492
                 ]
             },
             "constant": {
@@ -1409,7 +1409,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.21310463382878336
+                    -0.21310543263695492
                 ]
             },
             "time": 18.0,
@@ -1474,7 +1474,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21310463382878336
+                    -0.21310543263695492
                 ]
             },
             "constant": {
@@ -1482,7 +1482,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.22552784211120128
+                    -0.22552671009679007
                 ]
             },
             "time": 19.0,
@@ -1547,7 +1547,7 @@
                     ]
                 ],
                 "output_required": [
-                    -0.21367604370169177
+                    -0.21367742158193812
                 ]
             },
             "constant": {
@@ -1555,7 +1555,7 @@
                     true
                 ],
                 "reporter_transfer:log_inverse_error:value": [
-                    -0.21367604370169177
+                    -0.21367742158193812
                 ]
             },
             "time": 20.0,
