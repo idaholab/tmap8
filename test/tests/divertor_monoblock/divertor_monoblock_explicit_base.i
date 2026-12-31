@@ -209,13 +209,14 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     extra_vector_tags = ref
   []
   [time_diff_W]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = C_mobile_W
     block = 4
     extra_vector_tags = ref
   []
   [coupled_time_W]
     type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = C_mobile_W
     v = C_trapped_W
     block = 4
@@ -245,13 +246,14 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     extra_vector_tags = ref
   []
   [time_diff_Cu]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = C_mobile_Cu
     block = 3
     extra_vector_tags = ref
   []
   [coupled_time_Cu]
     type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = C_mobile_Cu
     v = C_trapped_Cu
     block = 3
@@ -281,13 +283,14 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     extra_vector_tags = ref
   []
   [time_diff_CuCrZr]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = C_mobile_CuCrZr
     block = 2
     extra_vector_tags = ref
   []
   [coupled_time_CuCrZr]
     type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = C_mobile_CuCrZr
     v = C_trapped_CuCrZr
     block = 2

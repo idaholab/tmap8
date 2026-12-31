@@ -46,6 +46,7 @@ release_rate_coefficient = ${units 1e13 1/s}
 [Physics]
   [Diffusion]
     [multi-D]
+      lump_time_derivative = true
       variable_name = 'mobile'
       diffusivity_matprop = '1'
 
@@ -56,6 +57,7 @@ release_rate_coefficient = ${units 1e13 1/s}
   [SpeciesTrapping]
     [trapping]
         species = 'trapped_1 trapped_2 trapped_3'
+        lump_coupled_time_derivative = true
         mobile = 'mobile mobile mobile'
         species_initial_concentrations = '0 0 0' #'${units 1.0e-15 m^-3} ${units 1.0e-15 m^-3} ${units 1.0e-15 m^-3}'
         separate_variables_per_component = false

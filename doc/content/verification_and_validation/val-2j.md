@@ -106,6 +106,13 @@ The results in this page use the clamped term.
 Earlier versions of this case used the unclamped term (`clamped = false`).
 The RMSPE before optimization and the RMSPE with the optimized parameters do not change.
 
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equation.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivatives of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix.
+Lumping reduces unphysical negative mobile concentrations.
+The RMSPE values changes only slightly.
+
 ## Results
 
 ### Results before optimization

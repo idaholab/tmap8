@@ -71,6 +71,14 @@ SpeciesTrappingPhysics::validParams()
                         "max(mobile concentration, 0) and clamp the concentration of empty "
                         "trapping sites to [0, Ct0 * N]. This is the 'clamped' parameter of the "
                         "trapping nodal kernels.");
+  params.addParam<bool>("lump_coupled_time_derivative",
+                        false,
+                        "Whether to lump (mass lumping) the coupling of the trapped species time "
+                        "derivatives into the mobile species equation. This is the 'lumping' "
+                        "parameter of the ScaledCoupledTimeDerivative kernel. The mobile species "
+                        "time derivative kernel, set by the user, should be lumped too (for "
+                        "example, MassLumpedTimeDerivative). It requires first-order Lagrange "
+                        "variables.");
   params.addParam<bool>("dimensionless_species",
                         false,
                         "Whether to use dimensionless mobile and trapped species. When true, "
@@ -628,6 +636,7 @@ SpeciesTrappingPhysics::addFEKernels()
               trapConcentrationReference(c_i, s_j) / mobileConcentrationReference(c_i);
         else
           params.set<Real>("factor") = _trap_per_frees[c_i];
+        params.set<bool>("lumping") = getParam<bool>("lump_coupled_time_derivative");
 
         getProblem().addKernel(
             kernel_type, prefix() + mobile_species_name + "_from_" + species_name, params);

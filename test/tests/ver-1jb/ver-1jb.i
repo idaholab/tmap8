@@ -160,7 +160,7 @@ dt_max = ${fparse end_time/100} # s
 [Kernels]
   # kernels for the tritium concentration equation
   [time_tritium]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = tritium_mobile_concentration_scaled
   []
   [diffusion]
@@ -169,7 +169,7 @@ dt_max = ${fparse end_time/100} # s
     diffusivity = diffusivity
   []
   [decay_tritium]
-    type = MatReaction
+    type = LumpedMatReaction
     variable = tritium_mobile_concentration_scaled
     reaction_rate = '${fparse -decay_rate_constant}'
   []
@@ -178,10 +178,11 @@ dt_max = ${fparse end_time/100} # s
     variable = tritium_mobile_concentration_scaled
     v = tritium_trapped_concentration_scaled
     factor = ${trap_per_free}
+    lumping = true
   []
   # re-adding it to the equation of mobile tritium because it is accounted for in coupled_time_tritium, and needs to be removed
   [decay_tritium_trapped]
-    type = MatReaction
+    type = LumpedMatReaction
     variable = tritium_mobile_concentration_scaled
     v = tritium_trapped_concentration_scaled
     reaction_rate = '${fparse - decay_rate_constant * trap_per_free}'

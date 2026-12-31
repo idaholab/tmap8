@@ -279,6 +279,13 @@ The results published in [!cite](yang2026elucidating) used the unclamped term (`
 The results with the initial trapping parameters changed slightly.
 The calibrated parameters and the RMSPE values in this page are not changed at the precision shown.
 
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equation.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivatives of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix, including the results published in [!cite](yang2026elucidating).
+Lumping reduces unphysical negative mobile concentrations.
+The calibrated parameters and the RMSPE values in this page are not changed at the precision shown.
+
 ## Input files
 
 !style halign=left

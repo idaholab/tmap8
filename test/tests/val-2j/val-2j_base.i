@@ -75,12 +75,13 @@ C0_mobile = '${fparse alpha_r * exp(-epsilon_r / T_start) * C0_trapped / (alpha_
     extra_vector_tags = ref
   []
   [time_mobile]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = mobile
     extra_vector_tags = ref
   []
   [coupled_time_trapped]
     type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped
     factor = ${trap_per_free}

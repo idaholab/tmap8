@@ -146,7 +146,7 @@ reactionRateSurface_gXYs_ref_0 = ${units 34.69205021 1/s}
 [Kernels]
   # ========================================== Time derivative for each variable
   [dtritium_sdt]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = 'tritium_s'
   []
   [dtritium_2gdt]
@@ -171,7 +171,8 @@ reactionRateSurface_gXYs_ref_0 = ${units 34.69205021 1/s}
   []
   # ================================================ Tritium trapping/detrapping
   [Trapping]
-    type = CoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = tritium_s
     v = 'tritium_trap'
   []

@@ -359,6 +359,14 @@ While the experimentally-observed trends are qualitatively captured by the model
 Using Bayesian inference across all sets of experimental data would make it possible to calibrate the model to the experimental data while quantifying uncertainties and sources of error from model inadequacy, experimental error, and model-parameter uncertainty [!citep](DHULIPALA2026102776,DHULIPALA2025155795).
 The current oxygen diffusivity and D$_2$ and D$_2$O release parameters are, therefore, best interpreted as calibrated effective kinetics for matching the observed TDS trends rather than as a mechanistic description, which will be the goal of future work.
 
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equation.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivatives of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix.
+Lumping reduces unphysical negative mobile concentrations.
+Results are not significantly affected, except for the the oxygen outflux.
+The consistent mass matrix gave a small unphysical outflux which disapears with the lumped approach.
+
 ## Input files
 
 !style halign=left

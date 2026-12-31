@@ -140,6 +140,7 @@
   [SpeciesTrapping]
     [trapping_intrinsic]
       species = 'deuterium_trapped_intrinsic'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = 'initial_deuterium_trapped_intrinsic'
       mobile = 'deuterium_mobile'
@@ -156,6 +157,7 @@
     []
     [trapping_1]
       species = 'deuterium_trapped_1'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = 'initial_deuterium_trapped_1'
       mobile = 'deuterium_mobile'
@@ -172,6 +174,7 @@
     []
     [trapping_2]
       species = 'deuterium_trapped_2'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = 'initial_deuterium_trapped_2'
       mobile = 'deuterium_mobile'
@@ -188,6 +191,7 @@
     []
     [trapping_3]
       species = 'deuterium_trapped_3'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = 'initial_deuterium_trapped_3'
       mobile = 'deuterium_mobile'
@@ -204,6 +208,7 @@
     []
     [trapping_4]
       species = 'deuterium_trapped_4'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = 'initial_deuterium_trapped_4'
       mobile = 'deuterium_mobile'
@@ -220,6 +225,7 @@
     []
     [trapping_5]
       species = 'deuterium_trapped_5'
+      lump_coupled_time_derivative = true
       species_scaling_factors = '1'
       species_initial_concentrations = 'initial_deuterium_trapped_5'
       mobile = 'deuterium_mobile'

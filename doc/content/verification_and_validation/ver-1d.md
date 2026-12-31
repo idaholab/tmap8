@@ -92,13 +92,19 @@ The TMAP8 paper [!cite](Simon2025) used the unclamped term (`clamped = false`).
 In the trapping-limited case with the fine mesh and time step, the unclamped term gave a negative minimum trapped concentration of $-0.15$ (output value).
 The clamped term removes this unphysical value (the minimum is $-1 \times 10^{-8}$).
 The breakthrough times at 10 %, 50 % and 99 % of the plateau permeation change by less than 1 s of about 480 s, and the plateau permeation changes by $2 \times 10^{-6}$ (relative).
-The clamped term gives a small negative permeation before breakthrough, down to $0.32$ % of the plateau value.
+
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equation.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivative of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix, including those used in [!cite](Simon2025).
+Lumping keeps the mobile concentration non-negative in this case.
+The results, however, are only slightly affected.
 
 ## Results and comparison against analytical solution
 
 ### Diffusion-limited
 
-For the effective diffusivity limit, we selected $\epsilon/k = 100$ K to give $\zeta = 91.47 c/\rho$. The comparison results are presented in [ver-1d_comparison_diffusion] with a root mean square percentage error of RMSPE = 0.96% for $t \geq 0.4$ s.
+For the effective diffusivity limit, we selected $\epsilon/k = 100$ K to give $\zeta = 91.47 c/\rho$. The comparison results are presented in [ver-1d_comparison_diffusion] with a root mean square percentage error of RMSPE = 0.97% for $t \geq 0.4$ s.
 
 !media comparison_ver-1d.py
        image_name=ver-1d_comparison_diffusion.png

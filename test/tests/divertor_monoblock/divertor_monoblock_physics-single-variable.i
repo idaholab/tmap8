@@ -44,6 +44,7 @@ C_mobile_init = 1.0e-20 # at.fraction
   []
   [Diffusion]
     [all]
+      lump_time_derivative = true
       variable_name = 'C_mobile'
       diffusivity_matprop = diffusivity
       initial_condition = ${C_mobile_init}
@@ -55,6 +56,7 @@ C_mobile_init = 1.0e-20 # at.fraction
   [SpeciesTrapping]
     [all]
       species = 'C_trapped'
+      lump_coupled_time_derivative = true
       mobile = 'C_mobile'
       block = '4'
       species_initial_concentrations = ${C_trapping_init}
@@ -74,6 +76,7 @@ C_mobile_init = 1.0e-20 # at.fraction
     []
     [Cu]
       species = 'C_trapped'
+      lump_coupled_time_derivative = true
       mobile = 'C_mobile'
       block = '3'
       species_initial_concentrations = ${C_trapping_init}
@@ -93,6 +96,7 @@ C_mobile_init = 1.0e-20 # at.fraction
     []
     [CuCrZr]
       species = 'C_trapped'
+      lump_coupled_time_derivative = true
       mobile = 'C_mobile'
       block = '2'
       species_initial_concentrations = ${C_trapping_init}

@@ -1,0 +1,38 @@
+[Tests]
+  issues = '#516'
+  [lumped_trapping]
+    design = 'ScaledCoupledTimeDerivative.md'
+    requirement = 'The system shall provide an option to lump the coupled time derivative of the trapped species in the mobile species equation, such that'
+    [consistent]
+      type = CSVDiff
+      input = lumped_trapping.i
+      csvdiff = 'consistent.csv'
+      cli_args = 'Outputs/file_base=consistent'
+      detail = 'the consistent mass matrix is used by default,'
+    []
+    [lumped]
+      type = CSVDiff
+      input = lumped_trapping.i
+      csvdiff = 'lumped.csv'
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true Outputs/file_base=lumped'
+      detail = 'the lumped mass matrix, with a lumped mobile time derivative, conserves the total inventory of the mobile and trapped species and keeps the mobile concentration non-negative for a sharp front, where the consistent mass matrix does not, and'
+    []
+    [lumped_jacobian]
+      type = PetscJacobianTester
+      input = lumped_trapping.i
+      cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true nx=6 end_time=0.2 Variables/mobile/initial_condition=1e-6 Variables/trapped/initial_condition=2e-5'
+      ratio_tol = 1e-6
+      difference_tol = 1e-6
+      run_sim = True
+      detail = 'the Jacobian of the lumped term matches the finite-difference Jacobian.'
+    []
+  []
+  [lumped_trapping_second_order_error]
+    type = RunException
+    design = 'ScaledCoupledTimeDerivative.md'
+    input = lumped_trapping.i
+    cli_args = 'Kernels/time/type=MassLumpedTimeDerivative Kernels/coupled_time/lumping=true Mesh/mesh/elem_type=EDGE3 Variables/mobile/order=SECOND'
+    expect_err = "Lumping requires the primary variable and the coupled variable 'v' to be first-order Lagrange variables."
+    requirement = 'The system shall error if the lumping of the coupled time derivative is requested for a variable that is not first-order Lagrange.'
+  []
+[]

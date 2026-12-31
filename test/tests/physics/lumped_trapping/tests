@@ -1,0 +1,28 @@
+[Tests]
+  issues = '#516'
+  [lumped_trapping_physics]
+    design = 'SpeciesTrappingPhysics.md'
+    requirement = 'The system shall pass the option to lump the coupled time derivative to the coupling kernels created by the species trapping physics, such that'
+    [consistent]
+      type = CSVDiff
+      input = lumped_trapping_physics.i
+      csvdiff = 'consistent.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/lump_coupled_time_derivative=false Outputs/file_base=consistent'
+      detail = 'the coupled time derivative uses the consistent mass matrix when the option is set to false, which gives a negative mobile concentration for a sharp front,'
+    []
+    [lumped_coupled_only]
+      type = CSVDiff
+      input = lumped_trapping_physics.i
+      csvdiff = 'mixed.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/lump_coupled_time_derivative=true Outputs/file_base=mixed'
+      detail = 'the coupled time derivative uses the lumped mass matrix when the option is set to true, while the mobile time derivative of the diffusion physics stays consistent, and'
+    []
+    [lumped]
+      type = CSVDiff
+      input = lumped_trapping_physics.i
+      csvdiff = 'lumped.csv'
+      cli_args = 'Physics/SpeciesTrapping/trapped_species/lump_coupled_time_derivative=true Physics/Diffusion/mobile_diffusion/lump_time_derivative=true Outputs/file_base=lumped'
+      detail = 'the mobile concentration stays non-negative when the mobile time derivative is lumped too, by setting the option to lump the time derivative of the diffusion physics.'
+    []
+  []
+[]

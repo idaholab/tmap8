@@ -1,0 +1,45 @@
+[Tests]
+  issues = '#516'
+  design = 'LumpedMatReaction.md'
+  [lumped_mat_reaction]
+    requirement = 'The system shall provide a lumped version of the material reaction kernel, such that'
+    [decay]
+      type = CSVDiff
+      input = lumped_mat_reaction.i
+      csvdiff = 'lumped_mat_reaction_out.csv'
+      detail = 'the decay of a variable by its own reaction rate and by a coupled variable follows the implicit Euler solution, and'
+    []
+    [jacobian]
+      type = PetscJacobianTester
+      input = lumped_mat_reaction.i
+      cli_args = 'nx=4 n_steps=2 u0=0.3 v0=0.7'
+      ratio_tol = 1e-6
+      difference_tol = 1e-6
+      run_sim = True
+      detail = 'the lumped Jacobian of the own-variable and of the coupled-variable terms matches the finite-difference Jacobian,'
+    []
+    [jacobian_rz_bdf2]
+      type = PetscJacobianTester
+      input = lumped_mat_reaction.i
+      cli_args = 'nx=4 n_steps=3 u0=0.3 v0=0.7 Mesh/mesh/bias_x=1.5 Mesh/coord_type=RZ Executioner/scheme=bdf2'
+      ratio_tol = 1e-6
+      difference_tol = 1e-6
+      run_sim = True
+      detail = 'the lumped Jacobian is exact on a non-uniform mesh, in axisymmetric coordinates and with BDF2.'
+    []
+  []
+  [lumped_mat_reaction_second_order_error]
+    type = RunException
+    input = lumped_mat_reaction.i
+    cli_args = 'Mesh/mesh/elem_type=EDGE3 Variables/u/order=SECOND Variables/v/order=SECOND'
+    expect_err = "The lumped reaction requires the variable and the coupled variable 'v' to be first-order Lagrange variables."
+    requirement = 'The system shall error if the lumped material reaction is used with a variable that is not first-order Lagrange.'
+  []
+  [lumped_mat_reaction_self_coupling_error]
+    type = RunException
+    input = lumped_mat_reaction.i
+    cli_args = 'Kernels/coupled_loss_from_v/v=u'
+    expect_err = "In order to correctly couple the primal variable, leave 'v' blank"
+    requirement = 'The system shall error if the coupled variable of the lumped material reaction is the kernel variable.'
+  []
+[]

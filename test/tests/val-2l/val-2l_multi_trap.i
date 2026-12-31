@@ -24,16 +24,18 @@
 
 [Kernels]
   [coupled_time_1]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped_1
-    coef = ${trap_per_free}
+    factor = ${trap_per_free}
   []
   [coupled_time_2]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped_2
-    coef = ${trap_per_free_2}
+    factor = ${trap_per_free_2}
   []
 []
 

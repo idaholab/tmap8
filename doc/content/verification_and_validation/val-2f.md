@@ -216,7 +216,7 @@ The figures below show the comparison of the TMAP8 calculation and the experimen
 
 We first reproduce the results from [!cite](dark2024modelling) using a Dirichlet boundary condition at the surface and using the calibrated trapping properties from [val-2f_traps_values]. [val-2f_deuterium_desorption_inf_recombination] displays the quantities of mobile, trapped, and desorbing deuterium atoms during the desorption process. During desorption, the temperature increases from 300 K to 1000 K. The amount of deuterium trapped will decrease as the temperature rises and the various trapping energies are reached, meaning that deuterium will leave the traps, become mobile, and diffuse out. During desorption, no further implantation occurs, resulting in a decrease in the number of mobile and trapped deuterium atoms and an increase in the number of desorbed deuterium atoms.
 
-Mass conservation in [val-2f_deuterium_desorption_inf_recombination] is maintained during desorption, with a 0.01% root mean squared percentage error (RMSPE) between the initial number of mobile and trapped deuterium atoms and the total number of deuterium atoms (mobile, trapped, and desorbed).
+Mass conservation in [val-2f_deuterium_desorption_inf_recombination] is maintained during desorption, with a 0.02% root mean squared percentage error (RMSPE) between the initial number of mobile and trapped deuterium atoms and the total number of deuterium atoms (mobile, trapped, and desorbed).
 
 [val-2f_comparison_inf_recombination] shows a good alignment with the experimental data and the results presented in [!cite](dark2024modelling). With an infinite recombination rate, the amount of mobile deuterium is minimal compared to the trapped deuterium, as demonstrated in [val-2f_deuterium_desorption_inf_recombination]. Consequently, the desorbed deuterium flux is almost solely due to the deuterium desorbing from the traps.
 
@@ -253,6 +253,13 @@ The trapping nodal kernels now clamp the trapping term by default, see [Trapping
 The results in this page use the clamped term.
 The TMAP8 case introduced in [!cite](Simon2027) used the unclamped term (`clamped = false`).
 With the clamped term, the changes are minimal and the RSMPE is updated by a couple percentage points.
+
+!alert warning title=Mass lumping is now used in this case
+The input files now lump the mass matrix of the mobile species equation.
+They use [MassLumpedTimeDerivative.md] for the time derivative of the mobile species and [ScaledCoupledTimeDerivative.md] with lumping for the time derivatives of the trapped species, see [ScaledCoupledTimeDerivative.md#mass-lumping].
+The earlier input files used the consistent mass matrix.
+Lumping reduces unphysical negative mobile concentrations.
+For both cases (infinite and finite recombination rates), the RMSPE against the experimental data changes only slightly.
 
 ## Input files
 

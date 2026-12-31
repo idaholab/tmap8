@@ -45,6 +45,7 @@ N = ${fparse density/cl}
 [Physics]
   [Diffusion]
     [mobile_diff]
+      lump_time_derivative = true
       variable_name = 'mobile'
       diffusivity_matprop = 'diff'
 
@@ -55,6 +56,7 @@ N = ${fparse density/cl}
   [SpeciesTrapping]
     [trapped]
       species = 'trapped'
+      lump_coupled_time_derivative = true
       mobile = 'mobile'
       verbose = true
 

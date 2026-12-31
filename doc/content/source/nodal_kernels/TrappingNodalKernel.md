@@ -83,6 +83,13 @@ It is different from the MOOSE Bounds system, which sets a lower or upper bound 
 The Bounds system limits the solution during the Newton iterations.
 The clamp changes the trapping term in the residual and the Jacobian.
 
+## Mass lumping
+
+The trapped species is a nodal variable.
+Its time derivative, [TimeDerivativeNodalKernel.md], uses the value at each node and is lumped by definition.
+The coupling of the trapped species into the mobile species equation uses [ScaledCoupledTimeDerivative.md].
+Set its `lumping` parameter to `true` to use the same lumped mass matrix for both species (see [ScaledCoupledTimeDerivative.md#mass-lumping]).
+
 !syntax parameters /NodalKernels/TrappingNodalKernel
 
 !syntax inputs /NodalKernels/TrappingNodalKernel

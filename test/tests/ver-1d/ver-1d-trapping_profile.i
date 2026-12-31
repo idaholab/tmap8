@@ -90,12 +90,13 @@ trap_profile_depth = 0.2 # position of the transition from Ct0_surface to Ct0_bu
     extra_vector_tags = ref
   []
   [time]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = mobile
     extra_vector_tags = ref
   []
   [coupled_time]
     type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = mobile
     v = trapped
     factor = ${trap_per_free}

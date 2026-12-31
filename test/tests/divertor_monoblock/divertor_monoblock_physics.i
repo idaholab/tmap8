@@ -55,6 +55,7 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
   []
   [Diffusion]
     [W]
+      lump_time_derivative = true
       variable_name = 'C_mobile_W'
       block = '4'
       diffusivity_matprop = diffusivity_W
@@ -64,12 +65,14 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
       boundary_fluxes = 'mobile_flux_bc_function'
     []
     [Cu]
+      lump_time_derivative = true
       variable_name = 'C_mobile_Cu'
       block = '3'
       diffusivity_matprop = diffusivity_Cu
       initial_condition = ${C_mobile_Cu_init}
     []
     [CuCrZr]
+      lump_time_derivative = true
       variable_name = 'C_mobile_CuCrZr'
       block = '2'
       diffusivity_matprop = diffusivity_CuCrZr
@@ -82,6 +85,7 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
   [SpeciesTrapping]
     [W]
       species = 'C_trapped_W'
+      lump_coupled_time_derivative = true
       mobile = 'C_mobile_W'
       block = '4'
       species_initial_concentrations = ${C_trapping_init}
@@ -101,6 +105,7 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     []
     [Cu]
       species = 'C_trapped_Cu'
+      lump_coupled_time_derivative = true
       mobile = 'C_mobile_Cu'
       block = '3'
       species_initial_concentrations = ${C_trapping_init}
@@ -120,6 +125,7 @@ C_mobile_CuCrZr_init = 1.0e-15 # at.fraction
     []
     [CuCrZr]
       species = 'C_trapped_CuCrZr'
+      lump_coupled_time_derivative = true
       mobile = 'C_mobile_CuCrZr'
       block = '2'
       species_initial_concentrations = ${C_trapping_init}

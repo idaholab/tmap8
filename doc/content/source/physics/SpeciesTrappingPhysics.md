@@ -35,6 +35,21 @@ The parameter [!param](/Physics/SpeciesTrapping/SpeciesTrappingPhysics/clamped) 
 It is `true` by default.
 Set [!param](/Physics/SpeciesTrapping/SpeciesTrappingPhysics/clamped) to `false` to remove the clamps on the trapping term.
 
+## Lumped coupled time derivative
+
+The parameter [!param](/Physics/SpeciesTrapping/SpeciesTrappingPhysics/lump_coupled_time_derivative) is passed to the `lumping` parameter of the [ScaledCoupledTimeDerivative.md] that couples each trapped species to the mobile species equation (see [ScaledCoupledTimeDerivative.md#mass-lumping]).
+Its default value is `false`, which uses the consistent mass matrix.
+This `Physics` does not create the time derivative of the mobile species.
+The user or another `Physics` adds it.
+For a fully lumped formulation, use a lumped time derivative for the mobile species too, for example [MassLumpedTimeDerivative.md].
+
+The [Diffusion physics](syntax/Physics/Diffusion/index.md) creates a consistent [TimeDerivative.md] by default.
+If the coupled term is lumped and this default is kept, the formulation is mixed: the coupled term is lumped, and the mobile term is consistent.
+The mixed formulation conserves the total inventory.
+It can still give negative mobile concentrations for a sharp front, although smaller ones than the consistent formulation.
+To lump both terms, set `lump_time_derivative = true` in the Diffusion physics (`DiffusionCG` option in MOOSE).
+This option needs a first-order Lagrange variable.
+
 ## Interaction with ActionComponents
 
 The `SpeciesTrappingPhysics` can be defined on a regular mesh or it can be defined by specifying the `physics` parameter of an [ActionComponent](syntax/ActionComponents/index.md) to include the name of the particular `SpeciesTrappingPhysics`. The name of the `Physics` can be found nested under `[Physics/SpeciesTrapping/<name>]`.

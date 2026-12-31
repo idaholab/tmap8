@@ -14,6 +14,8 @@
     input = 'val-2d.i'
     cli_args = 'Mesh/active=cartesian_mesh_coarse Postprocessors/max_time_step_size/function=max_dt_size_function_coarse Executioner/line_search=l2 Outputs/file_base=val-2d_limited_out'
     exodiff = val-2d_limited_out.e
+    # Only the nodal concentration uses a larger floor (see the comparison file).
+    custom_cmp = 'val-2d_light.exodiff'
     prereq = val-2d_csvdiff
     should_execute = false # this test relies on the output files from val-2d_csvdiff, so it shouldn't be run twice
     requirement = 'The system shall be able to model thermal desorption spectroscopy on Tungsten to include full set of simulation outputs, including tritium concentration, diffusion flux, and trapping properties.'

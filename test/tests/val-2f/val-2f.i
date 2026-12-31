@@ -50,7 +50,7 @@
 
 [Kernels]
   [time_W]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = deuterium_concentration_W
   []
   [diffusion_W]

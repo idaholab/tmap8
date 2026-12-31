@@ -220,7 +220,7 @@ diffusivity_e_prefactor = '${units ${diffusivity_e_prefactor_m2s} m^2/s -> mum^2
 [Kernels]
   #### Dry kernels
   [time_OT_dry]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = OT_concentration_dry
     extra_vector_tags = ref
   []
@@ -254,17 +254,18 @@ diffusivity_e_prefactor = '${units ${diffusivity_e_prefactor_m2s} m^2/s -> mum^2
   []
   # trapping kernel
   [coupled_time_trap_1_dry]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = OT_concentration_dry
     v = trapped_1_dry
-    coef = ${trap_per_free_1}
+    factor = ${trap_per_free_1}
     block = 0
     extra_vector_tags = ref
   []
 
   #### Wet kernels
   [time_OT_wet]
-    type = ADTimeDerivative
+    type = MassLumpedTimeDerivative
     variable = OT_concentration_wet
     extra_vector_tags = ref
   []
@@ -298,10 +299,11 @@ diffusivity_e_prefactor = '${units ${diffusivity_e_prefactor_m2s} m^2/s -> mum^2
   []
   # trapping kernel
   [coupled_time_trap_1_wet]
-    type = ADCoefCoupledTimeDerivative
+    type = ScaledCoupledTimeDerivative
+    lumping = true
     variable = OT_concentration_wet
     v = trapped_1_wet
-    coef = ${trap_per_free_1}
+    factor = ${trap_per_free_1}
     block = 0
     extra_vector_tags = ref
   []

@@ -108,7 +108,7 @@
 
 [Kernels]
   [mobile_time]
-    type = TimeDerivative
+    type = MassLumpedTimeDerivative
     variable = deuterium_mobile
   []
   [mobile_diffusion]
